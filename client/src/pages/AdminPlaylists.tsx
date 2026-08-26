@@ -1,5 +1,5 @@
 import { ChangeEvent, FormEvent, useState } from "react";
-import { ImagePlus, ListVideo, Loader2, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
+import { ImagePlus, ListVideo, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,15 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
 
-type PlaylistForm = { title: string; description: string; thumbnailUrl: string; status: "draft" | "published"; isFeatured: boolean; replayIds: number[] };
+type PlaylistForm = {
+  title: string;
+  description: string;
+  thumbnailUrl: string;
+  status: "draft" | "published";
+  isFeatured: boolean;
+  replayIds: number[];
+};
+
 const emptyForm: PlaylistForm = { title: "", description: "", thumbnailUrl: "", status: "draft", isFeatured: false, replayIds: [] };
 
 async function uploadThumbnail(file: File) {
@@ -34,25 +42,78 @@ export default function AdminPlaylists() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
 
-  const refresh = async () => { await Promise.all([utils.playlists.listAdmin.invalidate(), utils.playlists.listPublished.invalidate(), utils.replays.listPublished.invalidate()]); };
+  const refresh = async () => {
+    await Promise.all([utils.playlists.listAdmin.invalidate(), utils.playlists.listPublished.invalidate(), utils.replays.listPublished.invalidate()]);
+  };
+
   const onThumbnailFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
     setUploadingThumbnail(true);
-    try { const thumbnailUrl = await uploadThumbnail(file); setForm(current => ({ ...current, thumbnailUrl })); toast.success("Miniature ajoutée."); }
-    catch (error) { toast.error(error instanceof Error ? error.message : "L’envoi de l’image a échoué."); }
-    finally { setUploadingThumbnail(false); event.target.value = ""; }
+    try {
+      const thumbnailUrl = await uploadThumbnail(file);
+      setForm(current => ({ ...current, thumbnailUrl }));
+      toast.success("Miniature ajoutée. L’URL n’est pas nécessaire.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "L’envoi de l’image a échoué.");
+    } finally {
+      setUploadingThumbnail(false);
+      event.target.value = "";
+    }
   };
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const payload = { ...form, description: form.description || null, thumbnailUrl: form.thumbnailUrl || null };
-    try { if (editingId) await update.mutateAsync({ id: editingId, playlist: payload }); else await create.mutateAsync(payload); setForm(emptyForm); setEditingId(null); await refresh(); toast.success(editingId ? "Playlist mise à jour." : "Playlist créée."); }
-    catch (error) { toast.error(error instanceof Error ? error.message : "Impossible d’enregistrer la playlist."); }
+    try {
+      if (editingId) await update.mutateAsync({ id: editingId, playlist: payload });
+      else await create.mutateAsync(payload);
+      setForm(emptyForm);
+      setEditingId(null);
+      await refresh();
+      toast.success(editingId ? "Playlist mise à jour." : "Playlist créée.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Impossible d’enregistrer la playlist.");
+    }
   };
-  const toggleReplay = (id: number) => setForm(current => ({ ...current, replayIds: current.replayIds.includes(id) ? current.replayIds.filter(value => value !== id) : [...current.replayIds, id] }));
-  const edit = (playlist: NonNullable<typeof playlistsQuery.data>[number]) => { setEditingId(playlist.id); setForm({ title: playlist.title, description: playlist.description ?? "", thumbnailUrl: playlist.thumbnailUrl ?? "", status: playlist.status, isFeatured: playlist.isFeatured === 1, replayIds: playlist.replayIds }); window.scrollTo({ top: 0, behavior: "smooth" }); };
-  const deletePlaylist = async (id: number) => { if (!window.confirm("Supprimer cette playlist ?")) return; try { await remove.mutateAsync({ id }); await refresh(); toast.success("Playlist supprimée."); } catch { toast.error("Impossible de supprimer cette playlist."); } };
+
+  const toggleReplay = (id: number) => setForm(current => ({
+    ...current,
+    replayIds: current.replayIds.includes(id) ? current.replayIds.filter(value => value !== id) : [...current.replayIds, id],
+  }));
+
+  const edit = (playlist: NonNullable<typeof playlistsQuery.data>[number]) => {
+    setEditingId(playlist.id);
+    setForm({ title: playlist.title, description: playlist.description ?? "", thumbnailUrl: playlist.thumbnailUrl ?? "", status: playlist.status, isFeatured: playlist.isFeatured === 1, replayIds: playlist.replayIds });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const deletePlaylist = async (id: number) => {
+    if (!window.confirm("Supprimer cette playlist ?")) return;
+    try {
+      await remove.mutateAsync({ id });
+      await refresh();
+      toast.success("Playlist supprimée.");
+    } catch {
+      toast.error("Impossible de supprimer cette playlist.");
+    }
+  };
+
   const saving = create.isPending || update.isPending;
 
-  return <DashboardLayout><div className="mx-auto max-w-6xl pb-16 text-foreground"><header className="mb-8 border-b border-white/10 pb-7 pt-2"><p className="font-mono text-[11px] uppercase tracking-[.18em] text-muted-foreground">Luxsword_ Streaming</p><h1 className="mt-3 text-4xl font-extrabold tracking-[-.065em] sm:text-5xl">Playlists</h1></header><div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]"><form onSubmit={submit} className="space-y-6 border border-white/10 bg-card p-5 sm:p-7"><div className="flex items-center justify-between"><div><p className="font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">{editingId ? "Édition" : "Nouvelle collection"}</p><h2 className="mt-1 text-xl font-bold tracking-[-.04em]">{editingId ? "Modifier la playlist" : "Créer une playlist"}</h2></div>{editingId && <button type="button" onClick={() => { setForm(emptyForm); setEditingId(null); }} className="text-muted-foreground hover:text-white"><X className="h-5 w-5" /></button>}</div><div className="space-y-2"><Label>Titre</Label><Input required minLength={3} value={form.title} onChange={event => setForm({ ...form, title: event.target.value })} placeholder="Ex. Aventures sur Aincrad" /></div><div className="space-y-2"><Label>Description</Label><Textarea value={form.description} onChange={event => setForm({ ...form, description: event.target.value })} placeholder="Présentez cette sélection de rediffusions." /></div><div className="space-y-3"><Label>Miniature de playlist</Label><label className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-white/25 bg-black/20 p-4 text-center transition hover:border-white/55"><input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={onThumbnailFile} />{uploadingThumbnail ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}<span className="font-mono text-[10px] uppercase tracking-[.13em]">{uploadingThumbnail ? "Envoi de l’image…" : "Choisir une image"}</span><span className="text-xs text-muted-foreground">JPG, PNG ou WebP</span></label>{form.thumbnailUrl && <div className="relative overflow-hidden border border-white/15"><img src={form.thumbnailUrl} alt="Aperçu de la miniature" className="aspect-video w-full object-cover" /><button type="button" onClick={() => setForm({ ...form, thumbnailUrl: "" })} className="absolute right-2 top-2 bg-black/75 px-2 py-1 font-mono text-[9px] uppercase tracking-[.12em] text-white">Retirer</button></div>}<Input type="url" value={form.thumbnailUrl} onChange={event => setForm({ ...form, thumbnailUrl: event.target.value })} placeholder="…ou collez une URL HTTPS" /></div><fieldset className="border-t border-white/10 pt-5"><legend className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">Rediffusions incluses</legend><div className="mt-3 max-h-52 space-y-2 overflow-y-auto pr-1">{replaysQuery.data?.length ? replaysQuery.data.map(replay => <label key={replay.id} className="flex items-center gap-3 border border-white/10 p-3 text-sm"><input type="checkbox" checked={form.replayIds.includes(replay.id)} onChange={() => toggleReplay(replay.id)} className="h-4 w-4 accent-white" /><span className="min-w-0 flex-1 truncate">{replay.title}</span><span className="font-mono text-[9px] uppercase text-muted-foreground">{replay.status}</span></label>) : <p className="py-4 text-sm text-muted-foreground">Créez d’abord une rediffusion pour l’ajouter ici.</p>}</div></fieldset><div className="flex flex-wrap gap-5 border-t border-white/10 pt-5"><label className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[.12em]"><input type="checkbox" checked={form.status === "published"} onChange={event => setForm({ ...form, status: event.target.checked ? "published" : "draft" })} className="h-4 w-4 accent-white" />Publier</label><label className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[.12em]"><input type="checkbox" checked={form.isFeatured} onChange={event => setForm({ ...form, isFeatured: event.target.checked })} className="h-4 w-4 accent-white" />À la une</label><Button type="submit" disabled={saving || uploadingThumbnail} className="ml-auto">{saving ? "Enregistrement…" : editingId ? "Enregistrer" : "Créer la playlist"}</Button></div></form><aside className="border border-white/10 bg-white/[.035] p-5"><ListVideo className="h-6 w-6" /><p className="mt-5 font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">Organisation</p><p className="mt-2 text-sm leading-6 text-zinc-400">Ajoutez une image pour donner une vraie identité à chaque playlist. Les éléments associés apparaissent ensuite sur sa page publique et sous les vidéos concernées.</p></aside></div><section className="mt-10"><div className="mb-4 flex items-end justify-between"><div><p className="font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">Collections</p><h2 className="mt-1 text-2xl font-bold tracking-[-.05em]">Vos playlists</h2></div><Plus className="h-5 w-5 text-muted-foreground" /></div>{playlistsQuery.data?.length ? <div className="grid gap-3 sm:grid-cols-2">{playlistsQuery.data.map(playlist => <article key={playlist.id} className="border border-white/10 bg-white/[.025] p-5"><div className="flex items-start justify-between gap-4"><div><p className="font-mono text-[10px] uppercase tracking-[.12em] text-muted-foreground">{playlist.status === "published" ? "Publiée" : "Brouillon"}{playlist.isFeatured ? " · À la une" : ""}</p><h3 className="mt-2 text-xl font-bold tracking-[-.04em]">{playlist.title}</h3><p className="mt-2 text-sm text-zinc-400">{playlist.replayIds.length} rediffusion{playlist.replayIds.length > 1 ? "s" : ""}</p></div><div className="flex gap-2"><button type="button" onClick={() => edit(playlist)} className="grid h-8 w-8 place-items-center border border-white/15 text-muted-foreground hover:text-white"><Pencil className="h-3.5 w-3.5" /></button><button type="button" onClick={() => deletePlaylist(playlist.id)} className="grid h-8 w-8 place-items-center border border-white/15 text-muted-foreground hover:text-red-300"><Trash2 className="h-3.5 w-3.5" /></button></div></div></article>)}</div> : <div className="border border-dashed border-white/20 p-10 text-center font-mono text-xs uppercase tracking-[.14em] text-muted-foreground">Aucune playlist pour le moment</div>}</section></div></DashboardLayout>;
+  return <DashboardLayout><div className="mx-auto max-w-6xl pb-16 text-foreground">
+    <header className="mb-8 border-b border-white/10 pb-7 pt-2"><p className="font-mono text-[11px] uppercase tracking-[.18em] text-muted-foreground">Luxsword_ Streaming</p><h1 className="mt-3 text-4xl font-extrabold tracking-[-.065em] sm:text-5xl">Playlists</h1></header>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <form onSubmit={submit} className="space-y-6 border border-white/10 bg-card p-5 sm:p-7">
+        <div className="flex items-center justify-between"><div><p className="font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">{editingId ? "Édition" : "Nouvelle collection"}</p><h2 className="mt-1 text-xl font-bold tracking-[-.04em]">{editingId ? "Modifier la playlist" : "Créer une playlist"}</h2></div>{editingId && <button type="button" onClick={() => { setForm(emptyForm); setEditingId(null); }} className="text-muted-foreground hover:text-white"><X className="h-5 w-5" /></button>}</div>
+        <div className="space-y-2"><Label>Titre</Label><Input required minLength={3} value={form.title} onChange={event => setForm({ ...form, title: event.target.value })} placeholder="Ex. Aventures sur Aincrad" /></div>
+        <div className="space-y-2"><Label>Description</Label><Textarea value={form.description} onChange={event => setForm({ ...form, description: event.target.value })} placeholder="Présentez cette sélection de rediffusions." /></div>
+        <div className="space-y-3"><Label>Miniature de playlist</Label><label className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-white/25 bg-black/20 p-4 text-center transition hover:border-white/55"><input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={onThumbnailFile} />{uploadingThumbnail ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}<span className="font-mono text-[10px] uppercase tracking-[.13em]">{uploadingThumbnail ? "Envoi de l’image…" : "Choisir une image"}</span><span className="text-xs text-muted-foreground">JPG, PNG ou WebP — aucune URL nécessaire</span></label>{form.thumbnailUrl && <div className="relative overflow-hidden border border-white/15"><img src={form.thumbnailUrl} alt="Aperçu de la miniature" className="aspect-video w-full object-cover" /><button type="button" onClick={() => setForm({ ...form, thumbnailUrl: "" })} className="absolute right-2 top-2 bg-black/75 px-2 py-1 font-mono text-[9px] uppercase tracking-[.12em] text-white">Retirer</button></div>}<input type="text" value={form.thumbnailUrl} onChange={event => setForm({ ...form, thumbnailUrl: event.target.value })} placeholder="Optionnel : collez une URL si vous ne mettez pas de fichier" className="flex h-10 w-full rounded-none border border-white/15 bg-transparent px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-white" /></div>
+        <fieldset className="border-t border-white/10 pt-5"><legend className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">Rediffusions incluses</legend><div className="mt-3 max-h-52 space-y-2 overflow-y-auto pr-1">{replaysQuery.data?.length ? replaysQuery.data.map(replay => <label key={replay.id} className="flex items-center gap-3 border border-white/10 p-3 text-sm"><input type="checkbox" checked={form.replayIds.includes(replay.id)} onChange={() => toggleReplay(replay.id)} className="h-4 w-4 accent-white" /><span className="min-w-0 flex-1 truncate">{replay.title}</span><span className="font-mono text-[9px] uppercase text-muted-foreground">{replay.status}</span></label>) : <p className="py-4 text-sm text-muted-foreground">Créez d’abord une rediffusion pour l’ajouter ici.</p>}</div></fieldset>
+        <div className="flex flex-wrap gap-5 border-t border-white/10 pt-5"><label className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[.12em]"><input type="checkbox" checked={form.status === "published"} onChange={event => setForm({ ...form, status: event.target.checked ? "published" : "draft" })} className="h-4 w-4 accent-white" />Publier</label><label className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[.12em]"><input type="checkbox" checked={form.isFeatured} onChange={event => setForm({ ...form, isFeatured: event.target.checked })} className="h-4 w-4 accent-white" />À la une</label><Button type="submit" disabled={saving || uploadingThumbnail} className="ml-auto">{saving ? "Enregistrement…" : editingId ? "Enregistrer" : "Créer la playlist"}</Button></div>
+      </form>
+      <aside className="border border-white/10 bg-white/[.035] p-5"><ListVideo className="h-6 w-6" /><p className="mt-5 font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">Organisation</p><p className="mt-2 text-sm leading-6 text-zinc-400">Choisissez une image de votre ordinateur : elle est utilisée automatiquement comme miniature. Le champ URL est seulement une alternative facultative.</p></aside>
+    </div>
+    <section className="mt-10"><div className="mb-4 flex items-end justify-between"><div><p className="font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">Collections</p><h2 className="mt-1 text-2xl font-bold tracking-[-.05em]">Vos playlists</h2></div><Plus className="h-5 w-5 text-muted-foreground" /></div>{playlistsQuery.data?.length ? <div className="grid gap-3 sm:grid-cols-2">{playlistsQuery.data.map(playlist => <article key={playlist.id} className="border border-white/10 bg-white/[.025] p-5"><div className="flex items-start justify-between gap-4"><div><p className="font-mono text-[10px] uppercase tracking-[.12em] text-muted-foreground">{playlist.status === "published" ? "Publiée" : "Brouillon"}{playlist.isFeatured ? " · À la une" : ""}</p><h3 className="mt-2 text-xl font-bold tracking-[-.04em]">{playlist.title}</h3><p className="mt-2 text-sm text-zinc-400">{playlist.replayIds.length} rediffusion{playlist.replayIds.length > 1 ? "s" : ""}</p></div><div className="flex gap-2"><button type="button" onClick={() => edit(playlist)} className="grid h-8 w-8 place-items-center border border-white/15 text-muted-foreground hover:text-white"><Pencil className="h-3.5 w-3.5" /></button><button type="button" onClick={() => deletePlaylist(playlist.id)} className="grid h-8 w-8 place-items-center border border-white/15 text-muted-foreground hover:text-red-300"><Trash2 className="h-3.5 w-3.5" /></button></div></div></article>)}</div> : <div className="border border-dashed border-white/20 p-10 text-center font-mono text-xs uppercase tracking-[.14em] text-muted-foreground">Aucune playlist pour le moment</div>}</section>
+  </div></DashboardLayout>;
 }

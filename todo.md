@@ -33,3 +33,5 @@
 - [x] Rendre la section À la une plus visible sur l’accueil.
 - [x] Ajouter un petit onglet d’annonces accessible depuis la navigation publique.
 - [x] Vérifier le téléversement d’image, la navigation et l’affichage responsive.
+- [x] Corriger la validation afin qu’une miniature envoyée ne nécessite pas d’URL manuelle.
+- [x] Vérifier le formulaire de playlist après le correctif de miniature.
