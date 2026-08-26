@@ -2,7 +2,7 @@ import { Link, useRoute } from "wouter";
 import { useEffect, useState } from "react";
 import { ArrowLeft, CalendarDays, Download, Play, Radio, SlidersHorizontal } from "lucide-react";
 import { trpc } from "@/lib/trpc";
-import { formatReplayDate, getVideoSources, type VideoSource } from "@shared/replays";
+import { formatReplayDate, getExternalEmbedUrl, getExternalReplay, getVideoSources, type VideoSource } from "@shared/replays";
 
 export default function Watch() {
   const [, params] = useRoute("/watch/:slug");
@@ -12,6 +12,8 @@ export default function Watch() {
   const [selectedSource, setSelectedSource] = useState<VideoSource | null>(null);
   const sources = replay ? getVideoSources(replay.videoUrl, replay.videoSources) : [];
   const activeSource = selectedSource && sources.find(source => source.url === selectedSource.url) ? selectedSource : sources[0];
+  const externalReplay = replay ? getExternalReplay(replay.videoUrl) : null;
+  const externalEmbedUrl = externalReplay && typeof window !== "undefined" ? getExternalEmbedUrl(externalReplay, window.location.hostname) : null;
 
   useEffect(() => {
     setSelectedSource(null);
@@ -44,14 +46,9 @@ export default function Watch() {
       <main className="container pb-20 pt-7 sm:pt-12">
         <div className="mb-7 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground"><Radio className="h-3.5 w-3.5 text-white" /> Rediffusion archivée</div>
         <div className="overflow-hidden border border-white/15 bg-black shadow-[0_28px_100px_rgba(0,0,0,.55)]">
-          <video key={activeSource?.url} className="aspect-video w-full bg-black" controls playsInline poster={replay.thumbnailUrl ?? undefined} src={activeSource?.url}>
-            Votre navigateur ne prend pas en charge la lecture vidéo.
-          </video>
+          {externalReplay && externalEmbedUrl ? <iframe title={`Rediffusion ${externalReplay.label} : ${replay.title}`} className="aspect-video w-full bg-black" src={externalEmbedUrl} allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowFullScreen /> : <video key={activeSource?.url} className="aspect-video w-full bg-black" controls playsInline poster={replay.thumbnailUrl ?? undefined} src={activeSource?.url}>Votre navigateur ne prend pas en charge la lecture vidéo.</video>}
         </div>
-        <div className="flex flex-col gap-4 border-x border-b border-white/15 bg-white/[.035] p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div><p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground"><SlidersHorizontal className="h-3.5 w-3.5" />Qualité de diffusion</p><div className="mt-3 flex flex-wrap gap-2">{sources.map(source => <button key={source.url} type="button" onClick={() => setSelectedSource(source)} className={`border px-3 py-2 font-mono text-[10px] uppercase tracking-[.12em] transition ${activeSource?.url === source.url ? "border-white bg-white text-black" : "border-white/20 text-muted-foreground hover:border-white hover:text-white"}`}>{source.quality}</button>)}</div></div>
-          {activeSource && <a href={activeSource.url} download={activeSource.url.startsWith("/manus-storage")} className="inline-flex shrink-0 items-center justify-center gap-2 border border-white/20 px-4 py-3 font-mono text-[10px] uppercase tracking-[.12em] transition hover:border-white hover:bg-white hover:text-black"><Download className="h-4 w-4" />Télécharger {activeSource.quality}</a>}
-        </div>
+        {externalReplay ? <div className="flex flex-col gap-4 border-x border-b border-white/15 bg-white/[.035] p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground"><Radio className="h-3.5 w-3.5" />Lecture intégrée {externalReplay.label}</p><p className="mt-2 text-sm text-zinc-400">La qualité se choisit directement dans le lecteur {externalReplay.label}.</p></div><a href={replay.videoUrl} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 border border-white/20 px-4 py-3 font-mono text-[10px] uppercase tracking-[.12em] transition hover:border-white hover:bg-white hover:text-black">Ouvrir sur {externalReplay.label}</a></div> : <div className="flex flex-col gap-4 border-x border-b border-white/15 bg-white/[.035] p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground"><SlidersHorizontal className="h-3.5 w-3.5" />Qualité de diffusion</p><div className="mt-3 flex flex-wrap gap-2">{sources.map(source => <button key={source.url} type="button" onClick={() => setSelectedSource(source)} className={`border px-3 py-2 font-mono text-[10px] uppercase tracking-[.12em] transition ${activeSource?.url === source.url ? "border-white bg-white text-black" : "border-white/20 text-muted-foreground hover:border-white hover:text-white"}`}>{source.quality}</button>)}</div></div>{activeSource && <a href={activeSource.url} download={activeSource.url.startsWith("/manus-storage")} className="inline-flex shrink-0 items-center justify-center gap-2 border border-white/20 px-4 py-3 font-mono text-[10px] uppercase tracking-[.12em] transition hover:border-white hover:bg-white hover:text-black"><Download className="h-4 w-4" />Télécharger {activeSource.quality}</a>}</div>}
         <section className="grid gap-8 border-b border-white/10 py-9 md:grid-cols-[minmax(0,1fr)_240px] md:py-12">
           <div>
             <div className="mb-4 h-px w-12 bg-white" />

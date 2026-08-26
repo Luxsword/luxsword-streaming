@@ -15,3 +15,8 @@
 - [x] Ajouter des sélecteurs de qualité pour la lecture et le téléchargement des rediffusions.
 - [x] Ajouter le téléchargement public sécurisé des fichiers vidéo disponibles.
 - [x] Tester les nouveaux liens, contrôles vidéo et affichages responsive.
+- [x] Accepter et valider les liens de rediffusion YouTube et Twitch sans envoi de fichier vidéo.
+- [x] Adapter l’administration pour choisir une plateforme externe et renseigner une miniature.
+- [x] Intégrer les lecteurs YouTube et Twitch dans la page de lecture publique.
+- [x] Ajuster le catalogue public pour afficher les rediffusions externes avec leur miniature.
+- [x] Tester les liens externes et l’affichage responsive de la nouvelle lecture intégrée.

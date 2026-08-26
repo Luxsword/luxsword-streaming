@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
-import { getVideoSources, isSafeMediaUrl } from "../shared/replays";
+import { getExternalEmbedUrl, getExternalReplay, getVideoSources, isSafeMediaUrl } from "../shared/replays";
 
 describe("replays administration", () => {
   it("autorise uniquement les médias HTTPS ou servis depuis le stockage interne", () => {
@@ -19,6 +19,14 @@ describe("replays administration", () => {
       { quality: "Source", url: "/manus-storage/replays/source.mp4" },
       { quality: "1080p", url: "https://cdn.example.com/replay-1080.mp4" },
     ]);
+  });
+
+  it("reconnaît les liens YouTube et Twitch pour les intégrer sans héberger la vidéo", () => {
+    expect(getExternalReplay("https://www.youtube.com/watch?v=ssEQShTNQv8")).toEqual({ provider: "youtube", label: "YouTube", id: "ssEQShTNQv8" });
+    expect(getExternalReplay("https://www.twitch.tv/videos/1234567890")).toEqual({ provider: "twitch", label: "Twitch", target: "video", id: "1234567890" });
+    expect(getExternalReplay("https://example.com/replay.mp4")).toBeNull();
+    const twitch = getExternalReplay("https://www.twitch.tv/videos/1234567890");
+    expect(twitch && getExternalEmbedUrl(twitch, "redifs.example")).toContain("parent=redifs.example");
   });
 
   it("refuse la création d’une rediffusion à un utilisateur non administrateur", async () => {
