@@ -7,7 +7,21 @@ import { registerOAuthRoutes } from "./oauth";
 import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
+import { storagePut } from "../storage";
 import { serveStatic, setupVite } from "./vite";
+
+const ACCEPTED_MEDIA_TYPES = new Set([
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+
+function safeFilename(value: string) {
+  return value.replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 120) || "media";
+}
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -36,6 +50,37 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   registerStorageProxy(app);
   registerOAuthRoutes(app);
+  app.post(
+    "/api/media/upload",
+    express.raw({ type: "*/*", limit: "150mb" }),
+    async (req, res) => {
+      const { user } = await createContext({ req, res, info: {} } as Parameters<typeof createContext>[0]);
+      if (!user || user.role !== "admin") {
+        res.status(403).json({ error: "Accès administrateur requis." });
+        return;
+      }
+
+      const mimeType = String(req.headers["x-file-type"] || "");
+      const kind = String(req.headers["x-media-kind"] || "");
+      const filename = safeFilename(String(req.headers["x-file-name"] || "media"));
+      if (!ACCEPTED_MEDIA_TYPES.has(mimeType) || !["video", "thumbnail"].includes(kind) || !Buffer.isBuffer(req.body)) {
+        res.status(400).json({ error: "Type de média ou fichier non pris en charge." });
+        return;
+      }
+      if ((kind === "video" && !mimeType.startsWith("video/")) || (kind === "thumbnail" && !mimeType.startsWith("image/"))) {
+        res.status(400).json({ error: "Le type de fichier ne correspond pas au média demandé." });
+        return;
+      }
+
+      try {
+        const { key, url } = await storagePut(`replays/${kind}/${user.id}/${filename}`, req.body, mimeType);
+        res.status(201).json({ key, url });
+      } catch (error) {
+        console.error("[Media upload]", error);
+        res.status(500).json({ error: "L’envoi du média a échoué." });
+      }
+    },
+  );
   // tRPC API
   app.use(
     "/api/trpc",

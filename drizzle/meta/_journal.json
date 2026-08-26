@@ -1,5 +1,20 @@
 {
   "version": "7",
   "dialect": "mysql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1787780808889,
+      "tag": "0000_mean_nuke",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1787781264430,
+      "tag": "0001_secret_reaper",
+      "breakpoints": true
+    }
+  ]
 }

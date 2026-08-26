@@ -1,0 +1,58 @@
+import { Link, useRoute } from "wouter";
+import { ArrowLeft, CalendarDays, Play, Radio } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import { formatReplayDate } from "@shared/replays";
+
+export default function Watch() {
+  const [, params] = useRoute("/watch/:slug");
+  const slug = params?.slug ?? "";
+  const replayQuery = trpc.replays.bySlug.useQuery({ slug }, { enabled: Boolean(slug) });
+  const replay = replayQuery.data;
+
+  if (replayQuery.isLoading) {
+    return <main className="min-h-screen bg-background text-foreground grid place-items-center font-mono text-xs uppercase tracking-[0.24em]">Chargement de la rediffusion</main>;
+  }
+
+  if (!replay) {
+    return (
+      <main className="min-h-screen bg-background text-foreground grid place-items-center p-6">
+        <div className="max-w-md text-center">
+          <p className="font-mono text-xs tracking-[0.25em] text-muted-foreground">Signal indisponible</p>
+          <h1 className="mt-4 text-4xl font-extrabold tracking-[-0.06em]">Cette rediffusion n’est pas accessible.</h1>
+          <Link href="/" className="mt-8 inline-flex items-center gap-2 border border-white/25 px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] transition hover:bg-white hover:text-black"><ArrowLeft className="h-4 w-4" />Retour au catalogue</Link>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-white/10">
+        <div className="container flex h-18 items-center justify-between py-4">
+          <Link href="/" className="font-mono text-sm font-medium tracking-[-0.05em]">REPLAY//01</Link>
+          <Link href="/" className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition hover:text-white"><ArrowLeft className="h-4 w-4" />Toutes les rediffusions</Link>
+        </div>
+      </header>
+      <main className="container pb-20 pt-7 sm:pt-12">
+        <div className="mb-7 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground"><Radio className="h-3.5 w-3.5 text-white" /> Rediffusion archivée</div>
+        <div className="overflow-hidden border border-white/15 bg-black shadow-[0_28px_100px_rgba(0,0,0,.55)]">
+          <video className="aspect-video w-full bg-black" controls playsInline poster={replay.thumbnailUrl ?? undefined} src={replay.videoUrl}>
+            Votre navigateur ne prend pas en charge la lecture vidéo.
+          </video>
+        </div>
+        <section className="grid gap-8 border-b border-white/10 py-9 md:grid-cols-[minmax(0,1fr)_240px] md:py-12">
+          <div>
+            <div className="mb-4 h-px w-12 bg-white" />
+            <h1 className="max-w-4xl text-4xl font-extrabold leading-[.98] tracking-[-0.065em] sm:text-6xl">{replay.title}</h1>
+            {replay.description && <p className="mt-7 max-w-2xl whitespace-pre-wrap text-base leading-7 text-zinc-300">{replay.description}</p>}
+          </div>
+          <div className="border-l border-white/10 pl-5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground md:pt-4">
+            <p className="flex items-center gap-2"><CalendarDays className="h-3.5 w-3.5" /> Publiée le</p>
+            <p className="mt-2 text-white">{formatReplayDate(replay.publishedAt ?? replay.createdAt)}</p>
+          </div>
+        </section>
+        <div className="pt-7 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Fin de la transmission <Play className="ml-1 inline h-3 w-3 fill-current" /></div>
+      </main>
+    </div>
+  );
+}

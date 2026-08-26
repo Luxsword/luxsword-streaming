@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertReplay, InsertUser, replays, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,48 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function listPublishedReplays() {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(replays)
+    .where(eq(replays.status, "published"))
+    .orderBy(desc(replays.publishedAt), desc(replays.createdAt));
+}
+
+export async function getPublishedReplayBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db
+    .select()
+    .from(replays)
+    .where(eq(replays.slug, slug))
+    .limit(1);
+  const replay = result[0];
+  return replay?.status === "published" ? replay : undefined;
+}
+
+export async function listAllReplays() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(replays).orderBy(desc(replays.updatedAt));
+}
+
+export async function createReplay(replay: InsertReplay) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.insert(replays).values(replay);
+}
+
+export async function updateReplay(id: number, replay: Partial<InsertReplay>) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.update(replays).set(replay).where(eq(replays.id, id));
+}
+
+export async function deleteReplay(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.delete(replays).where(eq(replays.id, id));
+}
