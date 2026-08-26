@@ -16,6 +16,11 @@ const replayInput = z.object({
   thumbnailKey: z.string().max(512).nullable().optional(),
   videoUrl: mediaUrl,
   videoKey: z.string().max(512).nullable().optional(),
+  videoSources: z.array(z.object({
+    quality: z.enum(["1080p", "720p", "480p"]),
+    url: mediaUrl,
+    key: z.string().max(512).nullable().optional(),
+  })).max(3).default([]),
   status: z.enum(["draft", "published"]),
 });
 
@@ -42,6 +47,7 @@ export const replayRouter = router({
       thumbnailUrl: input.thumbnailUrl || null,
       thumbnailKey: input.thumbnailKey || null,
       videoKey: input.videoKey || null,
+      videoSources: input.videoSources.length ? JSON.stringify(input.videoSources) : null,
       publishedAt: input.status === "published" ? new Date() : null,
     });
     return { success: true } as const;
@@ -55,6 +61,7 @@ export const replayRouter = router({
         thumbnailUrl: input.replay.thumbnailUrl || null,
         thumbnailKey: input.replay.thumbnailKey || null,
         videoKey: input.replay.videoKey || null,
+        videoSources: input.replay.videoSources.length ? JSON.stringify(input.replay.videoSources) : null,
         publishedAt: input.replay.status === "published" ? new Date() : undefined,
       });
       return { success: true } as const;

@@ -1,21 +1,22 @@
 import { ChangeEvent, FormEvent, useState } from "react";
 import { useLocation } from "wouter";
-import { Check, FileVideo, ImagePlus, Loader2, Pencil, Plus, Send, Trash2, Upload, X } from "lucide-react";
+import { FileVideo, ImagePlus, Loader2, Pencil, Plus, Send, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { QualityControl } from "./Admin.quality";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { formatReplayDate } from "@shared/replays";
+import { formatReplayDate, getVideoSources, type VideoQuality } from "@shared/replays";
 
 type FormState = {
-  title: string; description: string; thumbnailUrl: string; thumbnailKey: string; videoUrl: string; videoKey: string; status: "draft" | "published";
+  title: string; description: string; thumbnailUrl: string; thumbnailKey: string; videoUrl: string; videoKey: string; videoSources: Array<{ quality: VideoQuality; url: string; key?: string | null }>; status: "draft" | "published";
 };
 
-const emptyForm: FormState = { title: "", description: "", thumbnailUrl: "", thumbnailKey: "", videoUrl: "", videoKey: "", status: "draft" };
+const emptyForm: FormState = { title: "", description: "", thumbnailUrl: "", thumbnailKey: "", videoUrl: "", videoKey: "", videoSources: [], status: "draft" };
 
 async function uploadMedia(file: File, kind: "video" | "thumbnail") {
   const response = await fetch("/api/media/upload", {
@@ -39,20 +40,25 @@ export default function Admin() {
   const deleteReplay = trpc.replays.delete.useMutation();
   const [form, setForm] = useState<FormState>(emptyForm);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [uploading, setUploading] = useState<"video" | "thumbnail" | null>(null);
+  const [uploading, setUploading] = useState<string | null>(null);
 
   const refresh = async () => {
     await Promise.all([utils.replays.listAdmin.invalidate(), utils.replays.listPublished.invalidate()]);
   };
 
-  const onFile = async (event: ChangeEvent<HTMLInputElement>, kind: "video" | "thumbnail") => {
+  const onFile = async (event: ChangeEvent<HTMLInputElement>, kind: "video" | "thumbnail", quality?: VideoQuality) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    setUploading(kind);
+    setUploading(quality ?? kind);
     try {
       const uploaded = await uploadMedia(file, kind);
-      setForm(current => kind === "video" ? { ...current, videoUrl: uploaded.url, videoKey: uploaded.key } : { ...current, thumbnailUrl: uploaded.url, thumbnailKey: uploaded.key });
-      toast.success(kind === "video" ? "Vidéo envoyée." : "Vignette envoyée.");
+      setForm(current => {
+        if (kind === "thumbnail") return { ...current, thumbnailUrl: uploaded.url, thumbnailKey: uploaded.key };
+        if (!quality) return { ...current, videoUrl: uploaded.url, videoKey: uploaded.key };
+        const videoSources = [...current.videoSources.filter(source => source.quality !== quality), { quality, url: uploaded.url, key: uploaded.key }];
+        return { ...current, videoSources };
+      });
+      toast.success(quality ? `Version ${quality} envoyée.` : kind === "video" ? "Vidéo source envoyée." : "Vignette envoyée.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "L’envoi du fichier a échoué.");
     } finally {
@@ -64,7 +70,7 @@ export default function Admin() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!form.videoUrl) { toast.error("Ajoutez un fichier vidéo ou une URL HTTPS directe."); return; }
-    const payload = { ...form, description: form.description || null, thumbnailUrl: form.thumbnailUrl || null, thumbnailKey: form.thumbnailKey || null, videoKey: form.videoKey || null };
+    const payload = { ...form, videoSources: form.videoSources.filter(source => source.url), description: form.description || null, thumbnailUrl: form.thumbnailUrl || null, thumbnailKey: form.thumbnailKey || null, videoKey: form.videoKey || null };
     try {
       if (editingId) await updateReplay.mutateAsync({ id: editingId, replay: payload });
       else await createReplay.mutateAsync(payload);
@@ -75,7 +81,8 @@ export default function Admin() {
 
   const edit = (replay: NonNullable<typeof replaysQuery.data>[number]) => {
     setEditingId(replay.id);
-    setForm({ title: replay.title, description: replay.description ?? "", thumbnailUrl: replay.thumbnailUrl ?? "", thumbnailKey: replay.thumbnailKey ?? "", videoUrl: replay.videoUrl, videoKey: replay.videoKey ?? "", status: replay.status });
+    const videoSources = getVideoSources(replay.videoUrl, replay.videoSources).filter(source => source.quality !== "Source") as Array<{ quality: VideoQuality; url: string; key?: string | null }>;
+    setForm({ title: replay.title, description: replay.description ?? "", thumbnailUrl: replay.thumbnailUrl ?? "", thumbnailKey: replay.thumbnailKey ?? "", videoUrl: replay.videoUrl, videoKey: replay.videoKey ?? "", videoSources, status: replay.status });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -104,6 +111,7 @@ export default function Admin() {
               <MediaControl label="Vidéo" icon={<FileVideo className="h-4 w-4" />} accept="video/mp4,video/webm,video/quicktime" uploading={uploading === "video"} value={form.videoUrl} required onFile={e => onFile(e, "video")} onUrl={value => setForm({ ...form, videoUrl: value, videoKey: "" })} helper="MP4, WebM ou MOV. Maximum 150 Mo." />
               <MediaControl label="Vignette" icon={<ImagePlus className="h-4 w-4" />} accept="image/jpeg,image/png,image/webp" uploading={uploading === "thumbnail"} value={form.thumbnailUrl} onFile={e => onFile(e, "thumbnail")} onUrl={value => setForm({ ...form, thumbnailUrl: value, thumbnailKey: "" })} helper="JPG, PNG ou WebP." />
             </div>
+            <div className="border-t border-white/10 pt-5"><div className="flex flex-col gap-1"><p className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">Versions optimisées</p><p className="text-sm text-zinc-400">Ajoutez uniquement les fichiers réellement exportés. Les spectateurs pourront choisir ces qualités à la lecture et au téléchargement.</p></div><div className="mt-4 grid gap-4 sm:grid-cols-3">{(["1080p", "720p", "480p"] as VideoQuality[]).map(quality => { const source = form.videoSources.find(item => item.quality === quality); return <QualityControl key={quality} quality={quality} value={source?.url ?? ""} uploading={uploading === quality} onFile={event => onFile(event, "video", quality)} onUrl={value => setForm(current => ({ ...current, videoSources: value ? [...current.videoSources.filter(item => item.quality !== quality), { quality, url: value, key: null }] : current.videoSources.filter(item => item.quality !== quality) }))} />; })}</div></div>
             <div className="flex flex-col gap-4 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between"><label className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[.13em]"><input type="checkbox" checked={form.status === "published"} onChange={e => setForm({ ...form, status: e.target.checked ? "published" : "draft" })} className="h-4 w-4 accent-white" />Publier maintenant</label><Button type="submit" disabled={saving || uploading !== null} className="gap-2">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}{editingId ? "Enregistrer" : form.status === "published" ? "Publier" : "Créer le brouillon"}</Button></div>
           </form>
           <aside className="order-1 border border-white/10 bg-white/[.035] p-5 lg:order-2"><p className="font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">État de la bibliothèque</p><div className="mt-5 grid grid-cols-2 gap-px bg-white/10"><Stat value={replaysQuery.data?.length ?? 0} label="Total" /><Stat value={replaysQuery.data?.filter(item => item.status === "published").length ?? 0} label="Publiées" /></div><p className="mt-5 text-sm leading-6 text-zinc-400">Les brouillons restent invisibles au public. Les médias envoyés sont associés à leur rediffusion et servis à travers le stockage protégé du site.</p></aside>

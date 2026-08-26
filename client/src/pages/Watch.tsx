@@ -1,13 +1,21 @@
 import { Link, useRoute } from "wouter";
-import { ArrowLeft, CalendarDays, Play, Radio } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowLeft, CalendarDays, Download, Play, Radio, SlidersHorizontal } from "lucide-react";
 import { trpc } from "@/lib/trpc";
-import { formatReplayDate } from "@shared/replays";
+import { formatReplayDate, getVideoSources, type VideoSource } from "@shared/replays";
 
 export default function Watch() {
   const [, params] = useRoute("/watch/:slug");
   const slug = params?.slug ?? "";
   const replayQuery = trpc.replays.bySlug.useQuery({ slug }, { enabled: Boolean(slug) });
   const replay = replayQuery.data;
+  const [selectedSource, setSelectedSource] = useState<VideoSource | null>(null);
+  const sources = replay ? getVideoSources(replay.videoUrl, replay.videoSources) : [];
+  const activeSource = selectedSource && sources.find(source => source.url === selectedSource.url) ? selectedSource : sources[0];
+
+  useEffect(() => {
+    setSelectedSource(null);
+  }, [replay?.id]);
 
   if (replayQuery.isLoading) {
     return <main className="min-h-screen bg-background text-foreground grid place-items-center font-mono text-xs uppercase tracking-[0.24em]">Chargement de la rediffusion</main>;
@@ -29,16 +37,20 @@ export default function Watch() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-white/10">
         <div className="container flex h-18 items-center justify-between py-4">
-          <Link href="/" className="font-mono text-sm font-medium tracking-[-0.05em]">REPLAY//01</Link>
+          <Link href="/" className="font-mono text-sm font-medium tracking-[-0.05em]">LUXSWORD_ // REPLAY</Link>
           <Link href="/" className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition hover:text-white"><ArrowLeft className="h-4 w-4" />Toutes les rediffusions</Link>
         </div>
       </header>
       <main className="container pb-20 pt-7 sm:pt-12">
         <div className="mb-7 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground"><Radio className="h-3.5 w-3.5 text-white" /> Rediffusion archivée</div>
         <div className="overflow-hidden border border-white/15 bg-black shadow-[0_28px_100px_rgba(0,0,0,.55)]">
-          <video className="aspect-video w-full bg-black" controls playsInline poster={replay.thumbnailUrl ?? undefined} src={replay.videoUrl}>
+          <video key={activeSource?.url} className="aspect-video w-full bg-black" controls playsInline poster={replay.thumbnailUrl ?? undefined} src={activeSource?.url}>
             Votre navigateur ne prend pas en charge la lecture vidéo.
           </video>
+        </div>
+        <div className="flex flex-col gap-4 border-x border-b border-white/15 bg-white/[.035] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div><p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground"><SlidersHorizontal className="h-3.5 w-3.5" />Qualité de diffusion</p><div className="mt-3 flex flex-wrap gap-2">{sources.map(source => <button key={source.url} type="button" onClick={() => setSelectedSource(source)} className={`border px-3 py-2 font-mono text-[10px] uppercase tracking-[.12em] transition ${activeSource?.url === source.url ? "border-white bg-white text-black" : "border-white/20 text-muted-foreground hover:border-white hover:text-white"}`}>{source.quality}</button>)}</div></div>
+          {activeSource && <a href={activeSource.url} download={activeSource.url.startsWith("/manus-storage")} className="inline-flex shrink-0 items-center justify-center gap-2 border border-white/20 px-4 py-3 font-mono text-[10px] uppercase tracking-[.12em] transition hover:border-white hover:bg-white hover:text-black"><Download className="h-4 w-4" />Télécharger {activeSource.quality}</a>}
         </div>
         <section className="grid gap-8 border-b border-white/10 py-9 md:grid-cols-[minmax(0,1fr)_240px] md:py-12">
           <div>

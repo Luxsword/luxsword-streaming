@@ -10,3 +10,8 @@
 - [x] Appliquer l’identité streaming élégante noire et blanche sur mobile et ordinateur.
 - [x] Écrire et exécuter les tests des règles de publication et des permissions d’administration.
 - [x] Vérifier visuellement les parcours public et administrateur, puis enregistrer une version prête à publier.
+- [x] Intégrer le pseudo Luxsword_ et les liens Twitch, YouTube, TikTok et Discord dans l’interface.
+- [x] Mettre en avant un accès direct au live Twitch dans la page publique.
+- [x] Ajouter des sélecteurs de qualité pour la lecture et le téléchargement des rediffusions.
+- [x] Ajouter le téléchargement public sécurisé des fichiers vidéo disponibles.
+- [x] Tester les nouveaux liens, contrôles vidéo et affichages responsive.
