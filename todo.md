@@ -28,3 +28,8 @@
 - [x] Créer une page publique par playlist et afficher les playlists reliées à chaque rediffusion.
 - [x] Préserver le téléchargement pour les vidéos directement hébergées et le masquer pour les liens externes.
 - [x] Tester les playlists, annonces, contenus mis en avant et affichages responsive.
+- [x] Mettre à jour l’identité publique vers Luxsword_ Streaming.
+- [x] Ajouter l’envoi direct d’une image de miniature pour les playlists.
+- [x] Rendre la section À la une plus visible sur l’accueil.
+- [x] Ajouter un petit onglet d’annonces accessible depuis la navigation publique.
+- [x] Vérifier le téléversement d’image, la navigation et l’affichage responsive.
