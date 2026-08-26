@@ -22,6 +22,7 @@ const replayInput = z.object({
     key: z.string().max(512).nullable().optional(),
   })).max(3).default([]),
   status: z.enum(["draft", "published"]),
+  isFeatured: z.boolean().default(false),
 });
 
 function createSlug(title: string) {
@@ -37,6 +38,7 @@ function createSlug(title: string) {
 
 export const replayRouter = router({
   listPublished: publicProcedure.query(() => db.listPublishedReplays()),
+  listFeatured: publicProcedure.query(() => db.listFeaturedReplays()),
   bySlug: publicProcedure.input(z.object({ slug: z.string().min(1).max(180) })).query(({ input }) => db.getPublishedReplayBySlug(input.slug)),
   listAdmin: adminProcedure.query(() => db.listAllReplays()),
   create: adminProcedure.input(replayInput).mutation(async ({ input }) => {
@@ -48,6 +50,7 @@ export const replayRouter = router({
       thumbnailKey: input.thumbnailKey || null,
       videoKey: input.videoKey || null,
       videoSources: input.videoSources.length ? JSON.stringify(input.videoSources) : null,
+      isFeatured: input.isFeatured ? 1 : 0,
       publishedAt: input.status === "published" ? new Date() : null,
     });
     return { success: true } as const;
@@ -62,12 +65,17 @@ export const replayRouter = router({
         thumbnailKey: input.replay.thumbnailKey || null,
         videoKey: input.replay.videoKey || null,
         videoSources: input.replay.videoSources.length ? JSON.stringify(input.replay.videoSources) : null,
+        isFeatured: input.replay.isFeatured ? 1 : 0,
         publishedAt: input.replay.status === "published" ? new Date() : undefined,
       });
       return { success: true } as const;
     }),
   delete: adminProcedure.input(z.object({ id: z.number().int().positive() })).mutation(async ({ input }) => {
     await db.deleteReplay(input.id);
+    return { success: true } as const;
+  }),
+  setFeatured: adminProcedure.input(z.object({ id: z.number().int().positive(), isFeatured: z.boolean() })).mutation(async ({ input }) => {
+    await db.setReplayFeatured(input.id, input.isFeatured);
     return { success: true } as const;
   }),
 });

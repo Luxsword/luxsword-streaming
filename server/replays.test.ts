@@ -37,5 +37,7 @@ describe("replays administration", () => {
     };
     const caller = appRouter.createCaller(ctx);
     await expect(caller.replays.create({ title: "Diffusion du soir", description: null, thumbnailUrl: null, thumbnailKey: null, videoUrl: "https://cdn.example.com/replay.mp4", videoKey: null, videoSources: [], status: "draft" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller.playlists.create({ title: "Aventures", description: null, thumbnailUrl: null, status: "draft", isFeatured: false, replayIds: [] })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller.announcements.create({ title: "Information", content: "Une annonce", status: "draft", isPinned: false })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });

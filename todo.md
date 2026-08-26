@@ -20,3 +20,11 @@
 - [x] Intégrer les lecteurs YouTube et Twitch dans la page de lecture publique.
 - [x] Ajuster le catalogue public pour afficher les rediffusions externes avec leur miniature.
 - [x] Tester les liens externes et l’affichage responsive de la nouvelle lecture intégrée.
+- [x] Renommer l’identité publique du site en LUXSWORD_ // LIVE HUB.
+- [x] Créer le schéma de données des playlists, associations vidéo-playlist et annonces.
+- [x] Créer l’administration pour ajouter, modifier, supprimer et mettre en avant playlists et annonces.
+- [x] Permettre d’associer ou de retirer une rediffusion d’une playlist depuis l’administration.
+- [x] Concevoir l’accueil avec sections À la une, Nouveautés, Annonces et Playlists.
+- [x] Créer une page publique par playlist et afficher les playlists reliées à chaque rediffusion.
+- [x] Préserver le téléchargement pour les vidéos directement hébergées et le masquer pour les liens externes.
+- [x] Tester les playlists, annonces, contenus mis en avant et affichages responsive.

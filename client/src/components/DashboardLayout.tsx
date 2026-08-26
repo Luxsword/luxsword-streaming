@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { startLogin } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { Archive, LogOut, PanelLeft, Radio } from "lucide-react";
+import { Archive, Bell, ListVideo, LogOut, PanelLeft, Radio } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -30,6 +30,8 @@ import { Button } from "./ui/button";
 const menuItems = [
   { icon: Radio, label: "Voir le site", path: "/" },
   { icon: Archive, label: "Rediffusions", path: "/admin" },
+  { icon: ListVideo, label: "Playlists", path: "/admin/playlists" },
+  { icon: Bell, label: "Annonces", path: "/admin/annonces" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
@@ -169,7 +171,7 @@ function DashboardLayoutContent({
               {!isCollapsed ? (
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="font-semibold tracking-tight truncate">
-                    REPLAY//01
+                    LUXSWORD_ // LIVE HUB
                   </span>
                 </div>
               ) : null}

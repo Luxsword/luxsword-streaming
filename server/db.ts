@@ -1,11 +1,10 @@
-import { desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertReplay, InsertUser, replays, users } from "../drizzle/schema";
-import { ENV } from './_core/env';
+import { announcements, InsertAnnouncement, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users } from "../drizzle/schema";
+import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -19,96 +18,53 @@ export async function getDb() {
 }
 
 export async function upsertUser(user: InsertUser): Promise<void> {
-  if (!user.openId) {
-    throw new Error("User openId is required for upsert");
-  }
-
+  if (!user.openId) throw new Error("User openId is required for upsert");
   const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot upsert user: database not available");
-    return;
+  if (!db) return;
+  const values: InsertUser = { openId: user.openId, lastSignedIn: user.lastSignedIn ?? new Date() };
+  const updateSet: Record<string, unknown> = {};
+  (["name", "email", "loginMethod"] as const).forEach(field => {
+    if (user[field] !== undefined) {
+      values[field] = user[field] ?? null;
+      updateSet[field] = user[field] ?? null;
+    }
+  });
+  if (user.role !== undefined) {
+    values.role = user.role;
+    updateSet.role = user.role;
+  } else if (user.openId === ENV.ownerOpenId) {
+    values.role = "admin";
+    updateSet.role = "admin";
   }
-
-  try {
-    const values: InsertUser = {
-      openId: user.openId,
-    };
-    const updateSet: Record<string, unknown> = {};
-
-    const textFields = ["name", "email", "loginMethod"] as const;
-    type TextField = (typeof textFields)[number];
-
-    const assignNullable = (field: TextField) => {
-      const value = user[field];
-      if (value === undefined) return;
-      const normalized = value ?? null;
-      values[field] = normalized;
-      updateSet[field] = normalized;
-    };
-
-    textFields.forEach(assignNullable);
-
-    if (user.lastSignedIn !== undefined) {
-      values.lastSignedIn = user.lastSignedIn;
-      updateSet.lastSignedIn = user.lastSignedIn;
-    }
-    if (user.role !== undefined) {
-      values.role = user.role;
-      updateSet.role = user.role;
-    } else if (user.openId === ENV.ownerOpenId) {
-      values.role = 'admin';
-      updateSet.role = 'admin';
-    }
-
-    if (!values.lastSignedIn) {
-      values.lastSignedIn = new Date();
-    }
-
-    if (Object.keys(updateSet).length === 0) {
-      updateSet.lastSignedIn = new Date();
-    }
-
-    await db.insert(users).values(values).onDuplicateKeyUpdate({
-      set: updateSet,
-    });
-  } catch (error) {
-    console.error("[Database] Failed to upsert user:", error);
-    throw error;
-  }
+  updateSet.lastSignedIn = values.lastSignedIn;
+  await db.insert(users).values(values).onDuplicateKeyUpdate({ set: updateSet });
 }
 
 export async function getUserByOpenId(openId: string) {
   const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot get user: database not available");
-    return undefined;
-  }
-
+  if (!db) return undefined;
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
-
-  return result.length > 0 ? result[0] : undefined;
+  return result[0];
 }
 
 export async function listPublishedReplays() {
   const db = await getDb();
   if (!db) return [];
-  return db
-    .select()
-    .from(replays)
-    .where(eq(replays.status, "published"))
-    .orderBy(desc(replays.publishedAt), desc(replays.createdAt));
+  return db.select().from(replays).where(eq(replays.status, "published")).orderBy(desc(replays.publishedAt), desc(replays.createdAt));
+}
+
+export async function listFeaturedReplays() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(replays).where(and(eq(replays.status, "published"), eq(replays.isFeatured, 1))).orderBy(desc(replays.publishedAt), desc(replays.createdAt));
 }
 
 export async function getPublishedReplayBySlug(slug: string) {
   const db = await getDb();
-  if (!db) return undefined;
-  const result = await db
-    .select()
-    .from(replays)
-    .where(eq(replays.slug, slug))
-    .limit(1);
+  if (!db) return null;
+  const result = await db.select().from(replays).where(eq(replays.slug, slug)).limit(1);
   const replay = result[0];
-  return replay?.status === "published" ? replay : undefined;
+  return replay?.status === "published" ? replay : null;
 }
 
 export async function listAllReplays() {
@@ -133,4 +89,101 @@ export async function deleteReplay(id: number) {
   const db = await getDb();
   if (!db) throw new Error("La base de données est indisponible.");
   await db.delete(replays).where(eq(replays.id, id));
+}
+
+export async function setReplayFeatured(id: number, isFeatured: boolean) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.update(replays).set({ isFeatured: isFeatured ? 1 : 0 }).where(eq(replays.id, id));
+}
+
+export async function listPublishedPlaylists() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(playlists).where(eq(playlists.status, "published")).orderBy(desc(playlists.isFeatured), desc(playlists.updatedAt));
+}
+
+export async function listAllPlaylists() {
+  const db = await getDb();
+  if (!db) return [];
+  const all = await db.select().from(playlists).orderBy(desc(playlists.updatedAt));
+  return Promise.all(all.map(async playlist => {
+    const items = await db.select({ replayId: playlistReplays.replayId }).from(playlistReplays).where(eq(playlistReplays.playlistId, playlist.id)).orderBy(asc(playlistReplays.position));
+    return { ...playlist, replayIds: items.map(item => item.replayId) };
+  }));
+}
+
+export async function getPublishedPlaylistBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(playlists).where(eq(playlists.slug, slug)).limit(1);
+  const playlist = result[0];
+  if (!playlist || playlist.status !== "published") return null;
+  const items = await db.select({ replay: replays }).from(playlistReplays).innerJoin(replays, eq(playlistReplays.replayId, replays.id)).where(and(eq(playlistReplays.playlistId, playlist.id), eq(replays.status, "published"))).orderBy(asc(playlistReplays.position));
+  return { playlist, replays: items.map(item => item.replay) };
+}
+
+export async function listPlaylistsForReplay(replayId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const items = await db.select({ playlist: playlists }).from(playlistReplays).innerJoin(playlists, eq(playlistReplays.playlistId, playlists.id)).where(and(eq(playlistReplays.replayId, replayId), eq(playlists.status, "published"))).orderBy(asc(playlistReplays.position));
+  return items.map(item => item.playlist);
+}
+
+export async function createPlaylist(playlist: InsertPlaylist) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  const result = await db.insert(playlists).values(playlist);
+  return Number(result[0].insertId);
+}
+
+export async function updatePlaylist(id: number, playlist: Partial<InsertPlaylist>) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.update(playlists).set(playlist).where(eq(playlists.id, id));
+}
+
+export async function deletePlaylist(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.delete(playlistReplays).where(eq(playlistReplays.playlistId, id));
+  await db.delete(playlists).where(eq(playlists.id, id));
+}
+
+export async function setPlaylistReplays(playlistId: number, replayIds: number[]) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.delete(playlistReplays).where(eq(playlistReplays.playlistId, playlistId));
+  const uniqueIds = Array.from(new Set(replayIds));
+  if (uniqueIds.length) await db.insert(playlistReplays).values(uniqueIds.map((replayId, position) => ({ playlistId, replayId, position })));
+}
+
+export async function listPublishedAnnouncements() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(announcements).where(eq(announcements.status, "published")).orderBy(desc(announcements.isPinned), desc(announcements.createdAt));
+}
+
+export async function listAllAnnouncements() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(announcements).orderBy(desc(announcements.updatedAt));
+}
+
+export async function createAnnouncement(announcement: InsertAnnouncement) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.insert(announcements).values(announcement);
+}
+
+export async function updateAnnouncement(id: number, announcement: Partial<InsertAnnouncement>) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.update(announcements).set(announcement).where(eq(announcements.id, id));
+}
+
+export async function deleteAnnouncement(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.delete(announcements).where(eq(announcements.id, id));
 }

@@ -36,6 +36,7 @@ export const replays = mysqlTable("replays", {
   videoKey: varchar("videoKey", { length: 512 }),
   videoSources: text("videoSources"),
   status: mysqlEnum("status", ["draft", "published"]).default("draft").notNull(),
+  isFeatured: int("isFeatured").default(0).notNull(),
   publishedAt: timestamp("publishedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -43,3 +44,37 @@ export const replays = mysqlTable("replays", {
 
 export type Replay = typeof replays.$inferSelect;
 export type InsertReplay = typeof replays.$inferInsert;
+
+export const playlists = mysqlTable("playlists", {
+  id: int("id").autoincrement().primaryKey(),
+  slug: varchar("slug", { length: 180 }).notNull().unique(),
+  title: varchar("title", { length: 180 }).notNull(),
+  description: text("description"),
+  thumbnailUrl: varchar("thumbnailUrl", { length: 2048 }),
+  status: mysqlEnum("status", ["draft", "published"]).default("draft").notNull(),
+  isFeatured: int("isFeatured").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const playlistReplays = mysqlTable("playlistReplays", {
+  id: int("id").autoincrement().primaryKey(),
+  playlistId: int("playlistId").notNull(),
+  replayId: int("replayId").notNull(),
+  position: int("position").default(0).notNull(),
+});
+
+export const announcements = mysqlTable("announcements", {
+  id: int("id").autoincrement().primaryKey(),
+  title: varchar("title", { length: 180 }).notNull(),
+  content: text("content").notNull(),
+  status: mysqlEnum("status", ["draft", "published"]).default("draft").notNull(),
+  isPinned: int("isPinned").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Playlist = typeof playlists.$inferSelect;
+export type InsertPlaylist = typeof playlists.$inferInsert;
+export type Announcement = typeof announcements.$inferSelect;
+export type InsertAnnouncement = typeof announcements.$inferInsert;

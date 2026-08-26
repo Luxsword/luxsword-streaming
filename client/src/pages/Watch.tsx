@@ -9,6 +9,7 @@ export default function Watch() {
   const slug = params?.slug ?? "";
   const replayQuery = trpc.replays.bySlug.useQuery({ slug }, { enabled: Boolean(slug) });
   const replay = replayQuery.data;
+  const playlistsQuery = trpc.playlists.forReplay.useQuery({ replayId: replay?.id ?? 0 }, { enabled: Boolean(replay?.id) });
   const [selectedSource, setSelectedSource] = useState<VideoSource | null>(null);
   const sources = replay ? getVideoSources(replay.videoUrl, replay.videoSources) : [];
   const activeSource = selectedSource && sources.find(source => source.url === selectedSource.url) ? selectedSource : sources[0];
@@ -39,7 +40,7 @@ export default function Watch() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-white/10">
         <div className="container flex h-18 items-center justify-between py-4">
-          <Link href="/" className="font-mono text-sm font-medium tracking-[-0.05em]">LUXSWORD_ // REPLAY</Link>
+          <Link href="/" className="font-mono text-sm font-medium tracking-[-0.05em]">LUXSWORD_ // LIVE HUB</Link>
           <Link href="/" className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition hover:text-white"><ArrowLeft className="h-4 w-4" />Toutes les rediffusions</Link>
         </div>
       </header>
@@ -54,6 +55,7 @@ export default function Watch() {
             <div className="mb-4 h-px w-12 bg-white" />
             <h1 className="max-w-4xl text-4xl font-extrabold leading-[.98] tracking-[-0.065em] sm:text-6xl">{replay.title}</h1>
             {replay.description && <p className="mt-7 max-w-2xl whitespace-pre-wrap text-base leading-7 text-zinc-300">{replay.description}</p>}
+            {playlistsQuery.data?.length ? <div className="mt-7"><p className="font-mono text-[10px] uppercase tracking-[.15em] text-muted-foreground">Dans les playlists</p><div className="mt-3 flex flex-wrap gap-2">{playlistsQuery.data.map(playlist => <Link key={playlist.id} href={`/playlist/${playlist.slug}`} className="border border-white/15 px-3 py-2 font-mono text-[10px] uppercase tracking-[.12em] text-zinc-300 transition hover:border-white hover:bg-white hover:text-black">{playlist.title}</Link>)}</div></div> : null}
           </div>
           <div className="border-l border-white/10 pl-5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground md:pt-4">
             <p className="flex items-center gap-2"><CalendarDays className="h-3.5 w-3.5" /> Publiée le</p>
