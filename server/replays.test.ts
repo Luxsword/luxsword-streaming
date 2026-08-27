@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
 import { getAnnouncementImages, getExternalEmbedUrl, getExternalReplay, getVideoSources, isSafeMediaUrl } from "../shared/replays";
+import { getReplayNavigation } from "../shared/replayNavigation";
 
 describe("replays administration", () => {
   it("autorise uniquement les médias HTTPS ou servis depuis le stockage interne", () => {
@@ -38,6 +39,13 @@ describe("replays administration", () => {
       { url: "/manus-storage/announcements/one.webp", key: "announcements/one.webp" },
       { url: "https://images.example.com/two.webp" },
     ]);
+  });
+
+  it("propose la rediffusion précédente et suivante selon la chronologie", () => {
+    const replays = [{ slug: "nouvelle", title: "La plus récente" }, { slug: "milieu", title: "La diffusion actuelle" }, { slug: "ancienne", title: "La plus ancienne" }];
+    expect(getReplayNavigation(replays, "milieu")).toEqual({ previous: replays[2], next: replays[0] });
+    expect(getReplayNavigation(replays, "nouvelle")).toEqual({ previous: replays[1], next: null });
+    expect(getReplayNavigation(replays, "inconnue")).toEqual({ previous: null, next: null });
   });
 
   it("refuse la création d’une rediffusion à un utilisateur non administrateur", async () => {

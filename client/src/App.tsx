@@ -10,6 +10,7 @@ import AdminAnnouncements from "./pages/AdminAnnouncements";
 import AdminLogin from "./pages/AdminLogin";
 import AdminPlaylists from "./pages/AdminPlaylists";
 import Playlist from "./pages/Playlist";
+import Replays from "./pages/Replays";
 import Watch from "./pages/Watch";
 
 function Router() {
@@ -17,6 +18,7 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/rediffusions"} component={Replays} />
       <Route path={"/watch/:slug"} component={Watch} />
       <Route path={"/playlist/:slug"} component={Playlist} />
       <Route path={"/admin"} component={Admin} />

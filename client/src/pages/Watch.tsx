@@ -1,13 +1,15 @@
 import { Link, useRoute } from "wouter";
 import { useEffect, useState } from "react";
-import { ArrowLeft, CalendarDays, Download, Play, Radio, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Download, Play, Radio, SlidersHorizontal } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { formatReplayDate, getExternalEmbedUrl, getExternalReplay, getVideoSources, type VideoSource } from "@shared/replays";
+import { getReplayNavigation } from "@shared/replayNavigation";
 
 export default function Watch() {
   const [, params] = useRoute("/watch/:slug");
   const slug = params?.slug ?? "";
   const replayQuery = trpc.replays.bySlug.useQuery({ slug }, { enabled: Boolean(slug) });
+  const allReplaysQuery = trpc.replays.listPublished.useQuery();
   const replay = replayQuery.data;
   const playlistsQuery = trpc.playlists.forReplay.useQuery({ replayId: replay?.id ?? 0 }, { enabled: Boolean(replay?.id) });
   const [selectedSource, setSelectedSource] = useState<VideoSource | null>(null);
@@ -15,6 +17,7 @@ export default function Watch() {
   const activeSource = selectedSource && sources.find(source => source.url === selectedSource.url) ? selectedSource : sources[0];
   const externalReplay = replay ? getExternalReplay(replay.videoUrl) : null;
   const externalEmbedUrl = externalReplay && typeof window !== "undefined" ? getExternalEmbedUrl(externalReplay, window.location.hostname) : null;
+  const navigation = getReplayNavigation(allReplaysQuery.data ?? [], slug);
 
   useEffect(() => {
     setSelectedSource(null);
@@ -41,7 +44,7 @@ export default function Watch() {
       <header className="border-b border-white/10">
         <div className="container flex h-18 items-center justify-between py-4">
           <Link href="/" className="font-mono text-sm font-medium tracking-[-0.05em]">LUXSWORD_ // LIVE HUB</Link>
-          <Link href="/" className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition hover:text-white"><ArrowLeft className="h-4 w-4" />Toutes les rediffusions</Link>
+          <Link href="/rediffusions" className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition hover:text-white"><ArrowLeft className="h-4 w-4" />Toutes les rediffusions</Link>
         </div>
       </header>
       <main className="container pb-20 pt-7 sm:pt-12">
@@ -62,8 +65,19 @@ export default function Watch() {
             <p className="mt-2 text-white">{formatReplayDate(replay.publishedAt ?? replay.createdAt)}</p>
           </div>
         </section>
+        <nav aria-label="Navigation entre les rediffusions" className="grid gap-3 border-b border-white/10 py-7 sm:grid-cols-2"><ReplayNavigationLink direction="previous" replay={navigation.previous} /><ReplayNavigationLink direction="next" replay={navigation.next} /></nav>
         <div className="pt-7 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Fin de la transmission <Play className="ml-1 inline h-3 w-3 fill-current" /></div>
       </main>
     </div>
   );
+}
+
+function ReplayNavigationLink({ direction, replay }: { direction: "previous" | "next"; replay: { slug: string; title: string } | null }) {
+  const isPrevious = direction === "previous";
+  const label = isPrevious ? "Rediffusion précédente" : "Rediffusion suivante";
+  const icon = isPrevious ? <ArrowLeft className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />;
+
+  if (!replay) return <div className={`flex min-h-22 flex-col justify-center border border-dashed border-white/15 p-4 font-mono text-[10px] uppercase tracking-[.14em] text-zinc-600 ${isPrevious ? "sm:items-start" : "sm:items-end sm:text-right"}`}><span>{label}</span><span className="mt-2 text-[9px] tracking-[.1em]">Aucune rediffusion disponible</span></div>;
+
+  return <Link href={`/watch/${replay.slug}`} className={`group flex min-h-22 flex-col justify-center border border-white/20 p-4 transition hover:border-white hover:bg-white hover:text-black ${isPrevious ? "items-start" : "items-end text-right"}`}><span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.14em] text-muted-foreground transition group-hover:text-black/60">{isPrevious && icon}{label}{!isPrevious && icon}</span><span className="mt-2 line-clamp-1 text-base font-bold tracking-[-.03em]">{replay.title}</span></Link>;
 }

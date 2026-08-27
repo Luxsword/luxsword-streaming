@@ -69,3 +69,9 @@
 - [x] Fermer le menu après la sélection d’un onglet et préserver la navigation ordinateur.
 - [x] Vérifier le menu compact sur téléphone et l’absence de changement sur ordinateur.
 - [x] Rendre fonctionnel le lien Rediffusions du menu mobile en ajoutant son ancre à l’accueil.
+- [x] Ajouter un bouton public pour accéder à toutes les rediffusions depuis l’accueil.
+- [x] Créer une page de catalogue affichant toutes les rediffusions publiées.
+- [x] Ajouter une rediffusion précédente et une rediffusion suivante sur la page de lecture.
+- [x] Vérifier le catalogue et les boutons de navigation sur ordinateur et téléphone.
+- [x] Vérifier les boutons Rediffusion précédente et suivante sur ordinateur.
+- [x] Vérifier depuis l’accueil le bouton Voir toutes les rediffusions sur ordinateur et téléphone.

@@ -5,7 +5,7 @@ import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger 
 const menuItems = [
   { label: "À la une", href: "#une", icon: Sparkles },
   { label: "Annonces", href: "#annonces", icon: Bell },
-  { label: "Rediffusions", href: "#rediffusions", icon: Radio },
+  { label: "Rediffusions", href: "/rediffusions", icon: Radio },
   { label: "Playlists", href: "#playlists", icon: ListVideo },
   { label: "Mes chaînes", href: "#chaines", icon: Users },
 ];
