@@ -60,3 +60,7 @@
 - [x] Permettre de prévisualiser et retirer chaque image sélectionnée dans l’administration.
 - [x] Afficher les images d’annonce dans une galerie responsive sur le site public.
 - [x] Tester les galeries d’annonces sur ordinateur et mobile.
+- [x] Harmoniser la navigation, les sections et les espacements de l’accueil sur téléphone.
+- [x] Optimiser l’affichage mobile des cartes de rediffusion, playlists et galeries d’annonces.
+- [x] Ajuster les commandes administratives sur téléphone sans modifier le rendu ordinateur.
+- [x] Comparer visuellement la version mobile et la version ordinateur après les ajustements.
