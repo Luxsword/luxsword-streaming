@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
-import { getExternalEmbedUrl, getExternalReplay, getVideoSources, isSafeMediaUrl } from "../shared/replays";
+import { getAnnouncementImages, getExternalEmbedUrl, getExternalReplay, getVideoSources, isSafeMediaUrl } from "../shared/replays";
 
 describe("replays administration", () => {
   it("autorise uniquement les médias HTTPS ou servis depuis le stockage interne", () => {
@@ -29,6 +29,17 @@ describe("replays administration", () => {
     expect(twitch && getExternalEmbedUrl(twitch, "redifs.example")).toContain("parent=redifs.example");
   });
 
+  it("conserve uniquement les images sûres de la galerie d’annonce", () => {
+    expect(getAnnouncementImages("/manus-storage/announcements/cover.webp", JSON.stringify([
+      { url: "/manus-storage/announcements/one.webp", key: "announcements/one.webp" },
+      { url: "https://images.example.com/two.webp" },
+      { url: "javascript:alert(1)" },
+    ]))).toEqual([
+      { url: "/manus-storage/announcements/one.webp", key: "announcements/one.webp" },
+      { url: "https://images.example.com/two.webp" },
+    ]);
+  });
+
   it("refuse la création d’une rediffusion à un utilisateur non administrateur", async () => {
     const ctx: TrpcContext = {
       user: { id: 12, openId: "viewer", name: "Viewer", email: null, loginMethod: "manus", role: "user", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() },
@@ -38,6 +49,6 @@ describe("replays administration", () => {
     const caller = appRouter.createCaller(ctx);
     await expect(caller.replays.create({ title: "Diffusion du soir", description: null, thumbnailUrl: null, thumbnailKey: null, videoUrl: "https://cdn.example.com/replay.mp4", videoKey: null, videoSources: [], status: "draft" })).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(caller.playlists.create({ title: "Aventures", description: null, thumbnailUrl: null, status: "draft", isFeatured: false, replayIds: [] })).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await expect(caller.announcements.create({ title: "Information", content: "Une annonce", imageUrl: "/manus-storage/announcements/banner.webp", imageKey: "announcements/banner.webp", status: "draft", isPinned: false })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller.announcements.create({ title: "Information", content: "Une annonce", images: [{ url: "/manus-storage/announcements/banner.webp", key: "announcements/banner.webp" }], status: "draft", isPinned: false })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });

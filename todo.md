@@ -55,3 +55,8 @@
 - [x] Permettre d’envoyer une image d’annonce depuis l’administration sans URL obligatoire.
 - [x] Afficher les annonces publiques sous forme de cartes illustrées inspirées de Discord.
 - [x] Tester la gestion et l’affichage responsive des annonces illustrées.
+- [x] Enregistrer une liste flexible d’images pour chaque annonce.
+- [x] Permettre d’envoyer plusieurs images dans le formulaire d’annonce sans limite applicative fixe.
+- [x] Permettre de prévisualiser et retirer chaque image sélectionnée dans l’administration.
+- [x] Afficher les images d’annonce dans une galerie responsive sur le site public.
+- [x] Tester les galeries d’annonces sur ordinateur et mobile.

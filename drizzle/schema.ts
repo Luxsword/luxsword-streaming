@@ -70,6 +70,7 @@ export const announcements = mysqlTable("announcements", {
   content: text("content").notNull(),
   imageUrl: varchar("imageUrl", { length: 2048 }),
   imageKey: varchar("imageKey", { length: 512 }),
+  imageUrls: text("imageUrls"),
   status: mysqlEnum("status", ["draft", "published"]).default("draft").notNull(),
   isPinned: int("isPinned").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
