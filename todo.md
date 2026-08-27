@@ -64,3 +64,8 @@
 - [x] Optimiser l’affichage mobile des cartes de rediffusion, playlists et galeries d’annonces.
 - [x] Ajuster les commandes administratives sur téléphone sans modifier le rendu ordinateur.
 - [x] Comparer visuellement la version mobile et la version ordinateur après les ajustements.
+- [x] Ajouter une icône de menu dédiée aux téléphones sur l’accueil.
+- [x] Afficher tous les onglets publics dans le panneau du menu mobile.
+- [x] Fermer le menu après la sélection d’un onglet et préserver la navigation ordinateur.
+- [x] Vérifier le menu compact sur téléphone et l’absence de changement sur ordinateur.
+- [x] Rendre fonctionnel le lien Rediffusions du menu mobile en ajoutant son ancre à l’accueil.

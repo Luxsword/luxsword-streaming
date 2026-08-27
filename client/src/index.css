@@ -72,6 +72,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 
 @media (max-width: 639px) {
   .mobile-home header .container { height: 4.25rem; padding-left: .75rem; padding-right: .75rem; }
+  .mobile-home > header > .container > div:last-child { display: none; }
   .mobile-home header .container > div { gap: .5rem; }
   .mobile-home header a[href="#annonces"] { padding: .4rem .55rem; font-size: 9px; }
   .mobile-home header a[href="/admin"] { padding: .5rem .55rem; }
