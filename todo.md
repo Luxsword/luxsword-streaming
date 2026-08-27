@@ -141,3 +141,5 @@
 - [x] Vérifier les nouveaux raccourcis et le volet social sur ordinateur et téléphone.
 - [x] Déplacer le volet fixe des liens sociaux du milieu droit vers le bas à droite.
 - [x] Vérifier que le volet reste lisible sur ordinateur et masqué sur téléphone.
+- [x] Remplacer le volet social toujours ouvert par un bouton pliable en bas à droite.
+- [x] Vérifier que le bouton affiche et masque les liens sociaux sur ordinateur et téléphone.
