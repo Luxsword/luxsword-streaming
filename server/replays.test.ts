@@ -4,6 +4,7 @@ import type { TrpcContext } from "./_core/context";
 import { getAnnouncementImages, getExternalEmbedUrl, getExternalReplay, getVideoSources, isSafeMediaUrl, videoQualityValues } from "../shared/replays";
 import { getReplayNavigation } from "../shared/replayNavigation";
 import { canResumeReplayAt, formatReplayTimestamp, parseReplayProgress } from "../shared/replayProgress";
+import { matchesSearch, normalizeSearchText } from "../shared/search";
 
 describe("replays administration", () => {
   it("autorise uniquement les médias HTTPS ou servis depuis le stockage interne", () => {
@@ -59,6 +60,13 @@ describe("replays administration", () => {
     expect(canResumeReplayAt(120, 600)).toBe(true);
     expect(parseReplayProgress('{"seconds":125.9,"updatedAt":1700000000000}')).toEqual({ seconds: 125, updatedAt: 1700000000000 });
     expect(parseReplayProgress('{"seconds":2}')).toBeNull();
+  });
+
+  it("recherche sans tenir compte des accents, des majuscules ou des espaces superflus", () => {
+    expect(normalizeSearchText("  À  LA  UNE ")).toBe("a la une");
+    expect(matchesSearch("dragon ball", "Redif DLC sur Dragon Ball Xenoverse")).toBe(true);
+    expect(matchesSearch("discord", "Twitch", "Communauté Discord officielle")).toBe(true);
+    expect(matchesSearch("introuvable", "Dragon Ball", "YouTube")).toBe(false);
   });
 
   it("refuse la création d’une rediffusion à un utilisateur non administrateur", async () => {

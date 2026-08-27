@@ -108,3 +108,18 @@
 - [x] Bloquer la saisie du code et proposer une nouvelle tentative si la réinitialisation de session échoue.
 - [x] Confirmer que la session par code est supprimée avant de réactiver la connexion administrateur.
 - [x] Vérifier le comportement de réinitialisation en cas d’échec réseau simulé.
+- [ ] Vérifier la disponibilité de luxswordstreaming.manus.space.
+- [ ] Indiquer comment associer cette adresse au site si elle est disponible.
+- [ ] Vérifier les paramètres de l’adresse publique du site Luxsword_ Streaming actuel.
+- [ ] Remplacer le préfixe du domaine actuel par luxswordstreaming si ce nom est disponible.
+- [ ] Confirmer l’adresse publique définitive après le changement.
+- [x] Ajouter une barre de recherche publique pour les rediffusions, annonces, playlists et chaînes.
+- [x] Créer des pages dédiées pour À la une, Annonces, Playlists et Mes chaînes sans retirer l’accueil actuel.
+- [x] Centraliser les liens publics dans la navigation ordinateur et dans le menu téléphone.
+- [x] Ajouter les logos et couleurs Twitch, YouTube, TikTok et Discord à la page Mes chaînes.
+- [x] Ajouter les liens colorés des chaînes avec leurs logos dans les pages de rediffusions.
+- [x] Vérifier la recherche, les nouvelles pages et les liens sociaux sur ordinateur et téléphone.
+- [x] Filtrer réellement les chaînes affichées dans les résultats de recherche.
+- [x] Utiliser la navigation publique centralisée sur les pages de lecture et de playlist.
+- [x] Ajouter les liens de chaînes colorés avec logos à la page de lecture d’une rediffusion.
+- [x] Vérifier à nouveau les parcours de recherche et les pages publiques sur ordinateur et téléphone.
