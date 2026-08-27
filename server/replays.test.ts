@@ -3,6 +3,7 @@ import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
 import { getAnnouncementImages, getExternalEmbedUrl, getExternalReplay, getVideoSources, isSafeMediaUrl } from "../shared/replays";
 import { getReplayNavigation } from "../shared/replayNavigation";
+import { canResumeReplayAt, formatReplayTimestamp, parseReplayProgress } from "../shared/replayProgress";
 
 describe("replays administration", () => {
   it("autorise uniquement les médias HTTPS ou servis depuis le stockage interne", () => {
@@ -46,6 +47,15 @@ describe("replays administration", () => {
     expect(getReplayNavigation(replays, "milieu")).toEqual({ previous: replays[2], next: replays[0] });
     expect(getReplayNavigation(replays, "nouvelle")).toEqual({ previous: replays[1], next: null });
     expect(getReplayNavigation(replays, "inconnue")).toEqual({ previous: null, next: null });
+  });
+
+  it("formate et valide une position de reprise de lecture", () => {
+    expect(formatReplayTimestamp(3723)).toBe("01:02:03");
+    expect(canResumeReplayAt(4)).toBe(false);
+    expect(canResumeReplayAt(120, 125)).toBe(false);
+    expect(canResumeReplayAt(120, 600)).toBe(true);
+    expect(parseReplayProgress('{"seconds":125.9,"updatedAt":1700000000000}')).toEqual({ seconds: 125, updatedAt: 1700000000000 });
+    expect(parseReplayProgress('{"seconds":2}')).toBeNull();
   });
 
   it("refuse la création d’une rediffusion à un utilisateur non administrateur", async () => {

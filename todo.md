@@ -75,3 +75,9 @@
 - [x] Vérifier le catalogue et les boutons de navigation sur ordinateur et téléphone.
 - [x] Vérifier les boutons Rediffusion précédente et suivante sur ordinateur.
 - [x] Vérifier depuis l’accueil le bouton Voir toutes les rediffusions sur ordinateur et téléphone.
+- [x] Mémoriser localement la position de lecture des vidéos hébergées.
+- [x] Afficher le temps mémorisé en heures, minutes et secondes et proposer de reprendre la lecture.
+- [x] Garder la barre publique avec logo, photo de profil et onglets visible au défilement.
+- [x] Vérifier la reprise de lecture et la barre fixe sur téléphone et ordinateur.
+- [x] Tester la sauvegarde puis la reprise réelle d’une vidéo directe à un horaire précis après rechargement.
+- [x] Vérifier pendant le défilement, sur ordinateur et téléphone, la barre fixe et l’affichage de reprise.
