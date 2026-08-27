@@ -91,3 +91,6 @@
 - [x] Vérifier en administration la vignette par URL et l’envoi de fichier.
 - [x] Créer puis supprimer une rediffusion brouillon avec une vignette par URL afin de confirmer la sauvegarde.
 - [x] Créer puis supprimer une rediffusion brouillon avec un fichier de vignette afin de confirmer que l’URL reste facultative.
+- [x] Ajouter l’image fournie comme arrière-plan de la zone de titre de l’accueil.
+- [x] Préserver la lisibilité du titre et du bouton Twitch grâce à un voile sombre.
+- [x] Vérifier le nouvel arrière-plan sur ordinateur et téléphone.
