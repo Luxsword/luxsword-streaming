@@ -136,3 +136,6 @@
 - [x] Ajouter un ordre d’affichage persistant aux rediffusions.
 - [x] Ajouter des contrôles administrateur pour déplacer une rediffusion vers le haut ou le bas.
 - [x] Vérifier que l’ordre choisi est conservé et utilisé sur l’accueil et le catalogue public.
+- [x] Ajouter des contrôles pour placer une rediffusion directement en première ou dernière position.
+- [x] Ajouter un volet fixe à droite avec les liens Twitch, YouTube, TikTok et Discord.
+- [x] Vérifier les nouveaux raccourcis et le volet social sur ordinateur et téléphone.
