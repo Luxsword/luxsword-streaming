@@ -102,3 +102,9 @@
 - [x] Ajouter les options de qualité 1080p60 et 720p60 aux rediffusions.
 - [x] Afficher les nouvelles qualités dans le sélecteur de lecture et de téléchargement.
 - [x] Vérifier les nouvelles qualités dans l’administration et sur une page de lecture.
+- [x] Réinitialiser la session administrateur par code lors de l’ouverture de /admin/login.
+- [x] Empêcher la redirection automatique depuis /admin/login sans ressaisie du code.
+- [x] Vérifier qu’un rechargement de /admin/login demande de nouveau le code secret.
+- [x] Bloquer la saisie du code et proposer une nouvelle tentative si la réinitialisation de session échoue.
+- [x] Confirmer que la session par code est supprimée avant de réactiver la connexion administrateur.
+- [x] Vérifier le comportement de réinitialisation en cas d’échec réseau simulé.
