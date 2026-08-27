@@ -139,3 +139,5 @@
 - [x] Ajouter des contrôles pour placer une rediffusion directement en première ou dernière position.
 - [x] Ajouter un volet fixe à droite avec les liens Twitch, YouTube, TikTok et Discord.
 - [x] Vérifier les nouveaux raccourcis et le volet social sur ordinateur et téléphone.
+- [x] Déplacer le volet fixe des liens sociaux du milieu droit vers le bas à droite.
+- [x] Vérifier que le volet reste lisible sur ordinateur et masqué sur téléphone.
