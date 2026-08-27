@@ -143,3 +143,5 @@
 - [x] Vérifier que le volet reste lisible sur ordinateur et masqué sur téléphone.
 - [x] Remplacer le volet social toujours ouvert par un bouton pliable en bas à droite.
 - [x] Vérifier que le bouton affiche et masque les liens sociaux sur ordinateur et téléphone.
+- [x] Ajouter une barre de recherche directement dans l’en-tête mobile.
+- [x] Vérifier la recherche sur téléphone et la conservation de l’en-tête ordinateur.
