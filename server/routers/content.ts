@@ -23,6 +23,8 @@ const playlistInput = z.object({
 const announcementInput = z.object({
   title: z.string().trim().min(3).max(180),
   content: z.string().trim().min(1).max(3000),
+  imageUrl: optionalMediaUrl,
+  imageKey: z.string().max(512).nullable().optional(),
   status: z.enum(["draft", "published"]),
   isPinned: z.boolean(),
 });
@@ -52,11 +54,11 @@ export const announcementRouter = router({
   listPublished: publicProcedure.query(() => db.listPublishedAnnouncements()),
   listAdmin: adminProcedure.query(() => db.listAllAnnouncements()),
   create: adminProcedure.input(announcementInput).mutation(async ({ input }) => {
-    await db.createAnnouncement({ title: input.title, content: input.content, status: input.status, isPinned: input.isPinned ? 1 : 0 });
+    await db.createAnnouncement({ title: input.title, content: input.content, imageUrl: input.imageUrl || null, imageKey: input.imageKey || null, status: input.status, isPinned: input.isPinned ? 1 : 0 });
     return { success: true } as const;
   }),
   update: adminProcedure.input(z.object({ id: z.number().int().positive(), announcement: announcementInput })).mutation(async ({ input }) => {
-    await db.updateAnnouncement(input.id, { title: input.announcement.title, content: input.announcement.content, status: input.announcement.status, isPinned: input.announcement.isPinned ? 1 : 0 });
+    await db.updateAnnouncement(input.id, { title: input.announcement.title, content: input.announcement.content, imageUrl: input.announcement.imageUrl || null, imageKey: input.announcement.imageKey || null, status: input.announcement.status, isPinned: input.announcement.isPinned ? 1 : 0 });
     return { success: true } as const;
   }),
   delete: adminProcedure.input(z.object({ id: z.number().int().positive() })).mutation(async ({ input }) => {

@@ -51,3 +51,7 @@
 - [x] Créer un logo Luxsword_ à fond noir avec épée blanche.
 - [x] Remplacer le logo affiché sur le site par la version inversée.
 - [x] Fournir le fichier du logo inversé au téléchargement.
+- [x] Ajouter une image facultative aux annonces, stockée de manière sécurisée.
+- [x] Permettre d’envoyer une image d’annonce depuis l’administration sans URL obligatoire.
+- [x] Afficher les annonces publiques sous forme de cartes illustrées inspirées de Discord.
+- [x] Tester la gestion et l’affichage responsive des annonces illustrées.
