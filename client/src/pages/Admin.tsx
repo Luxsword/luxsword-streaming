@@ -111,7 +111,7 @@ export default function Admin() {
   const externalReplay = getExternalReplay(form.videoUrl);
 
   if (loading) return <div className="min-h-screen bg-background" />;
-  if (!user || user.role !== "admin") return <main className="grid min-h-screen place-items-center bg-background p-6 text-foreground"><div className="max-w-md text-center"><p className="font-mono text-xs uppercase tracking-[.2em] text-muted-foreground">Accès restreint</p><h1 className="mt-4 text-4xl font-extrabold tracking-[-.06em]">Cet espace est réservé à l’administrateur.</h1><Button className="mt-7" onClick={() => setLocation("/")}>Retour au site</Button></div></main>;
+  if (!user || user.role !== "admin") return <main className="grid min-h-screen place-items-center bg-background p-6 text-foreground"><div className="max-w-md text-center"><p className="font-mono text-xs uppercase tracking-[.2em] text-muted-foreground">Accès restreint</p><h1 className="mt-4 text-4xl font-extrabold tracking-[-.06em]">Cet espace est réservé à l’administrateur.</h1><div className="mt-7 flex flex-wrap justify-center gap-3"><Button onClick={() => setLocation("/admin/login")}>Entrer le code</Button><Button variant="outline" onClick={() => setLocation("/")}>Retour au site</Button></div></div></main>;
 
   return <DashboardLayout><div className="mx-auto max-w-6xl pb-16 text-foreground">
     <header className="mb-8 border-b border-white/10 pb-7 pt-2"><p className="font-mono text-[11px] uppercase tracking-[.18em] text-muted-foreground">Luxsword_ Streaming</p><h1 className="mt-3 text-4xl font-extrabold tracking-[-.065em] sm:text-5xl">Gestion des rediffusions</h1></header>

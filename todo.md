@@ -40,3 +40,7 @@
 - [x] Afficher les playlists disponibles dans le formulaire de rediffusion.
 - [x] Enregistrer les associations sélectionnées lors de la création ou modification d’une rediffusion.
 - [x] Vérifier la sélection des playlists depuis le formulaire de rediffusion.
+- [x] Ajouter un code secret administrateur stocké de manière sécurisée.
+- [x] Créer une session administrateur par code et protéger les opérations de gestion.
+- [x] Créer une page de connexion par code pour accéder à l’administration.
+- [x] Tester les accès refusés, la connexion par code et la déconnexion.

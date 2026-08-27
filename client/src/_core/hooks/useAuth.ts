@@ -26,10 +26,11 @@ export function useAuth(options?: UseAuthOptions) {
       utils.auth.me.setData(undefined, null);
     },
   });
+  const logoutCodeMutation = trpc.auth.logoutCode.useMutation();
 
   const logout = useCallback(async () => {
     try {
-      await logoutMutation.mutateAsync();
+      await Promise.all([logoutMutation.mutateAsync(), logoutCodeMutation.mutateAsync()]);
     } catch (error: unknown) {
       if (
         error instanceof TRPCClientError &&
@@ -57,8 +58,8 @@ export function useAuth(options?: UseAuthOptions) {
     );
     return {
       user: meQuery.data ?? null,
-      loading: meQuery.isLoading || logoutMutation.isPending,
-      error: meQuery.error ?? logoutMutation.error ?? null,
+      loading: meQuery.isLoading || logoutMutation.isPending || logoutCodeMutation.isPending,
+      error: meQuery.error ?? logoutMutation.error ?? logoutCodeMutation.error ?? null,
       isAuthenticated: Boolean(meQuery.data),
     };
   }, [
@@ -67,6 +68,8 @@ export function useAuth(options?: UseAuthOptions) {
     meQuery.isLoading,
     logoutMutation.error,
     logoutMutation.isPending,
+    logoutCodeMutation.error,
+    logoutCodeMutation.isPending,
   ]);
 
   useEffect(() => {
@@ -86,6 +89,7 @@ export function useAuth(options?: UseAuthOptions) {
     redirectOnUnauthenticated,
     redirectPath,
     logoutMutation.isPending,
+    logoutCodeMutation.isPending,
     meQuery.isLoading,
     state.user,
   ]);

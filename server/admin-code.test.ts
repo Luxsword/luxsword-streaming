@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { appRouter } from "./routers";
+import { ADMIN_CODE_COOKIE } from "./_core/adminCode";
+import type { TrpcContext } from "./_core/context";
+
+function createContext(): { ctx: TrpcContext; cookies: Array<{ name: string; value: string }>; clearedCookies: string[] } {
+  const cookies: Array<{ name: string; value: string }> = [];
+  const clearedCookies: string[] = [];
+  return {
+    ctx: {
+      user: null,
+      req: { protocol: "https", headers: {} } as TrpcContext["req"],
+      res: {
+        cookie: (name: string, value: string) => cookies.push({ name, value }),
+        clearCookie: (name: string) => clearedCookies.push(name),
+      } as TrpcContext["res"],
+    },
+    cookies,
+    clearedCookies,
+  };
+}
+
+describe("auth.loginWithCode", () => {
+  it("refuse un code d’accès incorrect", async () => {
+    const { ctx } = createContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.auth.loginWithCode({ code: "code-invalide-test" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("accepte le code configuré et crée une session administrateur", async () => {
+    const code = process.env.ADMIN_ACCESS_CODE;
+    expect(code).toBeTruthy();
+    const { ctx, cookies } = createContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.auth.loginWithCode({ code: code! })).resolves.toEqual({ success: true });
+    expect(cookies).toHaveLength(1);
+    expect(cookies[0]?.name).toBe(ADMIN_CODE_COOKIE);
+    expect(cookies[0]?.value.length).toBeGreaterThan(20);
+  });
+
+  it("supprime la session administrateur par code lors de la déconnexion", async () => {
+    const { ctx, clearedCookies } = createContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.auth.logoutCode()).resolves.toEqual({ success: true });
+    expect(clearedCookies).toContain(ADMIN_CODE_COOKIE);
+  });
+});

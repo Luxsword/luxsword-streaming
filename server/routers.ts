@@ -1,4 +1,7 @@
 import { COOKIE_NAME } from "@shared/const";
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { ADMIN_CODE_COOKIE, createAdminCodeToken, verifyAdminAccessCode } from "./_core/adminCode";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
@@ -16,6 +19,20 @@ export const appRouter = router({
       return {
         success: true,
       } as const;
+    }),
+    loginWithCode: publicProcedure.input(z.object({ code: z.string().min(1).max(256) })).mutation(async ({ ctx, input }) => {
+      if (!verifyAdminAccessCode(input.code)) {
+        throw new TRPCError({ code: "UNAUTHORIZED", message: "Code d’accès incorrect." });
+      }
+      const cookieOptions = getSessionCookieOptions(ctx.req);
+      const token = await createAdminCodeToken();
+      ctx.res.cookie(ADMIN_CODE_COOKIE, token, { ...cookieOptions, maxAge: 7 * 24 * 60 * 60 * 1000 });
+      return { success: true } as const;
+    }),
+    logoutCode: publicProcedure.mutation(({ ctx }) => {
+      const cookieOptions = getSessionCookieOptions(ctx.req);
+      ctx.res.clearCookie(ADMIN_CODE_COOKIE, { ...cookieOptions, maxAge: -1 });
+      return { success: true } as const;
     }),
   }),
   replays: replayRouter,

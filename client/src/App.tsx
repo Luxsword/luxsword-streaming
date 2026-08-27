@@ -7,6 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Admin from "./pages/Admin";
 import AdminAnnouncements from "./pages/AdminAnnouncements";
+import AdminLogin from "./pages/AdminLogin";
 import AdminPlaylists from "./pages/AdminPlaylists";
 import Playlist from "./pages/Playlist";
 import Watch from "./pages/Watch";
@@ -19,6 +20,7 @@ function Router() {
       <Route path={"/watch/:slug"} component={Watch} />
       <Route path={"/playlist/:slug"} component={Playlist} />
       <Route path={"/admin"} component={Admin} />
+      <Route path={"/admin/login"} component={AdminLogin} />
       <Route path={"/admin/playlists"} component={AdminPlaylists} />
       <Route path={"/admin/annonces"} component={AdminAnnouncements} />
       <Route path={"/404"} component={NotFound} />
