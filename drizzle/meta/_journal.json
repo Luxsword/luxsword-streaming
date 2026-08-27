@@ -43,6 +43,13 @@
       "when": 1787796362334,
       "tag": "0005_true_hex",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1787869760491,
+      "tag": "0006_bizarre_mister_fear",
+      "breakpoints": true
     }
   ]
 }

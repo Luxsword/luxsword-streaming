@@ -5,6 +5,7 @@ import { getAnnouncementImages, getExternalEmbedUrl, getExternalReplay, getVideo
 import { getReplayNavigation } from "../shared/replayNavigation";
 import { canResumeReplayAt, formatReplayTimestamp, parseReplayProgress } from "../shared/replayProgress";
 import { matchesSearch, normalizeSearchText } from "../shared/search";
+import { formatReplayDuration, replayDurationFromParts, replayDurationParts } from "../shared/replayDisplay";
 
 describe("replays administration", () => {
   it("autorise uniquement les médias HTTPS ou servis depuis le stockage interne", () => {
@@ -60,6 +61,15 @@ describe("replays administration", () => {
     expect(canResumeReplayAt(120, 600)).toBe(true);
     expect(parseReplayProgress('{"seconds":125.9,"updatedAt":1700000000000}')).toEqual({ seconds: 125, updatedAt: 1700000000000 });
     expect(parseReplayProgress('{"seconds":2}')).toBeNull();
+  });
+
+  it("compose, limite et affiche la durée d’une rediffusion", () => {
+    expect(replayDurationFromParts("1", "2", "3")).toBe(3723);
+    expect(replayDurationFromParts("", "", "")).toBeNull();
+    expect(replayDurationFromParts("0", "90", "0")).toBe(5400);
+    expect(replayDurationParts(3723)).toEqual({ hours: 1, minutes: 2, seconds: 3 });
+    expect(formatReplayDuration(3723)).toBe("1 h 02 min 03 s");
+    expect(formatReplayDuration(65)).toBe("1 min 05 s");
   });
 
   it("recherche sans tenir compte des accents, des majuscules ou des espaces superflus", () => {

@@ -3,6 +3,7 @@ import { z } from "zod";
 import * as db from "../db";
 import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 import { isSafeMediaUrl, videoQualityValues } from "../../shared/replays";
+import { maxReplayDurationSeconds } from "../../shared/replayDisplay";
 
 const mediaUrl = z
   .string()
@@ -21,6 +22,7 @@ const replayInput = z.object({
     url: mediaUrl,
     key: z.string().max(512).nullable().optional(),
   })).max(videoQualityValues.length).default([]),
+  durationSeconds: z.number().int().min(1).max(maxReplayDurationSeconds).nullable().optional(),
   status: z.enum(["draft", "published"]),
   isFeatured: z.boolean().default(false),
   playlistIds: z.array(z.number().int().positive()).max(100).default([]),
@@ -52,6 +54,7 @@ export const replayRouter = router({
       thumbnailKey: input.thumbnailKey || null,
       videoKey: input.videoKey || null,
       videoSources: input.videoSources.length ? JSON.stringify(input.videoSources) : null,
+      durationSeconds: input.durationSeconds || null,
       isFeatured: input.isFeatured ? 1 : 0,
       publishedAt: input.status === "published" ? new Date() : null,
     });
@@ -69,6 +72,7 @@ export const replayRouter = router({
         thumbnailKey: replay.thumbnailKey || null,
         videoKey: replay.videoKey || null,
         videoSources: replay.videoSources.length ? JSON.stringify(replay.videoSources) : null,
+        durationSeconds: replay.durationSeconds || null,
         isFeatured: replay.isFeatured ? 1 : 0,
         publishedAt: replay.status === "published" ? new Date() : undefined,
       });

@@ -11,6 +11,7 @@ import { QualityControl } from "./Admin.quality";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { formatReplayDate, getExternalReplay, getVideoSources, videoQualityValues, type VideoQuality } from "@shared/replays";
+import { replayDurationFromParts, replayDurationParts } from "@shared/replayDisplay";
 
 type FormState = {
   title: string;
@@ -20,12 +21,15 @@ type FormState = {
   videoUrl: string;
   videoKey: string;
   videoSources: Array<{ quality: VideoQuality; url: string; key?: string | null }>;
+  durationHours: string;
+  durationMinutes: string;
+  durationSeconds: string;
   status: "draft" | "published";
   isFeatured: boolean;
   playlistIds: number[];
 };
 
-const emptyForm: FormState = { title: "", description: "", thumbnailUrl: "", thumbnailKey: "", videoUrl: "", videoKey: "", videoSources: [], status: "draft", isFeatured: false, playlistIds: [] };
+const emptyForm: FormState = { title: "", description: "", thumbnailUrl: "", thumbnailKey: "", videoUrl: "", videoKey: "", videoSources: [], durationHours: "", durationMinutes: "", durationSeconds: "", status: "draft", isFeatured: false, playlistIds: [] };
 
 async function uploadMedia(file: File, kind: "video" | "thumbnail") {
   const response = await fetch("/api/media/upload", {
@@ -80,7 +84,7 @@ export default function Admin() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!form.videoUrl) { toast.error("Ajoutez un fichier vidéo ou une URL YouTube, Twitch ou HTTPS."); return; }
-    const payload = { ...form, videoSources: form.videoSources.filter(source => source.url), description: form.description || null, thumbnailUrl: form.thumbnailUrl || null, thumbnailKey: form.thumbnailKey || null, videoKey: form.videoKey || null };
+    const payload = { ...form, durationSeconds: replayDurationFromParts(form.durationHours, form.durationMinutes, form.durationSeconds), videoSources: form.videoSources.filter(source => source.url), description: form.description || null, thumbnailUrl: form.thumbnailUrl || null, thumbnailKey: form.thumbnailKey || null, videoKey: form.videoKey || null };
     try {
       if (editingId) await updateReplay.mutateAsync({ id: editingId, replay: payload });
       else await createReplay.mutateAsync(payload);
@@ -95,8 +99,9 @@ export default function Admin() {
 
   const edit = (replay: NonNullable<typeof replaysQuery.data>[number]) => {
     const videoSources = getVideoSources(replay.videoUrl, replay.videoSources).filter(source => source.quality !== "Source") as Array<{ quality: VideoQuality; url: string; key?: string | null }>;
+    const duration = replayDurationParts(replay.durationSeconds);
     setEditingId(replay.id);
-    setForm({ title: replay.title, description: replay.description ?? "", thumbnailUrl: replay.thumbnailUrl ?? "", thumbnailKey: replay.thumbnailKey ?? "", videoUrl: replay.videoUrl, videoKey: replay.videoKey ?? "", videoSources, status: replay.status, isFeatured: replay.isFeatured === 1, playlistIds: replay.playlistIds });
+    setForm({ title: replay.title, description: replay.description ?? "", thumbnailUrl: replay.thumbnailUrl ?? "", thumbnailKey: replay.thumbnailKey ?? "", videoUrl: replay.videoUrl, videoKey: replay.videoKey ?? "", videoSources, durationHours: duration.hours ? String(duration.hours) : "", durationMinutes: duration.minutes ? String(duration.minutes) : "", durationSeconds: duration.seconds ? String(duration.seconds) : "", status: replay.status, isFeatured: replay.isFeatured === 1, playlistIds: replay.playlistIds });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -120,6 +125,7 @@ export default function Admin() {
         <div className="flex items-center justify-between"><div><p className="font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">{editingId ? "Édition" : "Nouvelle entrée"}</p><h2 className="mt-1 text-xl font-bold tracking-[-.04em]">{editingId ? "Modifier la rediffusion" : "Publier une rediffusion"}</h2></div>{editingId && <button type="button" className="text-muted-foreground hover:text-white" onClick={() => { setForm(emptyForm); setEditingId(null); }} aria-label="Annuler l’édition"><X className="h-5 w-5" /></button>}</div>
         <div className="space-y-2"><Label htmlFor="title">Titre</Label><Input id="title" required minLength={3} maxLength={180} value={form.title} onChange={event => setForm({ ...form, title: event.target.value })} placeholder="Titre de la rediffusion" /></div>
         <div className="space-y-2"><Label htmlFor="description">Description</Label><Textarea id="description" value={form.description} onChange={event => setForm({ ...form, description: event.target.value })} placeholder="Contexte, moments marquants, invités…" className="min-h-28" /></div>
+        <fieldset className="border-y border-white/10 py-5"><legend className="pr-3 font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">Durée de la rediffusion</legend><p className="mt-2 text-sm text-zinc-400">Facultatif : renseignez la durée en heures, minutes et secondes pour l’afficher au public.</p><div className="mt-4 grid grid-cols-3 gap-3"><DurationInput label="Heures" value={form.durationHours} onChange={value => setForm({ ...form, durationHours: value })} /><DurationInput label="Minutes" value={form.durationMinutes} onChange={value => setForm({ ...form, durationMinutes: value })} /><DurationInput label="Secondes" value={form.durationSeconds} onChange={value => setForm({ ...form, durationSeconds: value })} /></div></fieldset>
         <div className="grid gap-5 md:grid-cols-2"><MediaControl label="Vidéo ou lien de rediffusion" icon={<FileVideo className="h-4 w-4" />} accept="video/mp4,video/webm,video/quicktime" uploading={uploading === "video"} value={form.videoUrl} onFile={event => onFile(event, "video")} onUrl={value => setForm({ ...form, videoUrl: value, videoKey: "" })} helper="Collez un lien YouTube ou Twitch, ou envoyez un fichier MP4, WebM ou MOV." /><MediaControl label="Vignette" icon={<ImagePlus className="h-4 w-4" />} accept="image/jpeg,image/png,image/webp" uploading={uploading === "thumbnail"} value={form.thumbnailUrl} onFile={event => onFile(event, "thumbnail")} onUrl={value => setForm({ ...form, thumbnailUrl: value, thumbnailKey: "" })} helper="Envoyez une image depuis votre ordinateur ou collez son URL : les deux méthodes sont facultatives." optionalLink urlLabel="URL de la vignette (facultatif)" /></div>
         {externalReplay ? <div className="border border-white/15 bg-white/[.035] p-4"><p className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">Lecture externe détectée</p><p className="mt-2 text-sm text-zinc-300">Cette rediffusion sera intégrée depuis <strong className="text-white">{externalReplay.label}</strong>.</p></div> : <div className="border-t border-white/10 pt-5"><p className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">Versions optimisées</p><p className="mt-1 text-sm text-zinc-400">Ajoutez seulement les fichiers réellement exportés. Le public pourra choisir ces qualités.</p><div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{videoQualityValues.map(quality => { const source = form.videoSources.find(item => item.quality === quality); return <QualityControl key={quality} quality={quality} value={source?.url ?? ""} uploading={uploading === quality} onFile={event => onFile(event, "video", quality)} onUrl={value => setForm(current => ({ ...current, videoSources: value ? [...current.videoSources.filter(item => item.quality !== quality), { quality, url: value, key: null }] : current.videoSources.filter(item => item.quality !== quality) }))} />; })}</div></div>}
         <fieldset className="border-t border-white/10 pt-5"><legend className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground"><ListVideo className="h-3.5 w-3.5 text-white" />Ajouter à des playlists</legend>{playlistsQuery.data?.length ? <div className="mt-3 grid gap-2 sm:grid-cols-2">{playlistsQuery.data.map(playlist => <label key={playlist.id} className="flex cursor-pointer items-center gap-3 border border-white/10 bg-black/15 p-3 text-sm transition hover:border-white/35"><input type="checkbox" checked={form.playlistIds.includes(playlist.id)} onChange={() => togglePlaylist(playlist.id)} className="h-4 w-4 accent-white" /><span className="min-w-0 flex-1 truncate">{playlist.title}</span><span className="font-mono text-[9px] uppercase text-muted-foreground">{playlist.status}</span></label>)}</div> : <p className="mt-3 text-sm leading-6 text-muted-foreground">Créez une playlist dans l’onglet Playlists pour pouvoir y placer cette rediffusion.</p>}</fieldset>
@@ -132,4 +138,5 @@ export default function Admin() {
 }
 
 function MediaControl({ label, icon, accept, uploading, value, optionalLink = false, urlLabel, onFile, onUrl, helper }: { label: string; icon: React.ReactNode; accept: string; uploading: boolean; value: string; optionalLink?: boolean; urlLabel?: string; onFile: (event: ChangeEvent<HTMLInputElement>) => void; onUrl: (value: string) => void; helper: string }) { const inputLabel = urlLabel ?? (optionalLink ? "URL facultative" : "Lien de la rediffusion"); return <div className="space-y-2"><Label>{label}</Label><label className="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-white/20 bg-black/20 p-3 text-center transition hover:border-white/50"><input type="file" accept={accept} className="sr-only" onChange={onFile} />{uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : icon}<span className="font-mono text-[10px] uppercase tracking-[.12em]">{uploading ? "Envoi en cours" : "Envoyer un fichier"}</span></label><div className="space-y-1.5"><Label className="font-mono text-[9px] uppercase tracking-[.12em] text-muted-foreground">{inputLabel}</Label><Input name={optionalLink ? "thumbnail-url" : "replay-url"} type="text" inputMode="url" autoComplete="url" value={value} onChange={event => onUrl(event.target.value)} placeholder={optionalLink ? "https://exemple.com/vignette.jpg" : "URL YouTube, Twitch ou HTTPS"} /></div><p className="text-xs leading-5 text-muted-foreground">{helper}</p></div>; }
+function DurationInput({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) { return <div className="space-y-2"><Label className="font-mono text-[9px] uppercase tracking-[.12em] text-muted-foreground">{label}</Label><Input type="number" min="0" inputMode="numeric" value={value} onChange={event => onChange(event.target.value)} placeholder="00" /></div>; }
 function Stat({ value, label }: { value: number; label: string }) { return <div className="bg-card p-4"><p className="text-3xl font-extrabold tracking-[-.06em]">{value}</p><p className="mt-1 font-mono text-[10px] uppercase tracking-[.13em] text-muted-foreground">{label}</p></div>; }

@@ -70,6 +70,27 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 @media (min-width: 640px) { header img[alt="Photo de profil de Luxsword_"] { width: 3.2rem; height: 3.2rem; } }
 @media (prefers-reduced-motion: no-preference) { a, button { transition-timing-function: cubic-bezier(.23, 1, .32, 1); } }
 
+.public-site-header nav a {
+  border: 1px solid transparent;
+  color: rgb(212 212 216);
+  padding: .48rem .52rem;
+}
+
+.public-site-header nav a:hover,
+.public-site-header nav a:focus-visible {
+  border-color: rgb(255 255 255 / .55);
+  background: rgb(255 255 255 / .08);
+  color: white;
+}
+
+.public-site-header form {
+  border-color: rgb(255 255 255 / .38) !important;
+  background: rgb(255 255 255 / .06) !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .04);
+}
+
+.public-site-header form input::placeholder { color: rgb(212 212 216); }
+
 @media (max-width: 639px) {
   .mobile-home header .container { height: 4.25rem; padding-left: .75rem; padding-right: .75rem; }
   .mobile-home > header > .container > div:last-child { display: none; }

@@ -105,7 +105,11 @@ export async function setReplayFeatured(id: number, isFeatured: boolean) {
 export async function listPublishedPlaylists() {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(playlists).where(eq(playlists.status, "published")).orderBy(desc(playlists.isFeatured), desc(playlists.updatedAt));
+  const all = await db.select().from(playlists).where(eq(playlists.status, "published")).orderBy(desc(playlists.isFeatured), desc(playlists.updatedAt));
+  return Promise.all(all.map(async playlist => {
+    const items = await db.select({ replayId: playlistReplays.replayId }).from(playlistReplays).innerJoin(replays, eq(playlistReplays.replayId, replays.id)).where(and(eq(playlistReplays.playlistId, playlist.id), eq(replays.status, "published"))).orderBy(asc(playlistReplays.position));
+    return { ...playlist, replayIds: items.map(item => item.replayId) };
+  }));
 }
 
 export async function listAllPlaylists() {

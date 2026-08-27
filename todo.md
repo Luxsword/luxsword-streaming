@@ -123,3 +123,11 @@
 - [x] Utiliser la navigation publique centralisée sur les pages de lecture et de playlist.
 - [x] Ajouter les liens de chaînes colorés avec logos à la page de lecture d’une rediffusion.
 - [x] Vérifier à nouveau les parcours de recherche et les pages publiques sur ordinateur et téléphone.
+- [x] Ajouter une durée renseignable en heures, minutes et secondes aux rediffusions.
+- [x] Afficher les durées sur les cartes de rediffusions et les pages de lecture.
+- [x] Afficher toutes les dernières rediffusions de l’accueil en couleur.
+- [x] Afficher les playlists en couleur avec leur nombre de vidéos.
+- [x] Conserver les cartes non regardées en noir et blanc dans le catalogue de rediffusions.
+- [x] Renforcer la visibilité des onglets de navigation et de la barre de recherche.
+- [x] Ajouter le logo Luxsword_ comme icône de l’onglet du navigateur.
+- [x] Vérifier les nouvelles données, couleurs, états de lecture et favicon sur ordinateur et téléphone.
