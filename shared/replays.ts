@@ -1,6 +1,8 @@
 export type ReplayStatus = "draft" | "published";
 
-export type VideoQuality = "1080p" | "720p" | "480p";
+export const videoQualityValues = ["1080p60", "1080p", "720p60", "720p", "480p"] as const;
+
+export type VideoQuality = (typeof videoQualityValues)[number];
 
 export type VideoSource = {
   quality: VideoQuality | "Source";
@@ -66,7 +68,7 @@ export function getVideoSources(videoUrl: string, storedSources?: string | null)
     const validSources = parsed.filter((source): source is VideoSource => {
       if (!source || typeof source !== "object") return false;
       const candidate = source as Partial<VideoSource>;
-      return ["1080p", "720p", "480p"].includes(String(candidate.quality)) && typeof candidate.url === "string" && isSafeMediaUrl(candidate.url);
+      return videoQualityValues.includes(String(candidate.quality) as VideoQuality) && typeof candidate.url === "string" && isSafeMediaUrl(candidate.url);
     });
     return [fallback, ...validSources];
   } catch {

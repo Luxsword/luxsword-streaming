@@ -2,7 +2,7 @@ import { nanoid } from "nanoid";
 import { z } from "zod";
 import * as db from "../db";
 import { adminProcedure, publicProcedure, router } from "../_core/trpc";
-import { isSafeMediaUrl } from "../../shared/replays";
+import { isSafeMediaUrl, videoQualityValues } from "../../shared/replays";
 
 const mediaUrl = z
   .string()
@@ -17,10 +17,10 @@ const replayInput = z.object({
   videoUrl: mediaUrl,
   videoKey: z.string().max(512).nullable().optional(),
   videoSources: z.array(z.object({
-    quality: z.enum(["1080p", "720p", "480p"]),
+    quality: z.enum(videoQualityValues),
     url: mediaUrl,
     key: z.string().max(512).nullable().optional(),
-  })).max(3).default([]),
+  })).max(videoQualityValues.length).default([]),
   status: z.enum(["draft", "published"]),
   isFeatured: z.boolean().default(false),
   playlistIds: z.array(z.number().int().positive()).max(100).default([]),

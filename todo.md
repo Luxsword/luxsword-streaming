@@ -99,3 +99,6 @@
 - [x] Vérifier le cadrage de la nouvelle image sur ordinateur et téléphone.
 - [x] Confirmer dans le code la référence de la nouvelle image de fond du titre.
 - [x] Vérifier de façon déterministe le cadrage du hero sur ordinateur et téléphone.
+- [x] Ajouter les options de qualité 1080p60 et 720p60 aux rediffusions.
+- [x] Afficher les nouvelles qualités dans le sélecteur de lecture et de téléchargement.
+- [x] Vérifier les nouvelles qualités dans l’administration et sur une page de lecture.

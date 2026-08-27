@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
-import { getAnnouncementImages, getExternalEmbedUrl, getExternalReplay, getVideoSources, isSafeMediaUrl } from "../shared/replays";
+import { getAnnouncementImages, getExternalEmbedUrl, getExternalReplay, getVideoSources, isSafeMediaUrl, videoQualityValues } from "../shared/replays";
 import { getReplayNavigation } from "../shared/replayNavigation";
 import { canResumeReplayAt, formatReplayTimestamp, parseReplayProgress } from "../shared/replayProgress";
 
@@ -15,12 +15,15 @@ describe("replays administration", () => {
 
   it("ne présente que les qualités réellement fournies pour la lecture et le téléchargement", () => {
     expect(getVideoSources("/manus-storage/replays/source.mp4", JSON.stringify([
-      { quality: "1080p", url: "https://cdn.example.com/replay-1080.mp4" },
+      { quality: "1080p60", url: "https://cdn.example.com/replay-1080p60.mp4" },
+      { quality: "720p60", url: "https://cdn.example.com/replay-720p60.mp4" },
       { quality: "720p", url: "http://cdn.example.com/replay-720.mp4" },
     ]))).toEqual([
       { quality: "Source", url: "/manus-storage/replays/source.mp4" },
-      { quality: "1080p", url: "https://cdn.example.com/replay-1080.mp4" },
+      { quality: "1080p60", url: "https://cdn.example.com/replay-1080p60.mp4" },
+      { quality: "720p60", url: "https://cdn.example.com/replay-720p60.mp4" },
     ]);
+    expect(videoQualityValues).toEqual(["1080p60", "1080p", "720p60", "720p", "480p"]);
   });
 
   it("reconnaît les liens YouTube et Twitch pour les intégrer sans héberger la vidéo", () => {
