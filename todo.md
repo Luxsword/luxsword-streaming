@@ -133,3 +133,6 @@
 - [x] Vérifier les nouvelles données, couleurs, états de lecture et favicon sur ordinateur et téléphone.
 - [x] Limiter la section Dernières rediffusions de l’accueil à six cartes.
 - [x] Renforcer le badge de durée visible sur les cartes de l’accueil et vérifier le rendu.
+- [x] Ajouter un ordre d’affichage persistant aux rediffusions.
+- [x] Ajouter des contrôles administrateur pour déplacer une rediffusion vers le haut ou le bas.
+- [x] Vérifier que l’ordre choisi est conservé et utilisé sur l’accueil et le catalogue public.

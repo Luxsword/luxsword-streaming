@@ -36,6 +36,7 @@ export const replays = mysqlTable("replays", {
   videoKey: varchar("videoKey", { length: 512 }),
   videoSources: text("videoSources"),
   durationSeconds: int("durationSeconds"),
+  sortOrder: int("sortOrder").default(0).notNull(),
   status: mysqlEnum("status", ["draft", "published"]).default("draft").notNull(),
   isFeatured: int("isFeatured").default(0).notNull(),
   publishedAt: timestamp("publishedAt"),

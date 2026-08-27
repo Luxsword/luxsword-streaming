@@ -46,6 +46,7 @@ export const replayRouter = router({
   listAdmin: adminProcedure.query(() => db.listAllReplays()),
   create: adminProcedure.input(replayInput).mutation(async ({ input }) => {
     const { playlistIds, ...replay } = input;
+    const sortOrder = await db.getNextReplaySortOrder();
     const replayId = await db.createReplay({
       ...replay,
       slug: createSlug(input.title),
@@ -55,6 +56,7 @@ export const replayRouter = router({
       videoKey: input.videoKey || null,
       videoSources: input.videoSources.length ? JSON.stringify(input.videoSources) : null,
       durationSeconds: input.durationSeconds || null,
+      sortOrder,
       isFeatured: input.isFeatured ? 1 : 0,
       publishedAt: input.status === "published" ? new Date() : null,
     });
@@ -85,6 +87,10 @@ export const replayRouter = router({
   }),
   setFeatured: adminProcedure.input(z.object({ id: z.number().int().positive(), isFeatured: z.boolean() })).mutation(async ({ input }) => {
     await db.setReplayFeatured(input.id, input.isFeatured);
+    return { success: true } as const;
+  }),
+  reorder: adminProcedure.input(z.object({ replayIds: z.array(z.number().int().positive()).min(1).max(500).refine(ids => new Set(ids).size === ids.length, "Chaque rediffusion ne peut apparaître qu’une seule fois.") })).mutation(async ({ input }) => {
+    await db.setReplayOrder(input.replayIds);
     return { success: true } as const;
   }),
 });
