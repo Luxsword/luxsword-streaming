@@ -131,3 +131,5 @@
 - [x] Renforcer la visibilité des onglets de navigation et de la barre de recherche.
 - [x] Ajouter le logo Luxsword_ comme icône de l’onglet du navigateur.
 - [x] Vérifier les nouvelles données, couleurs, états de lecture et favicon sur ordinateur et téléphone.
+- [x] Limiter la section Dernières rediffusions de l’accueil à six cartes.
+- [x] Renforcer le badge de durée visible sur les cartes de l’accueil et vérifier le rendu.
