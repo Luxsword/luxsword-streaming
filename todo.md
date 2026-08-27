@@ -86,3 +86,8 @@
 - [x] Vérifier le nouveau cadrage de la sélection de rediffusions.
 - [x] Vérifier avec une session administrateur la liste Rediffusions incluses en desktop et sur téléphone.
 - [x] Confirmer dans une session authentifiée que les titres longs restent cadrés dans le formulaire.
+- [x] Ajouter un champ URL facultatif sous la vignette des rediffusions.
+- [x] Préserver l’envoi de fichier sans rendre le champ URL obligatoire.
+- [x] Vérifier en administration la vignette par URL et l’envoi de fichier.
+- [x] Créer puis supprimer une rediffusion brouillon avec une vignette par URL afin de confirmer la sauvegarde.
+- [x] Créer puis supprimer une rediffusion brouillon avec un fichier de vignette afin de confirmer que l’URL reste facultative.
