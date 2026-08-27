@@ -94,3 +94,8 @@
 - [x] Ajouter l’image fournie comme arrière-plan de la zone de titre de l’accueil.
 - [x] Préserver la lisibilité du titre et du bouton Twitch grâce à un voile sombre.
 - [x] Vérifier le nouvel arrière-plan sur ordinateur et téléphone.
+- [x] Téléverser la nouvelle image fournie pour l’arrière-plan du titre.
+- [x] Remplacer l’image de fond actuelle de l’accueil.
+- [x] Vérifier le cadrage de la nouvelle image sur ordinateur et téléphone.
+- [x] Confirmer dans le code la référence de la nouvelle image de fond du titre.
+- [x] Vérifier de façon déterministe le cadrage du hero sur ordinateur et téléphone.
