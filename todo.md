@@ -48,3 +48,6 @@
 - [x] Créer un logo noir et blanc reconnaissable pour Luxsword_ Streaming.
 - [x] Intégrer le logo et la photo dans l’accueil et la navigation du site.
 - [x] Vérifier l’affichage responsive de la nouvelle identité visuelle.
+- [x] Créer un logo Luxsword_ à fond noir avec épée blanche.
+- [x] Remplacer le logo affiché sur le site par la version inversée.
+- [x] Fournir le fichier du logo inversé au téléchargement.
