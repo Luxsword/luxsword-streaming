@@ -23,6 +23,7 @@ const replayInput = z.object({
   })).max(3).default([]),
   status: z.enum(["draft", "published"]),
   isFeatured: z.boolean().default(false),
+  playlistIds: z.array(z.number().int().positive()).max(100).default([]),
 });
 
 function createSlug(title: string) {
@@ -42,8 +43,9 @@ export const replayRouter = router({
   bySlug: publicProcedure.input(z.object({ slug: z.string().min(1).max(180) })).query(({ input }) => db.getPublishedReplayBySlug(input.slug)),
   listAdmin: adminProcedure.query(() => db.listAllReplays()),
   create: adminProcedure.input(replayInput).mutation(async ({ input }) => {
-    await db.createReplay({
-      ...input,
+    const { playlistIds, ...replay } = input;
+    const replayId = await db.createReplay({
+      ...replay,
       slug: createSlug(input.title),
       description: input.description || null,
       thumbnailUrl: input.thumbnailUrl || null,
@@ -53,21 +55,24 @@ export const replayRouter = router({
       isFeatured: input.isFeatured ? 1 : 0,
       publishedAt: input.status === "published" ? new Date() : null,
     });
-    return { success: true } as const;
+    await db.setReplayPlaylists(replayId, playlistIds);
+    return { success: true, id: replayId } as const;
   }),
   update: adminProcedure
     .input(z.object({ id: z.number().int().positive(), replay: replayInput }))
     .mutation(async ({ input }) => {
+      const { playlistIds, ...replay } = input.replay;
       await db.updateReplay(input.id, {
-        ...input.replay,
-        description: input.replay.description || null,
-        thumbnailUrl: input.replay.thumbnailUrl || null,
-        thumbnailKey: input.replay.thumbnailKey || null,
-        videoKey: input.replay.videoKey || null,
-        videoSources: input.replay.videoSources.length ? JSON.stringify(input.replay.videoSources) : null,
-        isFeatured: input.replay.isFeatured ? 1 : 0,
-        publishedAt: input.replay.status === "published" ? new Date() : undefined,
+        ...replay,
+        description: replay.description || null,
+        thumbnailUrl: replay.thumbnailUrl || null,
+        thumbnailKey: replay.thumbnailKey || null,
+        videoKey: replay.videoKey || null,
+        videoSources: replay.videoSources.length ? JSON.stringify(replay.videoSources) : null,
+        isFeatured: replay.isFeatured ? 1 : 0,
+        publishedAt: replay.status === "published" ? new Date() : undefined,
       });
+      await db.setReplayPlaylists(input.id, playlistIds);
       return { success: true } as const;
     }),
   delete: adminProcedure.input(z.object({ id: z.number().int().positive() })).mutation(async ({ input }) => {

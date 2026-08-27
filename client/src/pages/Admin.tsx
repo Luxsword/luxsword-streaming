@@ -1,6 +1,6 @@
 import { ChangeEvent, FormEvent, useState } from "react";
 import { useLocation } from "wouter";
-import { FileVideo, ImagePlus, Loader2, Pencil, Plus, Send, Trash2, X } from "lucide-react";
+import { FileVideo, ImagePlus, ListVideo, Loader2, Pencil, Plus, Send, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -13,10 +13,19 @@ import { trpc } from "@/lib/trpc";
 import { formatReplayDate, getExternalReplay, getVideoSources, type VideoQuality } from "@shared/replays";
 
 type FormState = {
-  title: string; description: string; thumbnailUrl: string; thumbnailKey: string; videoUrl: string; videoKey: string; videoSources: Array<{ quality: VideoQuality; url: string; key?: string | null }>; status: "draft" | "published"; isFeatured: boolean;
+  title: string;
+  description: string;
+  thumbnailUrl: string;
+  thumbnailKey: string;
+  videoUrl: string;
+  videoKey: string;
+  videoSources: Array<{ quality: VideoQuality; url: string; key?: string | null }>;
+  status: "draft" | "published";
+  isFeatured: boolean;
+  playlistIds: number[];
 };
 
-const emptyForm: FormState = { title: "", description: "", thumbnailUrl: "", thumbnailKey: "", videoUrl: "", videoKey: "", videoSources: [], status: "draft", isFeatured: false };
+const emptyForm: FormState = { title: "", description: "", thumbnailUrl: "", thumbnailKey: "", videoUrl: "", videoKey: "", videoSources: [], status: "draft", isFeatured: false, playlistIds: [] };
 
 async function uploadMedia(file: File, kind: "video" | "thumbnail") {
   const response = await fetch("/api/media/upload", {
@@ -35,6 +44,7 @@ export default function Admin() {
   const [, setLocation] = useLocation();
   const utils = trpc.useUtils();
   const replaysQuery = trpc.replays.listAdmin.useQuery(undefined, { enabled: user?.role === "admin" });
+  const playlistsQuery = trpc.playlists.listAdmin.useQuery(undefined, { enabled: user?.role === "admin" });
   const createReplay = trpc.replays.create.useMutation();
   const updateReplay = trpc.replays.update.useMutation();
   const deleteReplay = trpc.replays.delete.useMutation();
@@ -43,7 +53,7 @@ export default function Admin() {
   const [uploading, setUploading] = useState<string | null>(null);
 
   const refresh = async () => {
-    await Promise.all([utils.replays.listAdmin.invalidate(), utils.replays.listPublished.invalidate()]);
+    await Promise.all([utils.replays.listAdmin.invalidate(), utils.replays.listPublished.invalidate(), utils.playlists.listAdmin.invalidate(), utils.playlists.listPublished.invalidate()]);
   };
 
   const onFile = async (event: ChangeEvent<HTMLInputElement>, kind: "video" | "thumbnail", quality?: VideoQuality) => {
@@ -58,7 +68,7 @@ export default function Admin() {
         const videoSources = [...current.videoSources.filter(source => source.quality !== quality), { quality, url: uploaded.url, key: uploaded.key }];
         return { ...current, videoSources };
       });
-      toast.success(quality ? `Version ${quality} envoyée.` : kind === "video" ? "Vidéo source envoyée." : "Vignette envoyée.");
+      toast.success(quality ? `Version ${quality} envoyée.` : kind === "video" ? "Vidéo source envoyée." : "Vignette ajoutée. L’URL n’est pas nécessaire.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "L’envoi du fichier a échoué.");
     } finally {
@@ -69,20 +79,24 @@ export default function Admin() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!form.videoUrl) { toast.error("Ajoutez un fichier vidéo ou une URL HTTPS directe."); return; }
+    if (!form.videoUrl) { toast.error("Ajoutez un fichier vidéo ou une URL YouTube, Twitch ou HTTPS."); return; }
     const payload = { ...form, videoSources: form.videoSources.filter(source => source.url), description: form.description || null, thumbnailUrl: form.thumbnailUrl || null, thumbnailKey: form.thumbnailKey || null, videoKey: form.videoKey || null };
     try {
       if (editingId) await updateReplay.mutateAsync({ id: editingId, replay: payload });
       else await createReplay.mutateAsync(payload);
       toast.success(editingId ? "Rediffusion mise à jour." : "Rediffusion ajoutée.");
-      setForm(emptyForm); setEditingId(null); await refresh();
-    } catch (error) { toast.error(error instanceof Error ? error.message : "Impossible d’enregistrer la rediffusion."); }
+      setForm(emptyForm);
+      setEditingId(null);
+      await refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Impossible d’enregistrer la rediffusion.");
+    }
   };
 
   const edit = (replay: NonNullable<typeof replaysQuery.data>[number]) => {
-    setEditingId(replay.id);
     const videoSources = getVideoSources(replay.videoUrl, replay.videoSources).filter(source => source.quality !== "Source") as Array<{ quality: VideoQuality; url: string; key?: string | null }>;
-    setForm({ title: replay.title, description: replay.description ?? "", thumbnailUrl: replay.thumbnailUrl ?? "", thumbnailKey: replay.thumbnailKey ?? "", videoUrl: replay.videoUrl, videoKey: replay.videoKey ?? "", videoSources, status: replay.status, isFeatured: replay.isFeatured === 1 });
+    setEditingId(replay.id);
+    setForm({ title: replay.title, description: replay.description ?? "", thumbnailUrl: replay.thumbnailUrl ?? "", thumbnailKey: replay.thumbnailKey ?? "", videoUrl: replay.videoUrl, videoKey: replay.videoKey ?? "", videoSources, status: replay.status, isFeatured: replay.isFeatured === 1, playlistIds: replay.playlistIds });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -92,41 +106,30 @@ export default function Admin() {
     catch { toast.error("Impossible de supprimer cette rediffusion."); }
   };
 
-  if (loading) return <div className="min-h-screen bg-background" />;
-  if (!user || user.role !== "admin") {
-    return <main className="grid min-h-screen place-items-center bg-background p-6 text-foreground"><div className="max-w-md text-center"><p className="font-mono text-xs uppercase tracking-[.2em] text-muted-foreground">Accès restreint</p><h1 className="mt-4 text-4xl font-extrabold tracking-[-.06em]">Cet espace est réservé à l’administrateur.</h1><Button className="mt-7" onClick={() => setLocation("/")}>Retour au site</Button></div></main>;
-  }
-
+  const togglePlaylist = (playlistId: number) => setForm(current => ({ ...current, playlistIds: current.playlistIds.includes(playlistId) ? current.playlistIds.filter(id => id !== playlistId) : [...current.playlistIds, playlistId] }));
   const saving = createReplay.isPending || updateReplay.isPending;
   const externalReplay = getExternalReplay(form.videoUrl);
-  return (
-    <DashboardLayout>
-      <div className="mx-auto max-w-6xl pb-16 text-foreground">
-        <header className="mb-8 border-b border-white/10 pb-7 pt-2"><p className="font-mono text-[11px] uppercase tracking-[.18em] text-muted-foreground">Console d’édition</p><h1 className="mt-3 text-4xl font-extrabold tracking-[-.065em] sm:text-5xl">Gestion des rediffusions</h1></header>
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <form onSubmit={submit} className="order-2 space-y-6 border border-white/10 bg-card p-5 sm:p-7 lg:order-1">
-            <div className="flex items-center justify-between"><div><p className="font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">{editingId ? "Édition" : "Nouvelle entrée"}</p><h2 className="mt-1 text-xl font-bold tracking-[-.04em]">{editingId ? "Modifier la rediffusion" : "Publier une rediffusion"}</h2></div>{editingId && <button type="button" className="text-muted-foreground hover:text-white" onClick={() => { setForm(emptyForm); setEditingId(null); }} aria-label="Annuler l’édition"><X className="h-5 w-5" /></button>}</div>
-            <div className="space-y-2"><Label htmlFor="title">Titre</Label><Input id="title" required minLength={3} maxLength={180} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Titre de la rediffusion" /></div>
-            <div className="space-y-2"><Label htmlFor="description">Description</Label><Textarea id="description" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Contexte, moments marquants, invités…" className="min-h-28" /></div>
-            <div className="grid gap-5 md:grid-cols-2">
-              <MediaControl label="Vidéo ou lien de rediffusion" icon={<FileVideo className="h-4 w-4" />} accept="video/mp4,video/webm,video/quicktime" uploading={uploading === "video"} value={form.videoUrl} onFile={e => onFile(e, "video")} onUrl={value => setForm({ ...form, videoUrl: value, videoKey: "" })} helper="Collez un lien YouTube ou Twitch, ou envoyez un fichier MP4, WebM ou MOV." />
-              <MediaControl label="Vignette" icon={<ImagePlus className="h-4 w-4" />} accept="image/jpeg,image/png,image/webp" uploading={uploading === "thumbnail"} value={form.thumbnailUrl} onFile={e => onFile(e, "thumbnail")} onUrl={value => setForm({ ...form, thumbnailUrl: value, thumbnailKey: "" })} helper="Choisissez une image JPG, PNG ou WebP : aucune URL n’est nécessaire." optionalLink />
-            </div>
-            {externalReplay ? <div className="border border-white/15 bg-white/[.035] p-4"><p className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">Lecture externe détectée</p><p className="mt-2 text-sm text-zinc-300">Cette rediffusion sera intégrée depuis <strong className="text-white">{externalReplay.label}</strong>. Vous pouvez conserver la miniature personnalisée ou l’ajouter maintenant.</p></div> : <div className="border-t border-white/10 pt-5"><div className="flex flex-col gap-1"><p className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">Versions optimisées</p><p className="text-sm text-zinc-400">Ajoutez uniquement les fichiers réellement exportés. Les spectateurs pourront choisir ces qualités à la lecture et au téléchargement.</p></div><div className="mt-4 grid gap-4 sm:grid-cols-3">{(["1080p", "720p", "480p"] as VideoQuality[]).map(quality => { const source = form.videoSources.find(item => item.quality === quality); return <QualityControl key={quality} quality={quality} value={source?.url ?? ""} uploading={uploading === quality} onFile={event => onFile(event, "video", quality)} onUrl={value => setForm(current => ({ ...current, videoSources: value ? [...current.videoSources.filter(item => item.quality !== quality), { quality, url: value, key: null }] : current.videoSources.filter(item => item.quality !== quality) }))} />; })}</div></div>}
-            <div className="flex flex-col gap-4 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between"><div className="flex flex-wrap gap-5"><label className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[.13em]"><input type="checkbox" checked={form.status === "published"} onChange={e => setForm({ ...form, status: e.target.checked ? "published" : "draft" })} className="h-4 w-4 accent-white" />Publier maintenant</label><label className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[.13em]"><input type="checkbox" checked={form.isFeatured} onChange={e => setForm({ ...form, isFeatured: e.target.checked })} className="h-4 w-4 accent-white" />À la une</label></div><Button type="submit" disabled={saving || uploading !== null} className="gap-2">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}{editingId ? "Enregistrer" : form.status === "published" ? "Publier" : "Créer le brouillon"}</Button></div>
-          </form>
-          <aside className="order-1 border border-white/10 bg-white/[.035] p-5 lg:order-2"><p className="font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">État de la bibliothèque</p><div className="mt-5 grid grid-cols-2 gap-px bg-white/10"><Stat value={replaysQuery.data?.length ?? 0} label="Total" /><Stat value={replaysQuery.data?.filter(item => item.status === "published").length ?? 0} label="Publiées" /></div><p className="mt-5 text-sm leading-6 text-zinc-400">Les brouillons restent invisibles au public. Les médias envoyés sont associés à leur rediffusion et servis à travers le stockage protégé du site.</p></aside>
-        </div>
-        <section className="mt-10"><div className="mb-4 flex items-end justify-between"><div><p className="font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">Bibliothèque</p><h2 className="mt-1 text-2xl font-bold tracking-[-.05em]">Vos rediffusions</h2></div><Plus className="h-5 w-5 text-muted-foreground" /></div>
-          {replaysQuery.isLoading ? <div className="py-12 text-center font-mono text-xs uppercase tracking-[.15em] text-muted-foreground">Chargement</div> : replaysQuery.data?.length ? <div className="overflow-hidden border border-white/10"><table className="w-full text-left"><thead className="bg-white/[.04] font-mono text-[10px] uppercase tracking-[.12em] text-muted-foreground"><tr><th className="px-4 py-3">Titre</th><th className="hidden px-4 py-3 sm:table-cell">Statut</th><th className="hidden px-4 py-3 md:table-cell">Mise à jour</th><th className="px-4 py-3 text-right">Actions</th></tr></thead><tbody>{replaysQuery.data.map(replay => <tr key={replay.id} className="border-t border-white/10"><td className="px-4 py-4"><p className="font-semibold">{replay.title}</p><p className="mt-1 font-mono text-[10px] uppercase tracking-[.12em] text-muted-foreground sm:hidden">{replay.status === "published" ? "Publié" : "Brouillon"}</p></td><td className="hidden px-4 py-4 sm:table-cell"><span className={`font-mono text-[10px] uppercase tracking-[.12em] ${replay.status === "published" ? "text-white" : "text-muted-foreground"}`}>{replay.status === "published" ? "Publié" : "Brouillon"}</span></td><td className="hidden px-4 py-4 text-sm text-muted-foreground md:table-cell">{formatReplayDate(replay.updatedAt)}</td><td className="px-4 py-4"><div className="flex justify-end gap-2"><button type="button" onClick={() => edit(replay)} className="grid h-8 w-8 place-items-center border border-white/15 text-muted-foreground transition hover:border-white hover:text-white" aria-label={`Modifier ${replay.title}`}><Pencil className="h-3.5 w-3.5" /></button><button type="button" onClick={() => remove(replay.id)} className="grid h-8 w-8 place-items-center border border-white/15 text-muted-foreground transition hover:border-red-300 hover:text-red-300" aria-label={`Supprimer ${replay.title}`}><Trash2 className="h-3.5 w-3.5" /></button></div></td></tr>)}</tbody></table></div> : <div className="border border-dashed border-white/20 p-9 text-center"><p className="font-mono text-xs uppercase tracking-[.14em] text-muted-foreground">Aucune rediffusion pour le moment</p></div>}
-        </section>
-      </div>
-    </DashboardLayout>
-  );
+
+  if (loading) return <div className="min-h-screen bg-background" />;
+  if (!user || user.role !== "admin") return <main className="grid min-h-screen place-items-center bg-background p-6 text-foreground"><div className="max-w-md text-center"><p className="font-mono text-xs uppercase tracking-[.2em] text-muted-foreground">Accès restreint</p><h1 className="mt-4 text-4xl font-extrabold tracking-[-.06em]">Cet espace est réservé à l’administrateur.</h1><Button className="mt-7" onClick={() => setLocation("/")}>Retour au site</Button></div></main>;
+
+  return <DashboardLayout><div className="mx-auto max-w-6xl pb-16 text-foreground">
+    <header className="mb-8 border-b border-white/10 pb-7 pt-2"><p className="font-mono text-[11px] uppercase tracking-[.18em] text-muted-foreground">Luxsword_ Streaming</p><h1 className="mt-3 text-4xl font-extrabold tracking-[-.065em] sm:text-5xl">Gestion des rediffusions</h1></header>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <form onSubmit={submit} className="order-2 space-y-6 border border-white/10 bg-card p-5 sm:p-7 lg:order-1">
+        <div className="flex items-center justify-between"><div><p className="font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">{editingId ? "Édition" : "Nouvelle entrée"}</p><h2 className="mt-1 text-xl font-bold tracking-[-.04em]">{editingId ? "Modifier la rediffusion" : "Publier une rediffusion"}</h2></div>{editingId && <button type="button" className="text-muted-foreground hover:text-white" onClick={() => { setForm(emptyForm); setEditingId(null); }} aria-label="Annuler l’édition"><X className="h-5 w-5" /></button>}</div>
+        <div className="space-y-2"><Label htmlFor="title">Titre</Label><Input id="title" required minLength={3} maxLength={180} value={form.title} onChange={event => setForm({ ...form, title: event.target.value })} placeholder="Titre de la rediffusion" /></div>
+        <div className="space-y-2"><Label htmlFor="description">Description</Label><Textarea id="description" value={form.description} onChange={event => setForm({ ...form, description: event.target.value })} placeholder="Contexte, moments marquants, invités…" className="min-h-28" /></div>
+        <div className="grid gap-5 md:grid-cols-2"><MediaControl label="Vidéo ou lien de rediffusion" icon={<FileVideo className="h-4 w-4" />} accept="video/mp4,video/webm,video/quicktime" uploading={uploading === "video"} value={form.videoUrl} onFile={event => onFile(event, "video")} onUrl={value => setForm({ ...form, videoUrl: value, videoKey: "" })} helper="Collez un lien YouTube ou Twitch, ou envoyez un fichier MP4, WebM ou MOV." /><MediaControl label="Vignette" icon={<ImagePlus className="h-4 w-4" />} accept="image/jpeg,image/png,image/webp" uploading={uploading === "thumbnail"} value={form.thumbnailUrl} onFile={event => onFile(event, "thumbnail")} onUrl={value => setForm({ ...form, thumbnailUrl: value, thumbnailKey: "" })} helper="Choisissez une image JPG, PNG ou WebP : aucune URL n’est nécessaire." optionalLink /></div>
+        {externalReplay ? <div className="border border-white/15 bg-white/[.035] p-4"><p className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">Lecture externe détectée</p><p className="mt-2 text-sm text-zinc-300">Cette rediffusion sera intégrée depuis <strong className="text-white">{externalReplay.label}</strong>.</p></div> : <div className="border-t border-white/10 pt-5"><p className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">Versions optimisées</p><p className="mt-1 text-sm text-zinc-400">Ajoutez seulement les fichiers réellement exportés. Le public pourra choisir ces qualités.</p><div className="mt-4 grid gap-4 sm:grid-cols-3">{(["1080p", "720p", "480p"] as VideoQuality[]).map(quality => { const source = form.videoSources.find(item => item.quality === quality); return <QualityControl key={quality} quality={quality} value={source?.url ?? ""} uploading={uploading === quality} onFile={event => onFile(event, "video", quality)} onUrl={value => setForm(current => ({ ...current, videoSources: value ? [...current.videoSources.filter(item => item.quality !== quality), { quality, url: value, key: null }] : current.videoSources.filter(item => item.quality !== quality) }))} />; })}</div></div>}
+        <fieldset className="border-t border-white/10 pt-5"><legend className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground"><ListVideo className="h-3.5 w-3.5 text-white" />Ajouter à des playlists</legend>{playlistsQuery.data?.length ? <div className="mt-3 grid gap-2 sm:grid-cols-2">{playlistsQuery.data.map(playlist => <label key={playlist.id} className="flex cursor-pointer items-center gap-3 border border-white/10 bg-black/15 p-3 text-sm transition hover:border-white/35"><input type="checkbox" checked={form.playlistIds.includes(playlist.id)} onChange={() => togglePlaylist(playlist.id)} className="h-4 w-4 accent-white" /><span className="min-w-0 flex-1 truncate">{playlist.title}</span><span className="font-mono text-[9px] uppercase text-muted-foreground">{playlist.status}</span></label>)}</div> : <p className="mt-3 text-sm leading-6 text-muted-foreground">Créez une playlist dans l’onglet Playlists pour pouvoir y placer cette rediffusion.</p>}</fieldset>
+        <div className="flex flex-col gap-4 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between"><div className="flex flex-wrap gap-5"><label className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[.13em]"><input type="checkbox" checked={form.status === "published"} onChange={event => setForm({ ...form, status: event.target.checked ? "published" : "draft" })} className="h-4 w-4 accent-white" />Publier maintenant</label><label className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[.13em]"><input type="checkbox" checked={form.isFeatured} onChange={event => setForm({ ...form, isFeatured: event.target.checked })} className="h-4 w-4 accent-white" />À la une</label></div><Button type="submit" disabled={saving || uploading !== null} className="gap-2">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}{editingId ? "Enregistrer" : form.status === "published" ? "Publier" : "Créer le brouillon"}</Button></div>
+      </form>
+      <aside className="order-1 border border-white/10 bg-white/[.035] p-5 lg:order-2"><p className="font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">État de la bibliothèque</p><div className="mt-5 grid grid-cols-2 gap-px bg-white/10"><Stat value={replaysQuery.data?.length ?? 0} label="Total" /><Stat value={replaysQuery.data?.filter(item => item.status === "published").length ?? 0} label="Publiées" /></div><p className="mt-5 text-sm leading-6 text-zinc-400">Cochez les playlists souhaitées : elles seront associées à la rediffusion dès l’enregistrement.</p></aside>
+    </div>
+    <section className="mt-10"><div className="mb-4 flex items-end justify-between"><div><p className="font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">Bibliothèque</p><h2 className="mt-1 text-2xl font-bold tracking-[-.05em]">Vos rediffusions</h2></div><Plus className="h-5 w-5 text-muted-foreground" /></div>{replaysQuery.isLoading ? <div className="py-12 text-center font-mono text-xs uppercase tracking-[.15em] text-muted-foreground">Chargement</div> : replaysQuery.data?.length ? <div className="overflow-hidden border border-white/10"><table className="w-full text-left"><thead className="bg-white/[.04] font-mono text-[10px] uppercase tracking-[.12em] text-muted-foreground"><tr><th className="px-4 py-3">Titre</th><th className="hidden px-4 py-3 sm:table-cell">Statut</th><th className="hidden px-4 py-3 md:table-cell">Mise à jour</th><th className="px-4 py-3 text-right">Actions</th></tr></thead><tbody>{replaysQuery.data.map(replay => <tr key={replay.id} className="border-t border-white/10"><td className="px-4 py-4"><p className="font-semibold">{replay.title}</p><p className="mt-1 font-mono text-[10px] uppercase tracking-[.12em] text-muted-foreground sm:hidden">{replay.status === "published" ? "Publié" : "Brouillon"}</p></td><td className="hidden px-4 py-4 sm:table-cell"><span className={`font-mono text-[10px] uppercase tracking-[.12em] ${replay.status === "published" ? "text-white" : "text-muted-foreground"}`}>{replay.status === "published" ? "Publié" : "Brouillon"}</span></td><td className="hidden px-4 py-4 text-sm text-muted-foreground md:table-cell">{formatReplayDate(replay.updatedAt)}</td><td className="px-4 py-4"><div className="flex justify-end gap-2"><button type="button" onClick={() => edit(replay)} className="grid h-8 w-8 place-items-center border border-white/15 text-muted-foreground transition hover:border-white hover:text-white" aria-label={`Modifier ${replay.title}`}><Pencil className="h-3.5 w-3.5" /></button><button type="button" onClick={() => remove(replay.id)} className="grid h-8 w-8 place-items-center border border-white/15 text-muted-foreground transition hover:border-red-300 hover:text-red-300" aria-label={`Supprimer ${replay.title}`}><Trash2 className="h-3.5 w-3.5" /></button></div></td></tr>)}</tbody></table></div> : <div className="border border-dashed border-white/20 p-9 text-center"><p className="font-mono text-xs uppercase tracking-[.14em] text-muted-foreground">Aucune rediffusion pour le moment</p></div>}</section>
+  </div></DashboardLayout>;
 }
 
-function MediaControl({ label, icon, accept, uploading, value, optionalLink = false, onFile, onUrl, helper }: { label: string; icon: React.ReactNode; accept: string; uploading: boolean; value: string; optionalLink?: boolean; onFile: (event: ChangeEvent<HTMLInputElement>) => void; onUrl: (value: string) => void; helper: string; }) {
-  return <div className="space-y-2"><Label>{label}</Label><label className="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-white/20 bg-black/20 p-3 text-center transition hover:border-white/50"><input type="file" accept={accept} className="sr-only" onChange={onFile} />{uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : icon}<span className="font-mono text-[10px] uppercase tracking-[.12em]">{uploading ? "Envoi en cours" : "Envoyer un fichier"}</span></label><Input type="text" value={value} onChange={e => onUrl(e.target.value)} placeholder={optionalLink ? "Optionnel : ou collez une URL d’image" : "…ou URL YouTube, Twitch ou HTTPS"} /><p className="text-xs leading-5 text-muted-foreground">{helper}</p></div>;
-}
-
+function MediaControl({ label, icon, accept, uploading, value, optionalLink = false, onFile, onUrl, helper }: { label: string; icon: React.ReactNode; accept: string; uploading: boolean; value: string; optionalLink?: boolean; onFile: (event: ChangeEvent<HTMLInputElement>) => void; onUrl: (value: string) => void; helper: string }) { return <div className="space-y-2"><Label>{label}</Label><label className="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-white/20 bg-black/20 p-3 text-center transition hover:border-white/50"><input type="file" accept={accept} className="sr-only" onChange={onFile} />{uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : icon}<span className="font-mono text-[10px] uppercase tracking-[.12em]">{uploading ? "Envoi en cours" : "Envoyer un fichier"}</span></label><Input type="text" value={value} onChange={event => onUrl(event.target.value)} placeholder={optionalLink ? "Optionnel : ou collez une URL d’image" : "…ou URL YouTube, Twitch ou HTTPS"} /><p className="text-xs leading-5 text-muted-foreground">{helper}</p></div>; }
 function Stat({ value, label }: { value: number; label: string }) { return <div className="bg-card p-4"><p className="text-3xl font-extrabold tracking-[-.06em]">{value}</p><p className="mt-1 font-mono text-[10px] uppercase tracking-[.13em] text-muted-foreground">{label}</p></div>; }

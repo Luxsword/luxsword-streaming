@@ -70,13 +70,18 @@ export async function getPublishedReplayBySlug(slug: string) {
 export async function listAllReplays() {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(replays).orderBy(desc(replays.updatedAt));
+  const all = await db.select().from(replays).orderBy(desc(replays.updatedAt));
+  return Promise.all(all.map(async replay => {
+    const items = await db.select({ playlistId: playlistReplays.playlistId }).from(playlistReplays).where(eq(playlistReplays.replayId, replay.id)).orderBy(asc(playlistReplays.position));
+    return { ...replay, playlistIds: items.map(item => item.playlistId) };
+  }));
 }
 
 export async function createReplay(replay: InsertReplay) {
   const db = await getDb();
   if (!db) throw new Error("La base de données est indisponible.");
-  await db.insert(replays).values(replay);
+  const result = await db.insert(replays).values(replay);
+  return Number(result[0].insertId);
 }
 
 export async function updateReplay(id: number, replay: Partial<InsertReplay>) {
@@ -156,6 +161,14 @@ export async function setPlaylistReplays(playlistId: number, replayIds: number[]
   await db.delete(playlistReplays).where(eq(playlistReplays.playlistId, playlistId));
   const uniqueIds = Array.from(new Set(replayIds));
   if (uniqueIds.length) await db.insert(playlistReplays).values(uniqueIds.map((replayId, position) => ({ playlistId, replayId, position })));
+}
+
+export async function setReplayPlaylists(replayId: number, playlistIds: number[]) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.delete(playlistReplays).where(eq(playlistReplays.replayId, replayId));
+  const uniqueIds = Array.from(new Set(playlistIds));
+  if (uniqueIds.length) await db.insert(playlistReplays).values(uniqueIds.map((playlistId, position) => ({ playlistId, replayId, position })));
 }
 
 export async function listPublishedAnnouncements() {

@@ -37,3 +37,6 @@
 - [x] Vérifier le formulaire de playlist après le correctif de miniature.
 - [x] Corriger la validation afin qu’une vignette de rediffusion envoyée ne nécessite pas d’URL manuelle.
 - [x] Vérifier le formulaire de rediffusion après le correctif de vignette.
+- [x] Afficher les playlists disponibles dans le formulaire de rediffusion.
+- [x] Enregistrer les associations sélectionnées lors de la création ou modification d’une rediffusion.
+- [x] Vérifier la sélection des playlists depuis le formulaire de rediffusion.
