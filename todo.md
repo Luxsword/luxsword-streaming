@@ -44,3 +44,7 @@
 - [x] Créer une session administrateur par code et protéger les opérations de gestion.
 - [x] Créer une page de connexion par code pour accéder à l’administration.
 - [x] Tester les accès refusés, la connexion par code et la déconnexion.
+- [x] Ajouter la photo de profil fournie comme visuel visible de Luxsword_ Streaming.
+- [x] Créer un logo noir et blanc reconnaissable pour Luxsword_ Streaming.
+- [x] Intégrer le logo et la photo dans l’accueil et la navigation du site.
+- [x] Vérifier l’affichage responsive de la nouvelle identité visuelle.
