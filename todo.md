@@ -81,3 +81,8 @@
 - [x] Vérifier la reprise de lecture et la barre fixe sur téléphone et ordinateur.
 - [x] Tester la sauvegarde puis la reprise réelle d’une vidéo directe à un horaire précis après rechargement.
 - [x] Vérifier pendant le défilement, sur ordinateur et téléphone, la barre fixe et l’affichage de reprise.
+- [x] Recentrer et limiter la largeur de la liste Rediffusions incluses dans le formulaire de playlist.
+- [x] Empêcher les titres longs et la barre de défilement de dépasser du formulaire.
+- [x] Vérifier le nouveau cadrage de la sélection de rediffusions.
+- [x] Vérifier avec une session administrateur la liste Rediffusions incluses en desktop et sur téléphone.
+- [x] Confirmer dans une session authentifiée que les titres longs restent cadrés dans le formulaire.
