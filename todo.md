@@ -151,3 +151,7 @@
 - [x] Vérifier les choix Épingler et À la une dans les administrations Rediffusions, Annonces et Playlists.
 - [x] Vérifier l’enregistrement et la persistance de la sélection pour une rediffusion, une annonce et une playlist.
 - [x] Vérifier que ces sélections sont bien reprises sur la page publique À la une puis restaurer les contenus initiaux.
+- [x] Limiter la section Annonces de l’accueil à trois éléments.
+- [x] Trier l’onglet Annonces strictement du plus récent au plus ancien, sans que l’épinglage modifie cet historique.
+- [x] Clarifier dans l’administration des annonces les choix Épingler en premier et À la une.
+- [x] Vérifier la limite de trois annonces et la règle de sélection publique.

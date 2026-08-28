@@ -256,7 +256,7 @@ export async function setReplayPlaylists(replayId: number, playlistIds: number[]
 export async function listPublishedAnnouncements() {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(announcements).where(eq(announcements.status, "published")).orderBy(desc(announcements.isPinned), desc(announcements.createdAt));
+  return db.select().from(announcements).where(eq(announcements.status, "published")).orderBy(desc(announcements.createdAt));
 }
 
 export async function listAllAnnouncements() {
