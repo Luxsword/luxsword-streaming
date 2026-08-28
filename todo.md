@@ -145,3 +145,9 @@
 - [x] Vérifier que le bouton affiche et masque les liens sociaux sur ordinateur et téléphone.
 - [x] Ajouter une barre de recherche directement dans l’en-tête mobile.
 - [x] Vérifier la recherche sur téléphone et la conservation de l’en-tête ordinateur.
+- [x] Ajouter les sélections Épinglé et À la une pour les annonces, rediffusions et playlists.
+- [x] Afficher d’abord le contenu épinglé, puis un unique contenu À la une parmi les trois types de contenu.
+- [x] Vérifier la gestion À la une sur la page publique.
+- [x] Vérifier les choix Épingler et À la une dans les administrations Rediffusions, Annonces et Playlists.
+- [x] Vérifier l’enregistrement et la persistance de la sélection pour une rediffusion, une annonce et une playlist.
+- [x] Vérifier que ces sélections sont bien reprises sur la page publique À la une puis restaurer les contenus initiaux.

@@ -16,6 +16,7 @@ const playlistInput = z.object({
   description: z.string().trim().max(3000).nullable().optional(),
   thumbnailUrl: optionalMediaUrl,
   status: z.enum(["draft", "published"]),
+  isPinned: z.boolean().default(false),
   isFeatured: z.boolean(),
   replayIds: z.array(z.number().int().positive()).max(100),
 });
@@ -26,6 +27,7 @@ const announcementInput = z.object({
   images: z.array(z.object({ url: z.string().max(2048).refine(isSafeMediaUrl, "Utilisez une URL HTTPS ou un fichier du site."), key: z.string().max(512).nullable().optional() })).default([]),
   status: z.enum(["draft", "published"]),
   isPinned: z.boolean(),
+  isFeatured: z.boolean().default(false),
 });
 
 export const playlistRouter = router({
@@ -34,13 +36,19 @@ export const playlistRouter = router({
   forReplay: publicProcedure.input(z.object({ replayId: z.number().int().positive() })).query(({ input }) => db.listPlaylistsForReplay(input.replayId)),
   listAdmin: adminProcedure.query(() => db.listAllPlaylists()),
   create: adminProcedure.input(playlistInput).mutation(async ({ input }) => {
-    const id = await db.createPlaylist({ slug: createSlug(input.title), title: input.title, description: input.description || null, thumbnailUrl: input.thumbnailUrl || null, status: input.status, isFeatured: input.isFeatured ? 1 : 0 });
+    const isPublicSelection = input.status === "published";
+    const id = await db.createPlaylist({ slug: createSlug(input.title), title: input.title, description: input.description || null, thumbnailUrl: input.thumbnailUrl || null, status: input.status, isPinned: isPublicSelection && input.isPinned ? 1 : 0, isFeatured: isPublicSelection && input.isFeatured ? 1 : 0 });
     await db.setPlaylistReplays(id, input.replayIds);
+    if (isPublicSelection && input.isPinned) await db.setContentHighlight("playlist", id, "pinned");
+    else if (isPublicSelection && input.isFeatured) await db.setContentHighlight("playlist", id, "featured");
     return { success: true, id } as const;
   }),
   update: adminProcedure.input(z.object({ id: z.number().int().positive(), playlist: playlistInput })).mutation(async ({ input }) => {
-    await db.updatePlaylist(input.id, { title: input.playlist.title, description: input.playlist.description || null, thumbnailUrl: input.playlist.thumbnailUrl || null, status: input.playlist.status, isFeatured: input.playlist.isFeatured ? 1 : 0 });
+    const isPublicSelection = input.playlist.status === "published";
+    await db.updatePlaylist(input.id, { title: input.playlist.title, description: input.playlist.description || null, thumbnailUrl: input.playlist.thumbnailUrl || null, status: input.playlist.status, isPinned: isPublicSelection && input.playlist.isPinned ? 1 : 0, isFeatured: isPublicSelection && input.playlist.isFeatured ? 1 : 0 });
     await db.setPlaylistReplays(input.id, input.playlist.replayIds);
+    if (isPublicSelection && input.playlist.isPinned) await db.setContentHighlight("playlist", input.id, "pinned");
+    else if (isPublicSelection && input.playlist.isFeatured) await db.setContentHighlight("playlist", input.id, "featured");
     return { success: true } as const;
   }),
   delete: adminProcedure.input(z.object({ id: z.number().int().positive() })).mutation(async ({ input }) => {
@@ -54,16 +62,26 @@ export const announcementRouter = router({
   listAdmin: adminProcedure.query(() => db.listAllAnnouncements()),
   create: adminProcedure.input(announcementInput).mutation(async ({ input }) => {
     const cover = input.images[0];
-    await db.createAnnouncement({ title: input.title, content: input.content, imageUrl: cover?.url || null, imageKey: cover?.key || null, imageUrls: input.images.length ? JSON.stringify(input.images) : null, status: input.status, isPinned: input.isPinned ? 1 : 0 });
+    const isPublicSelection = input.status === "published";
+    const id = await db.createAnnouncement({ title: input.title, content: input.content, imageUrl: cover?.url || null, imageKey: cover?.key || null, imageUrls: input.images.length ? JSON.stringify(input.images) : null, status: input.status, isPinned: isPublicSelection && input.isPinned ? 1 : 0, isFeatured: isPublicSelection && input.isFeatured ? 1 : 0 });
+    if (isPublicSelection && input.isPinned) await db.setContentHighlight("announcement", id, "pinned");
+    else if (isPublicSelection && input.isFeatured) await db.setContentHighlight("announcement", id, "featured");
     return { success: true } as const;
   }),
   update: adminProcedure.input(z.object({ id: z.number().int().positive(), announcement: announcementInput })).mutation(async ({ input }) => {
     const cover = input.announcement.images[0];
-    await db.updateAnnouncement(input.id, { title: input.announcement.title, content: input.announcement.content, imageUrl: cover?.url || null, imageKey: cover?.key || null, imageUrls: input.announcement.images.length ? JSON.stringify(input.announcement.images) : null, status: input.announcement.status, isPinned: input.announcement.isPinned ? 1 : 0 });
+    const isPublicSelection = input.announcement.status === "published";
+    await db.updateAnnouncement(input.id, { title: input.announcement.title, content: input.announcement.content, imageUrl: cover?.url || null, imageKey: cover?.key || null, imageUrls: input.announcement.images.length ? JSON.stringify(input.announcement.images) : null, status: input.announcement.status, isPinned: isPublicSelection && input.announcement.isPinned ? 1 : 0, isFeatured: isPublicSelection && input.announcement.isFeatured ? 1 : 0 });
+    if (isPublicSelection && input.announcement.isPinned) await db.setContentHighlight("announcement", input.id, "pinned");
+    else if (isPublicSelection && input.announcement.isFeatured) await db.setContentHighlight("announcement", input.id, "featured");
     return { success: true } as const;
   }),
   delete: adminProcedure.input(z.object({ id: z.number().int().positive() })).mutation(async ({ input }) => {
     await db.deleteAnnouncement(input.id);
     return { success: true } as const;
   }),
+});
+
+export const featuredRouter = router({
+  listPublic: publicProcedure.query(() => db.listPublicHighlights()),
 });

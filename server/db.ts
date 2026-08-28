@@ -109,6 +109,69 @@ export async function setReplayFeatured(id: number, isFeatured: boolean) {
   await db.update(replays).set({ isFeatured: isFeatured ? 1 : 0 }).where(eq(replays.id, id));
 }
 
+export type PublicHighlight = {
+  id: number;
+  kind: "pinned" | "featured";
+  contentType: "replay" | "playlist" | "announcement";
+  title: string;
+  description: string | null;
+  href: string;
+  thumbnailUrl: string | null;
+  durationSeconds: number | null;
+};
+
+type HighlightKind = PublicHighlight["kind"];
+type HighlightContentType = PublicHighlight["contentType"];
+
+function latestHighlight(items: PublicHighlight[]) {
+  return items.sort((a, b) => b.id - a.id)[0];
+}
+
+export async function setContentHighlight(contentType: HighlightContentType, id: number, kind: HighlightKind) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.transaction(async transaction => {
+    if (kind === "pinned") {
+      await Promise.all([
+        transaction.update(replays).set({ isPinned: 0 }),
+        transaction.update(playlists).set({ isPinned: 0 }),
+        transaction.update(announcements).set({ isPinned: 0 }),
+      ]);
+      if (contentType === "replay") await transaction.update(replays).set({ isPinned: 1, isFeatured: 0 }).where(eq(replays.id, id));
+      if (contentType === "playlist") await transaction.update(playlists).set({ isPinned: 1, isFeatured: 0 }).where(eq(playlists.id, id));
+      if (contentType === "announcement") await transaction.update(announcements).set({ isPinned: 1, isFeatured: 0 }).where(eq(announcements.id, id));
+      return;
+    }
+    await Promise.all([
+      transaction.update(replays).set({ isFeatured: 0 }),
+      transaction.update(playlists).set({ isFeatured: 0 }),
+      transaction.update(announcements).set({ isFeatured: 0 }),
+    ]);
+    if (contentType === "replay") await transaction.update(replays).set({ isFeatured: 1, isPinned: 0 }).where(eq(replays.id, id));
+    if (contentType === "playlist") await transaction.update(playlists).set({ isFeatured: 1, isPinned: 0 }).where(eq(playlists.id, id));
+    if (contentType === "announcement") await transaction.update(announcements).set({ isFeatured: 1, isPinned: 0 }).where(eq(announcements.id, id));
+  });
+}
+
+export async function listPublicHighlights(): Promise<PublicHighlight[]> {
+  const db = await getDb();
+  if (!db) return [];
+  const [pinnedReplays, pinnedPlaylists, pinnedAnnouncements, featuredReplays, featuredPlaylists, featuredAnnouncements] = await Promise.all([
+    db.select().from(replays).where(and(eq(replays.status, "published"), eq(replays.isPinned, 1))).orderBy(desc(replays.updatedAt)).limit(1),
+    db.select().from(playlists).where(and(eq(playlists.status, "published"), eq(playlists.isPinned, 1))).orderBy(desc(playlists.updatedAt)).limit(1),
+    db.select().from(announcements).where(and(eq(announcements.status, "published"), eq(announcements.isPinned, 1))).orderBy(desc(announcements.updatedAt)).limit(1),
+    db.select().from(replays).where(and(eq(replays.status, "published"), eq(replays.isFeatured, 1))).orderBy(desc(replays.updatedAt)).limit(1),
+    db.select().from(playlists).where(and(eq(playlists.status, "published"), eq(playlists.isFeatured, 1))).orderBy(desc(playlists.updatedAt)).limit(1),
+    db.select().from(announcements).where(and(eq(announcements.status, "published"), eq(announcements.isFeatured, 1))).orderBy(desc(announcements.updatedAt)).limit(1),
+  ]);
+  const mapReplay = (replay: typeof replays.$inferSelect, kind: HighlightKind): PublicHighlight => ({ id: replay.id, kind, contentType: "replay", title: replay.title, description: replay.description, href: `/watch/${replay.slug}`, thumbnailUrl: replay.thumbnailUrl, durationSeconds: replay.durationSeconds });
+  const mapPlaylist = (playlist: typeof playlists.$inferSelect, kind: HighlightKind): PublicHighlight => ({ id: playlist.id, kind, contentType: "playlist", title: playlist.title, description: playlist.description, href: `/playlist/${playlist.slug}`, thumbnailUrl: playlist.thumbnailUrl, durationSeconds: null });
+  const mapAnnouncement = (announcement: typeof announcements.$inferSelect, kind: HighlightKind): PublicHighlight => ({ id: announcement.id, kind, contentType: "announcement", title: announcement.title, description: announcement.content, href: "/annonces", thumbnailUrl: announcement.imageUrl, durationSeconds: null });
+  const pinned = latestHighlight([...pinnedReplays.map(item => mapReplay(item, "pinned")), ...pinnedPlaylists.map(item => mapPlaylist(item, "pinned")), ...pinnedAnnouncements.map(item => mapAnnouncement(item, "pinned"))]);
+  const featured = latestHighlight([...featuredReplays.map(item => mapReplay(item, "featured")), ...featuredPlaylists.map(item => mapPlaylist(item, "featured")), ...featuredAnnouncements.map(item => mapAnnouncement(item, "featured"))]);
+  return [pinned, featured].filter((item): item is PublicHighlight => Boolean(item));
+}
+
 export async function setReplayOrder(replayIds: number[]) {
   const db = await getDb();
   if (!db) throw new Error("La base de données est indisponible.");
@@ -205,7 +268,8 @@ export async function listAllAnnouncements() {
 export async function createAnnouncement(announcement: InsertAnnouncement) {
   const db = await getDb();
   if (!db) throw new Error("La base de données est indisponible.");
-  await db.insert(announcements).values(announcement);
+  const result = await db.insert(announcements).values(announcement);
+  return Number(result[0].insertId);
 }
 
 export async function updateAnnouncement(id: number, announcement: Partial<InsertAnnouncement>) {

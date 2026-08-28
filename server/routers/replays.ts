@@ -24,6 +24,7 @@ const replayInput = z.object({
   })).max(videoQualityValues.length).default([]),
   durationSeconds: z.number().int().min(1).max(maxReplayDurationSeconds).nullable().optional(),
   status: z.enum(["draft", "published"]),
+  isPinned: z.boolean().default(false),
   isFeatured: z.boolean().default(false),
   playlistIds: z.array(z.number().int().positive()).max(100).default([]),
 });
@@ -45,7 +46,8 @@ export const replayRouter = router({
   bySlug: publicProcedure.input(z.object({ slug: z.string().min(1).max(180) })).query(({ input }) => db.getPublishedReplayBySlug(input.slug)),
   listAdmin: adminProcedure.query(() => db.listAllReplays()),
   create: adminProcedure.input(replayInput).mutation(async ({ input }) => {
-    const { playlistIds, ...replay } = input;
+    const { playlistIds, isPinned, isFeatured, ...replay } = input;
+    const isPublicSelection = input.status === "published";
     const sortOrder = await db.getNextReplaySortOrder();
     const replayId = await db.createReplay({
       ...replay,
@@ -57,16 +59,20 @@ export const replayRouter = router({
       videoSources: input.videoSources.length ? JSON.stringify(input.videoSources) : null,
       durationSeconds: input.durationSeconds || null,
       sortOrder,
-      isFeatured: input.isFeatured ? 1 : 0,
+      isPinned: isPublicSelection && isPinned ? 1 : 0,
+      isFeatured: isPublicSelection && isFeatured ? 1 : 0,
       publishedAt: input.status === "published" ? new Date() : null,
     });
     await db.setReplayPlaylists(replayId, playlistIds);
+    if (isPublicSelection && isPinned) await db.setContentHighlight("replay", replayId, "pinned");
+    else if (isPublicSelection && isFeatured) await db.setContentHighlight("replay", replayId, "featured");
     return { success: true, id: replayId } as const;
   }),
   update: adminProcedure
     .input(z.object({ id: z.number().int().positive(), replay: replayInput }))
     .mutation(async ({ input }) => {
-      const { playlistIds, ...replay } = input.replay;
+      const { playlistIds, isPinned, isFeatured, ...replay } = input.replay;
+      const isPublicSelection = replay.status === "published";
       await db.updateReplay(input.id, {
         ...replay,
         description: replay.description || null,
@@ -75,10 +81,13 @@ export const replayRouter = router({
         videoKey: replay.videoKey || null,
         videoSources: replay.videoSources.length ? JSON.stringify(replay.videoSources) : null,
         durationSeconds: replay.durationSeconds || null,
-        isFeatured: replay.isFeatured ? 1 : 0,
+        isPinned: isPublicSelection && isPinned ? 1 : 0,
+        isFeatured: isPublicSelection && isFeatured ? 1 : 0,
         publishedAt: replay.status === "published" ? new Date() : undefined,
       });
       await db.setReplayPlaylists(input.id, playlistIds);
+      if (isPublicSelection && isPinned) await db.setContentHighlight("replay", input.id, "pinned");
+      else if (isPublicSelection && isFeatured) await db.setContentHighlight("replay", input.id, "featured");
       return { success: true } as const;
     }),
   delete: adminProcedure.input(z.object({ id: z.number().int().positive() })).mutation(async ({ input }) => {
@@ -86,7 +95,8 @@ export const replayRouter = router({
     return { success: true } as const;
   }),
   setFeatured: adminProcedure.input(z.object({ id: z.number().int().positive(), isFeatured: z.boolean() })).mutation(async ({ input }) => {
-    await db.setReplayFeatured(input.id, input.isFeatured);
+    if (input.isFeatured) await db.setContentHighlight("replay", input.id, "featured");
+    else await db.setReplayFeatured(input.id, false);
     return { success: true } as const;
   }),
   reorder: adminProcedure.input(z.object({ replayIds: z.array(z.number().int().positive()).min(1).max(500).refine(ids => new Set(ids).size === ids.length, "Chaque rediffusion ne peut apparaître qu’une seule fois.") })).mutation(async ({ input }) => {
