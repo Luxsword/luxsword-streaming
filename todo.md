@@ -160,3 +160,5 @@
 - [x] Utiliser l’image fournie comme arrière-plan de l’onglet Rediffusions.
 - [x] Ajouter un voile de contraste pour garder les cartes et textes lisibles.
 - [x] Vérifier le rendu de l’arrière-plan sur ordinateur et téléphone.
+- [ ] Éclaircir l’image de fond des rediffusions pour qu’elle soit clairement visible.
+- [ ] Vérifier que le nouveau contraste reste lisible sur ordinateur et téléphone.
