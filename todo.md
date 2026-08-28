@@ -155,5 +155,5 @@
 - [x] Trier l’onglet Annonces strictement du plus récent au plus ancien, sans que l’épinglage modifie cet historique.
 - [x] Clarifier dans l’administration des annonces les choix Épingler en premier et À la une.
 - [x] Vérifier la limite de trois annonces et la règle de sélection publique.
-- [ ] Garantir que l’étiquette « Vue » n’apparaît jamais sur une rediffusion non ouverte.
-- [ ] Vérifier l’état non regardé puis regardé sur le catalogue.
+- [x] Garantir que l’étiquette « Vue » n’apparaît jamais sur une rediffusion non ouverte.
+- [x] Vérifier l’état non regardé puis regardé sur le catalogue.
