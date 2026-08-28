@@ -157,3 +157,6 @@
 - [x] Vérifier la limite de trois annonces et la règle de sélection publique.
 - [x] Garantir que l’étiquette « Vue » n’apparaît jamais sur une rediffusion non ouverte.
 - [x] Vérifier l’état non regardé puis regardé sur le catalogue.
+- [ ] Utiliser l’image fournie comme arrière-plan de l’onglet Rediffusions.
+- [ ] Ajouter un voile de contraste pour garder les cartes et textes lisibles.
+- [ ] Vérifier le rendu de l’arrière-plan sur ordinateur et téléphone.
