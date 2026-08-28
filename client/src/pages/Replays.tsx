@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "wouter";
 import { ArrowUpRight, CirclePlay, Clock3, Eye, Play, Radio } from "lucide-react";
 import { trpc } from "@/lib/trpc";
@@ -11,7 +11,20 @@ export default function Replays() {
   const replaysQuery = trpc.replays.listPublished.useQuery();
   const replays = replaysQuery.data ?? [];
   const [watchedSlugs, setWatchedSlugs] = useState<string[]>([]);
-  useEffect(() => setWatchedSlugs(replays.filter(replay => hasWatchedReplay(replay.slug)).map(replay => replay.slug)), [replays]);
+  const refreshWatched = useCallback(() => {
+    setWatchedSlugs(replays.filter(replay => hasWatchedReplay(replay.slug)).map(replay => replay.slug));
+  }, [replays]);
+  useEffect(() => {
+    refreshWatched();
+    window.addEventListener("focus", refreshWatched);
+    window.addEventListener("pageshow", refreshWatched);
+    window.addEventListener("storage", refreshWatched);
+    return () => {
+      window.removeEventListener("focus", refreshWatched);
+      window.removeEventListener("pageshow", refreshWatched);
+      window.removeEventListener("storage", refreshWatched);
+    };
+  }, [refreshWatched]);
 
   return <div className="min-h-screen bg-background text-foreground"><PublicHeader /><main className="container pb-20 pt-10 sm:pt-14"><div className="grid-fade pointer-events-none absolute inset-x-0 top-[73px] h-64 opacity-50" /><div className="relative"><p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground"><Radio className="h-3.5 w-3.5 text-white" />Bibliothèque Luxsword_</p><div className="mt-3 flex flex-col justify-between gap-5 border-b border-white/10 pb-8 sm:flex-row sm:items-end"><div><h1 className="text-4xl font-extrabold tracking-[-0.065em] sm:text-6xl">Toutes les rediffusions</h1><p className="mt-4 max-w-xl text-sm leading-6 text-zinc-400">Les rediffusions non regardées restent en noir et blanc. Ouvre une vidéo pour la passer en couleur.</p></div><span className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">{String(replays.length).padStart(2, "0")} vidéo{replays.length > 1 ? "s" : ""}</span></div></div>{replaysQuery.isLoading ? <div className="mt-9 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 9 }).map((_, index) => <div key={index} className="aspect-video animate-pulse bg-white/[.07]" />)}</div> : replays.length ? <div className="mt-9 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">{replays.map((replay, index) => <ReplayCard key={replay.id} replay={replay} index={index} watched={watchedSlugs.includes(replay.slug)} />)}</div> : <div className="mt-9 border border-dashed border-white/20 py-20 text-center"><CirclePlay className="mx-auto h-7 w-7 text-zinc-500" /><p className="mt-4 font-mono text-xs uppercase tracking-[.16em] text-muted-foreground">Les premières rediffusions arriveront ici.</p></div>}<section className="mt-14 border-t border-white/10 pt-8"><p className="mb-4 font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">Retrouver Luxsword_ sur ses chaînes</p><SocialChannels variant="compact" /></section></main></div>;
 }
