@@ -108,8 +108,8 @@
 - [x] Bloquer la saisie du code et proposer une nouvelle tentative si la réinitialisation de session échoue.
 - [x] Confirmer que la session par code est supprimée avant de réactiver la connexion administrateur.
 - [x] Vérifier le comportement de réinitialisation en cas d’échec réseau simulé.
-- [ ] Vérifier la disponibilité de luxswordstreaming.manus.space.
-- [ ] Indiquer comment associer cette adresse au site si elle est disponible.
+- [x] Vérifier la disponibilité de luxswordstreaming.manus.space.
+- [x] Indiquer comment associer cette adresse au site si elle est disponible.
 - [ ] Vérifier les paramètres de l’adresse publique du site Luxsword_ Streaming actuel.
 - [ ] Remplacer le préfixe du domaine actuel par luxswordstreaming si ce nom est disponible.
 - [ ] Confirmer l’adresse publique définitive après le changement.
@@ -160,5 +160,9 @@
 - [x] Utiliser l’image fournie comme arrière-plan de l’onglet Rediffusions.
 - [x] Ajouter un voile de contraste pour garder les cartes et textes lisibles.
 - [x] Vérifier le rendu de l’arrière-plan sur ordinateur et téléphone.
-- [ ] Éclaircir l’image de fond des rediffusions pour qu’elle soit clairement visible.
-- [ ] Vérifier que le nouveau contraste reste lisible sur ordinateur et téléphone.
+- [x] Éclaircir l’image de fond des rediffusions pour qu’elle soit clairement visible.
+- [x] Vérifier que le nouveau contraste reste lisible sur ordinateur et téléphone.
+- [x] Retirer l’image d’arrière-plan de la page publique Rediffusions.
+- [x] Vérifier le rendu noir et blanc et la lisibilité de la page Rediffusions sur ordinateur et téléphone.
+- [x] Exécuter le typage et les tests Vitest après le retrait de l’image.
+- [ ] Enregistrer une version publiée après le retrait de l’image.
