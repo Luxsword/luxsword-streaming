@@ -165,4 +165,4 @@
 - [x] Retirer l’image d’arrière-plan de la page publique Rediffusions.
 - [x] Vérifier le rendu noir et blanc et la lisibilité de la page Rediffusions sur ordinateur et téléphone.
 - [x] Exécuter le typage et les tests Vitest après le retrait de l’image.
-- [ ] Enregistrer une version publiée après le retrait de l’image.
+- [x] Enregistrer une version publiée après le retrait de l’image.
