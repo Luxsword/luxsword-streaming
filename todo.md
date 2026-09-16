@@ -169,6 +169,10 @@
 - [x] Réduire l’aspect typographique « interface générée » sur le site public.
 - [x] Appliquer une hiérarchie de polices plus naturelle et éditoriale sur ordinateur et téléphone.
 - [x] Vérifier la lisibilité responsive et exécuter le typage et les tests après l’ajustement typographique.
-- [ ] Enregistrer une version publiée après l’ajustement typographique.
+- [x] Enregistrer une version publiée après l’ajustement typographique.
 - [x] Vérifier visuellement la nouvelle typographie sur l’accueil et une autre page publique clé en desktop et mobile.
 - [x] Documenter la lisibilité responsive de la nouvelle typographie sur plusieurs pages publiques.
+- [x] Remplacer l’aspect « bloc-notes » de la typographie par un rendu plus professionnel.
+- [x] Harmoniser les titres, textes courants, métadonnées et contrôles avec une hiérarchie premium.
+- [x] Vérifier la lisibilité responsive et exécuter le typage et les tests après la finition typographique.
+- [ ] Enregistrer une version publiée après la finition typographique professionnelle.
