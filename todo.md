@@ -193,3 +193,7 @@
 - [x] Remplacer l’essai Expo Go par une PWA Luxsword_ Streaming installable sur iPhone.
 - [x] Ajouter le manifeste, les icônes et le comportement d’ouverture comme application.
 - [x] Vérifier le rendu mobile et publier la version PWA.
+- [x] Ajouter sur l’accueil un accès Télécharger l’application pour PC et téléphone, avec installation PWA.
+- [x] Vérifier que les rediffusions hébergées sont téléchargeables dans la qualité sélectionnée.
+- [x] Clarifier et préserver le comportement pour les liens externes YouTube et Twitch.
+- [x] Tester les parcours de téléchargement et d’installation sur ordinateur et téléphone.
