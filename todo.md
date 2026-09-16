@@ -175,4 +175,8 @@
 - [x] Remplacer l’aspect « bloc-notes » de la typographie par un rendu plus professionnel.
 - [x] Harmoniser les titres, textes courants, métadonnées et contrôles avec une hiérarchie premium.
 - [x] Vérifier la lisibilité responsive et exécuter le typage et les tests après la finition typographique.
-- [ ] Enregistrer une version publiée après la finition typographique professionnelle.
+- [x] Enregistrer une version publiée après la finition typographique professionnelle.
+- [x] Aligner le bouton d’onglets mobile avec la barre de recherche en haut à droite.
+- [x] Vérifier l’alignement mobile et préserver le rendu de l’en-tête ordinateur.
+- [x] Exécuter le typage et les tests après la correction d’alignement.
+- [ ] Enregistrer une version publiée après la correction d’alignement mobile.
