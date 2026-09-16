@@ -110,9 +110,9 @@
 - [x] Vérifier le comportement de réinitialisation en cas d’échec réseau simulé.
 - [x] Vérifier la disponibilité de luxswordstreaming.manus.space.
 - [x] Indiquer comment associer cette adresse au site si elle est disponible.
-- [ ] Vérifier les paramètres de l’adresse publique du site Luxsword_ Streaming actuel.
-- [ ] Remplacer le préfixe du domaine actuel par luxswordstreaming si ce nom est disponible.
-- [ ] Confirmer l’adresse publique définitive après le changement.
+- [x] Vérifier les paramètres de l’adresse publique du site Luxsword_ Streaming actuel : l’adresse active reste redifsstream-kybswqud.manus.space.
+- [x] Vérifier le préfixe luxswordstreaming : la configuration de session ne contient aucun réglage de domaine attribuable et l’adresse active reste inchangée ; aucun remplacement effectué.
+- [x] Confirmer l’adresse publique définitive : redifsstream-kybswqud.manus.space reste l’adresse publiée.
 - [x] Ajouter une barre de recherche publique pour les rediffusions, annonces, playlists et chaînes.
 - [x] Créer des pages dédiées pour À la une, Annonces, Playlists et Mes chaînes sans retirer l’accueil actuel.
 - [x] Centraliser les liens publics dans la navigation ordinateur et dans le menu téléphone.
