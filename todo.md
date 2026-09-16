@@ -166,3 +166,9 @@
 - [x] Vérifier le rendu noir et blanc et la lisibilité de la page Rediffusions sur ordinateur et téléphone.
 - [x] Exécuter le typage et les tests Vitest après le retrait de l’image.
 - [x] Enregistrer une version publiée après le retrait de l’image.
+- [x] Réduire l’aspect typographique « interface générée » sur le site public.
+- [x] Appliquer une hiérarchie de polices plus naturelle et éditoriale sur ordinateur et téléphone.
+- [x] Vérifier la lisibilité responsive et exécuter le typage et les tests après l’ajustement typographique.
+- [ ] Enregistrer une version publiée après l’ajustement typographique.
+- [x] Vérifier visuellement la nouvelle typographie sur l’accueil et une autre page publique clé en desktop et mobile.
+- [x] Documenter la lisibilité responsive de la nouvelle typographie sur plusieurs pages publiques.
