@@ -13,7 +13,6 @@ import Playlist from "./pages/Playlist";
 import { AnnouncementsPage, ChannelsPage, FeaturedPage, PlaylistsPage, SearchPage } from "./pages/PublicPages";
 import Replays from "./pages/Replays";
 import Watch from "./pages/Watch";
-import Application from "./pages/Application";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -26,7 +25,6 @@ function Router() {
       <Route path={"/playlists"} component={PlaylistsPage} />
       <Route path={"/mes-chaines"} component={ChannelsPage} />
       <Route path={"/recherche"} component={SearchPage} />
-      <Route path={"/application"} component={Application} />
       <Route path={"/watch/:slug"} component={Watch} />
       <Route path={"/playlist/:slug"} component={Playlist} />
       <Route path={"/admin"} component={Admin} />

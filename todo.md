@@ -197,3 +197,10 @@
 - [x] Vérifier que les rediffusions hébergées sont téléchargeables dans la qualité sélectionnée.
 - [x] Clarifier et préserver le comportement pour les liens externes YouTube et Twitch.
 - [x] Tester les parcours de téléchargement et d’installation sur ordinateur et téléphone.
+- [x] Retirer le bloc Télécharger l’application de l’accueil.
+- [x] Ajouter une action clairement visible sur les cartes et pages de rediffusion : téléchargement si fichier local, ouverture YouTube/Twitch sinon.
+- [x] Conserver le choix de qualité pour les fichiers locaux et expliquer le cas des liens YouTube/Twitch.
+- [x] Tester la correction sur ordinateur et téléphone ; publication à enregistrer après le checkpoint.
+- [x] Exposer dans la réponse publique du catalogue les sources vidéo nécessaires au téléchargement ; les champs sont déjà renvoyés par la procédure publique.
+- [x] Vérifier l’action de téléchargement : elle apparaît pour un fichier hébergé ; les rediffusions actuellement publiées affichent « Ouvrir YouTube » car aucun fichier local n’est disponible.
+- [x] Confirmer que le lien Télécharger l’application reste absent de l’accueil.
