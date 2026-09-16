@@ -1,0 +1,26 @@
+{
+  "name": "Luxsword_ Streaming",
+  "short_name": "Luxsword_",
+  "description": "Rediffusions, annonces, playlists et chaînes officielles de Luxsword_.",
+  "lang": "fr-FR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070707",
+  "theme_color": "#070707",
+  "icons": [
+    {
+      "src": "/manus-storage/luxsword-logo-inverse_82f1b3b2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/manus-storage/luxsword-logo-inverse_82f1b3b2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

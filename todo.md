@@ -183,4 +183,13 @@
 - [x] Supprimer l’espace et le décalage entre la barre de recherche et le bouton d’onglets mobile.
 - [x] Vérifier que le groupe recherche-onglets reste joint sur téléphone et que l’en-tête ordinateur reste inchangé.
 - [x] Exécuter le typage et les tests après la correction définitive de la jonction mobile.
-- [ ] Enregistrer une version publiée après la correction définitive de la jonction mobile.
+- [x] Enregistrer une version publiée après la correction définitive de la jonction mobile.
+- [x] Définir l’application mobile Android et iPhone sous le nom Luxsword_ Streaming.
+- [x] Reprendre dans l’application l’identité visuelle, les rediffusions, annonces, playlists, chaînes et recherche du site.
+- [x] Préparer une navigation mobile native cohérente avec les parcours publics existants.
+- [x] Remplacer le test de builds natifs Android/iPhone par la validation PWA mobile, Expo Go ayant été abandonné.
+- [x] Résoudre le décalage de connexion entre Expo Go et Expo CLI signalé sur l’iPhone.
+- [x] Relancer le projet mobile avec une session Expo compatible et vérifier l’ouverture sur iPhone.
+- [x] Remplacer l’essai Expo Go par une PWA Luxsword_ Streaming installable sur iPhone.
+- [x] Ajouter le manifeste, les icônes et le comportement d’ouverture comme application.
+- [x] Vérifier le rendu mobile et publier la version PWA.
