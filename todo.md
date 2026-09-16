@@ -179,4 +179,8 @@
 - [x] Aligner le bouton d’onglets mobile avec la barre de recherche en haut à droite.
 - [x] Vérifier l’alignement mobile et préserver le rendu de l’en-tête ordinateur.
 - [x] Exécuter le typage et les tests après la correction d’alignement.
-- [ ] Enregistrer une version publiée après la correction d’alignement mobile.
+- [x] Enregistrer une version publiée après la correction d’alignement mobile.
+- [x] Supprimer l’espace et le décalage entre la barre de recherche et le bouton d’onglets mobile.
+- [x] Vérifier que le groupe recherche-onglets reste joint sur téléphone et que l’en-tête ordinateur reste inchangé.
+- [x] Exécuter le typage et les tests après la correction définitive de la jonction mobile.
+- [ ] Enregistrer une version publiée après la correction définitive de la jonction mobile.
