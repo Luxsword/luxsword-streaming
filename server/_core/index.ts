@@ -56,7 +56,7 @@ async function startServer() {
     async (req, res) => {
       const { user } = await createContext({ req, res, info: {} } as Parameters<typeof createContext>[0]);
       const isCommunityUpload = String(req.headers["x-media-kind"] || "") === "community";
-      if (!user || (!isCommunityUpload && user.role !== "admin")) {
+      if (!isCommunityUpload && (!user || user.role !== "admin")) {
         res.status(403).json({ error: isCommunityUpload ? "Connectez-vous pour envoyer une image." : "Accès administrateur requis." });
         return;
       }
@@ -79,7 +79,8 @@ async function startServer() {
 
       try {
         const folder = kind === "community" ? "community" : "replays";
-        const { key, url } = await storagePut(`${folder}/${kind}/${user.id}/${filename}`, req.body, mimeType);
+        const ownerFolder = user?.id ?? "visitor";
+        const { key, url } = await storagePut(`${folder}/${kind}/${ownerFolder}/${filename}`, req.body, mimeType);
         res.status(201).json({ key, url });
       } catch (error) {
         console.error("[Media upload]", error);

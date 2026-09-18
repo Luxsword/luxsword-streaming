@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
+import * as db from "./db";
 import { getAnnouncementImages, getExternalEmbedUrl, getExternalReplay, getVideoSources, isSafeMediaUrl, videoQualityValues } from "../shared/replays";
 import { getReplayNavigation } from "../shared/replayNavigation";
 import { canResumeReplayAt, formatReplayTimestamp, parseReplayProgress } from "../shared/replayProgress";
@@ -93,9 +94,12 @@ describe("replays administration", () => {
     await expect(caller.community.moderate({ id: 1, status: "published" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
-  it("réserve l’envoi d’une image communautaire aux membres connectés", async () => {
+  it("autorise l’envoi communautaire sans connexion et conserve le statut en attente", async () => {
     const ctx: TrpcContext = { user: null, req: {} as TrpcContext["req"], res: {} as TrpcContext["res"] };
     const caller = appRouter.createCaller(ctx);
-    await expect(caller.community.create({ imageUrl: "/manus-storage/community/image.webp", imageKey: "community/image.webp", caption: "Mon dessin" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    const createPost = vi.spyOn(db, "createCommunityPost").mockResolvedValue(999);
+    await expect(caller.community.create({ imageUrl: "/manus-storage/community/image.webp", imageKey: "community/image.webp", caption: "Mon dessin" })).resolves.toMatchObject({ success: true, id: 999 });
+    expect(createPost).toHaveBeenCalledWith(expect.objectContaining({ authorId: 0, authorName: "Visiteur", status: "pending" }));
+    createPost.mockRestore();
   });
 });

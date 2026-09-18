@@ -1,6 +1,6 @@
 import { z } from "zod";
 import * as db from "../db";
-import { adminProcedure, protectedProcedure, publicProcedure, router } from "../_core/trpc";
+import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 
 const postInput = z.object({
   imageUrl: z.string().startsWith("/manus-storage/").max(2048),
@@ -11,10 +11,10 @@ const postInput = z.object({
 export const communityRouter = router({
   listPublished: publicProcedure.query(() => db.listPublishedCommunityPosts()),
   listAdmin: adminProcedure.query(() => db.listAllCommunityPosts()),
-  create: protectedProcedure.input(postInput).mutation(async ({ ctx, input }) => {
+  create: publicProcedure.input(postInput).mutation(async ({ input }) => {
     const id = await db.createCommunityPost({
-      authorId: ctx.user.id,
-      authorName: ctx.user.name || "Membre de la communauté",
+      authorId: 0,
+      authorName: "Visiteur",
       imageUrl: input.imageUrl,
       imageKey: input.imageKey,
       caption: input.caption || null,
