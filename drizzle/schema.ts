@@ -91,6 +91,7 @@ export const communityPosts = mysqlTable("communityPosts", {
   id: int("id").autoincrement().primaryKey(),
   authorId: int("authorId").notNull(),
   authorName: varchar("authorName", { length: 180 }).notNull(),
+  ipHash: varchar("ipHash", { length: 64 }).default("").notNull(),
   imageUrl: varchar("imageUrl", { length: 2048 }).notNull(),
   imageKey: varchar("imageKey", { length: 512 }).notNull(),
   caption: varchar("caption", { length: 500 }),
@@ -101,3 +102,21 @@ export const communityPosts = mysqlTable("communityPosts", {
 
 export type CommunityPost = typeof communityPosts.$inferSelect;
 export type InsertCommunityPost = typeof communityPosts.$inferInsert;
+
+export const communityBannedIps = mysqlTable("communityBannedIps", {
+  id: int("id").autoincrement().primaryKey(),
+  ipHash: varchar("ipHash", { length: 64 }).notNull().unique(),
+  reason: varchar("reason", { length: 500 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const communityReactions = mysqlTable("communityReactions", {
+  id: int("id").autoincrement().primaryKey(),
+  postId: int("postId").notNull(),
+  emoji: varchar("emoji", { length: 16 }).notNull(),
+  ipHash: varchar("ipHash", { length: 64 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type CommunityBannedIp = typeof communityBannedIps.$inferSelect;
+export type CommunityReaction = typeof communityReactions.$inferSelect;

@@ -1,6 +1,6 @@
 import { and, asc, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { announcements, communityPosts, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users } from "../drizzle/schema";
+import { announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -287,13 +287,19 @@ export async function deleteAnnouncement(id: number) {
 export async function listPublishedCommunityPosts() {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(communityPosts).where(eq(communityPosts.status, "published")).orderBy(desc(communityPosts.createdAt));
+  const posts = await db.select().from(communityPosts).where(eq(communityPosts.status, "published")).orderBy(desc(communityPosts.createdAt));
+  return Promise.all(posts.map(async post => {
+    const { ipHash: _ipHash, ...publicPost } = post;
+    const reactions = await db.select({ emoji: communityReactions.emoji }).from(communityReactions).where(eq(communityReactions.postId, post.id));
+    return { ...publicPost, reactions: reactions.reduce<Record<string, number>>((counts, reaction) => ({ ...counts, [reaction.emoji]: (counts[reaction.emoji] ?? 0) + 1 }), {}) };
+  }));
 }
 
 export async function listAllCommunityPosts() {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(communityPosts).orderBy(desc(communityPosts.createdAt));
+  const posts = await db.select().from(communityPosts).orderBy(desc(communityPosts.createdAt));
+  return posts.map(({ ipHash: _ipHash, ...post }) => post);
 }
 
 export async function createCommunityPost(post: InsertCommunityPost) {
@@ -312,5 +318,36 @@ export async function updateCommunityPost(id: number, post: Partial<InsertCommun
 export async function deleteCommunityPost(id: number) {
   const db = await getDb();
   if (!db) throw new Error("La base de données est indisponible.");
+  await db.delete(communityReactions).where(eq(communityReactions.postId, id));
   await db.delete(communityPosts).where(eq(communityPosts.id, id));
+}
+
+export async function getCommunityPostIpHash(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select({ ipHash: communityPosts.ipHash }).from(communityPosts).where(eq(communityPosts.id, id)).limit(1);
+  return result[0]?.ipHash || null;
+}
+
+export async function isCommunityIpBanned(ipHash: string) {
+  const db = await getDb();
+  if (!db) return false;
+  return Boolean((await db.select({ id: communityBannedIps.id }).from(communityBannedIps).where(eq(communityBannedIps.ipHash, ipHash)).limit(1))[0]);
+}
+
+export async function banCommunityIp(ipHash: string, reason?: string | null) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.insert(communityBannedIps).values({ ipHash, reason: reason || null }).onDuplicateKeyUpdate({ set: { reason: reason || null } });
+}
+
+export async function addCommunityReaction(postId: number, emoji: string, ipHash: string) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  const post = await db.select({ id: communityPosts.id }).from(communityPosts).where(and(eq(communityPosts.id, postId), eq(communityPosts.status, "published"))).limit(1);
+  if (!post[0]) return false;
+  const existing = await db.select({ id: communityReactions.id }).from(communityReactions).where(and(eq(communityReactions.postId, postId), eq(communityReactions.emoji, emoji), eq(communityReactions.ipHash, ipHash))).limit(1);
+  if (existing[0]) return false;
+  await db.insert(communityReactions).values({ postId, emoji, ipHash });
+  return true;
 }

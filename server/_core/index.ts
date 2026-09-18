@@ -8,6 +8,8 @@ import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { storagePut } from "../storage";
+import * as db from "../db";
+import { getRequestIp, hashCommunityIp } from "../communitySecurity";
 import { serveStatic, setupVite } from "./vite";
 
 const ACCEPTED_MEDIA_TYPES = new Set([
@@ -56,6 +58,10 @@ async function startServer() {
     async (req, res) => {
       const { user } = await createContext({ req, res, info: {} } as Parameters<typeof createContext>[0]);
       const isCommunityUpload = String(req.headers["x-media-kind"] || "") === "community";
+      if (isCommunityUpload && await db.isCommunityIpBanned(hashCommunityIp(getRequestIp(req)))) {
+        res.status(403).json({ error: "Cette adresse est bannie de la communauté." });
+        return;
+      }
       if (!isCommunityUpload && (!user || user.role !== "admin")) {
         res.status(403).json({ error: isCommunityUpload ? "Connectez-vous pour envoyer une image." : "Accès administrateur requis." });
         return;

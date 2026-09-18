@@ -71,6 +71,13 @@
       "when": 1789745364238,
       "tag": "0009_lyrical_jasper_sitwell",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1789754901134,
+      "tag": "0010_polite_yellow_claw",
+      "breakpoints": true
     }
   ]
 }

@@ -109,4 +109,16 @@ describe("replays administration", () => {
     expect(obviousModeration("https://a.test https://b.test https://c.test")).toEqual({ blocked: true, approved: false, reason: "spam" });
     expect(obviousModeration("Voici mon dessin, merci pour vos retours")).toEqual({ blocked: false, approved: true, reason: null });
   });
+
+  it("permet une réaction publique et bloque les actions de bannissement aux non-admins", async () => {
+    const banned = vi.spyOn(db, "isCommunityIpBanned").mockResolvedValue(false);
+    const reaction = vi.spyOn(db, "addCommunityReaction").mockResolvedValue(true);
+    const viewer = appRouter.createCaller({ user: null, req: {} as TrpcContext["req"], res: {} as TrpcContext["res"] });
+    await expect(viewer.community.react({ postId: 7, emoji: "🔥" })).resolves.toEqual({ success: true, added: true });
+    await expect(viewer.community.banIp({ postId: 7, reason: "spam" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(banned).toHaveBeenCalled();
+    expect(reaction).toHaveBeenCalled();
+    banned.mockRestore();
+    reaction.mockRestore();
+  });
 });
