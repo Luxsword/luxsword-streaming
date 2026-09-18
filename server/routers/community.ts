@@ -9,7 +9,7 @@ const postInput = z.object({
   caption: z.string().trim().max(500).nullable().optional(),
 });
 
-type ModerationResult = { blocked: boolean; reason: "insult" | "spam" | null };
+type ModerationResult = { blocked: boolean; approved: boolean; reason: "insult" | "spam" | null };
 
 const obviousInsults = ["connard", "connasse", "pute", "putain", "merde", "encule", "enculé", "nique", "salope", "fils de pute", "sale race"];
 
@@ -19,12 +19,12 @@ function normalize(value: string) {
 
 function obviousModeration(caption: string): ModerationResult {
   const text = normalize(caption);
-  if (obviousInsults.some(word => text.includes(normalize(word)))) return { blocked: true, reason: "insult" };
+  if (obviousInsults.some(word => text.includes(normalize(word)))) return { blocked: true, approved: false, reason: "insult" };
   const links = (text.match(/https?:\/\//g) ?? []).length;
   const repeated = /(.)\1{8,}/.test(text.replace(/\s/g, ""));
   const repeatedWords = /\b(\w+)(?:\s+\1){3,}\b/.test(text);
-  if (links >= 3 || repeated || repeatedWords || text.length > 0 && text.split(" ").filter(Boolean).length > 70) return { blocked: true, reason: "spam" };
-  return { blocked: false, reason: null };
+  if (links >= 3 || repeated || repeatedWords || text.length > 0 && text.split(" ").filter(Boolean).length > 70) return { blocked: true, approved: false, reason: "spam" };
+  return { blocked: false, approved: true, reason: null };
 }
 
 async function moderateCaption(caption: string): Promise<ModerationResult> {
@@ -54,11 +54,12 @@ async function moderateCaption(caption: string): Promise<ModerationResult> {
     });
     const content = response.choices[0]?.message.content;
     const parsed = typeof content === "string" ? JSON.parse(content) as { blocked?: boolean; reason?: string } : null;
-    if (parsed?.blocked === true && (parsed.reason === "insult" || parsed.reason === "spam")) return { blocked: true, reason: parsed.reason };
+    if (parsed?.blocked === true && (parsed.reason === "insult" || parsed.reason === "spam")) return { blocked: true, approved: false, reason: parsed.reason };
+    if (parsed?.blocked === false && parsed.reason === "safe") return { blocked: false, approved: true, reason: null };
   } catch (error) {
     console.warn("[Community moderation] AI check unavailable; keeping post pending", error);
   }
-  return { blocked: false, reason: null };
+  return { blocked: false, approved: false, reason: null };
 }
 
 export const communityRouter = router({
@@ -72,9 +73,9 @@ export const communityRouter = router({
       imageUrl: input.imageUrl,
       imageKey: input.imageKey,
       caption: input.caption || null,
-      status: moderation.blocked ? "rejected" : "pending",
+      status: moderation.blocked ? "rejected" : moderation.approved ? "published" : "pending",
     });
-    return { success: true, id, moderation: moderation.blocked ? "blocked" : "pending" } as const;
+    return { success: true, id, moderation: moderation.blocked ? "blocked" : moderation.approved ? "published" : "pending" } as const;
   }),
   moderate: adminProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["pending", "published", "rejected"]) })).mutation(async ({ input }) => {
     await db.updateCommunityPost(input.id, { status: input.status });
