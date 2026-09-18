@@ -1,4 +1,4 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNull, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
@@ -332,13 +332,14 @@ export async function getCommunityPostIpHash(id: number) {
 export async function isCommunityIpBanned(ipHash: string) {
   const db = await getDb();
   if (!db) return false;
-  return Boolean((await db.select({ id: communityBannedIps.id }).from(communityBannedIps).where(eq(communityBannedIps.ipHash, ipHash)).limit(1))[0]);
+  return Boolean((await db.select({ id: communityBannedIps.id }).from(communityBannedIps).where(and(eq(communityBannedIps.ipHash, ipHash), or(isNull(communityBannedIps.expiresAt), gt(communityBannedIps.expiresAt, new Date())))).limit(1))[0]);
 }
 
-export async function banCommunityIp(ipHash: string, reason?: string | null) {
+export async function banCommunityIp(ipHash: string, reason?: string | null, durationMinutes?: number | null) {
   const db = await getDb();
   if (!db) throw new Error("La base de données est indisponible.");
-  await db.insert(communityBannedIps).values({ ipHash, reason: reason || null }).onDuplicateKeyUpdate({ set: { reason: reason || null } });
+  const expiresAt = durationMinutes ? new Date(Date.now() + durationMinutes * 60_000) : null;
+  await db.insert(communityBannedIps).values({ ipHash, reason: reason || null, expiresAt }).onDuplicateKeyUpdate({ set: { reason: reason || null, expiresAt } });
 }
 
 export async function addCommunityReaction(postId: number, emoji: string, ipHash: string) {

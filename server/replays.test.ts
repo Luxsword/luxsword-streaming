@@ -121,4 +121,16 @@ describe("replays administration", () => {
     banned.mockRestore();
     reaction.mockRestore();
   });
+
+  it("transmet une durée temporaire ou permanente au bannissement admin", async () => {
+    const getIpHash = vi.spyOn(db, "getCommunityPostIpHash").mockResolvedValue("hashed-ip");
+    const banIp = vi.spyOn(db, "banCommunityIp").mockResolvedValue();
+    const admin = appRouter.createCaller({ user: { id: 1, openId: "admin", name: "Admin", email: null, loginMethod: "test", role: "admin", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() }, req: {} as TrpcContext["req"], res: {} as TrpcContext["res"] });
+    await expect(admin.community.banIp({ postId: 7, reason: "abus", durationMinutes: 15 })).resolves.toEqual({ success: true });
+    await expect(admin.community.banIp({ postId: 7, reason: "abus", durationMinutes: null })).resolves.toEqual({ success: true });
+    expect(banIp).toHaveBeenNthCalledWith(1, "hashed-ip", "abus", 15);
+    expect(banIp).toHaveBeenNthCalledWith(2, "hashed-ip", "abus", null);
+    getIpHash.mockRestore();
+    banIp.mockRestore();
+  });
 });

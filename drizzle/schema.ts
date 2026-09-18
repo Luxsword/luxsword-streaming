@@ -107,6 +107,7 @@ export const communityBannedIps = mysqlTable("communityBannedIps", {
   id: int("id").autoincrement().primaryKey(),
   ipHash: varchar("ipHash", { length: 64 }).notNull().unique(),
   reason: varchar("reason", { length: 500 }),
+  expiresAt: timestamp("expiresAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 

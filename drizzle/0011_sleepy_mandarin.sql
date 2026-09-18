@@ -1,0 +1,1 @@
+ALTER TABLE `communityBannedIps` ADD `expiresAt` timestamp;

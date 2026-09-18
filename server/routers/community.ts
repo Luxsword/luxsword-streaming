@@ -51,9 +51,9 @@ export const communityRouter = router({
     const added = await db.addCommunityReaction(input.postId, input.emoji, ipHash);
     return { success: true, added } as const;
   }),
-  banIp: adminProcedure.input(z.object({ postId: z.number().int().positive(), reason: z.string().trim().max(500).nullable().optional() })).mutation(async ({ input }) => {
+  banIp: adminProcedure.input(z.object({ postId: z.number().int().positive(), reason: z.string().trim().max(500).nullable().optional(), durationMinutes: z.number().int().positive().max(43200).nullable().optional() })).mutation(async ({ input }) => {
     const ipHash = await db.getCommunityPostIpHash(input.postId);
-    if (ipHash) await db.banCommunityIp(ipHash, input.reason);
+    if (ipHash) await db.banCommunityIp(ipHash, input.reason, input.durationMinutes);
     return { success: true } as const;
   }),
   moderate: adminProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["pending", "published", "rejected"]) })).mutation(async ({ input }) => { await db.updateCommunityPost(input.id, { status: input.status }); return { success: true } as const; }),
