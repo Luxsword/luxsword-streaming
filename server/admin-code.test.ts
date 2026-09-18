@@ -30,12 +30,19 @@ describe("auth.loginWithCode", () => {
   it("accepte le code configuré et crée une session administrateur", async () => {
     const code = process.env.ADMIN_ACCESS_CODE;
     expect(code).toBeTruthy();
+    expect(code).toBe("26122021");
     const { ctx, cookies } = createContext();
     const caller = appRouter.createCaller(ctx);
     await expect(caller.auth.loginWithCode({ code: code! })).resolves.toEqual({ success: true });
     expect(cookies).toHaveLength(1);
     expect(cookies[0]?.name).toBe(ADMIN_CODE_COOKIE);
     expect(cookies[0]?.value.length).toBeGreaterThan(20);
+  });
+
+  it("refuse l’ancien code administrateur", async () => {
+    const { ctx } = createContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.auth.loginWithCode({ code: "03011979" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
 
   it("supprime la session administrateur par code lors de la déconnexion", async () => {
