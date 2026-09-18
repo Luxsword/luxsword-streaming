@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { invokeLLM } from "../_core/llm";
 import * as db from "../db";
 import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 
@@ -8,19 +9,72 @@ const postInput = z.object({
   caption: z.string().trim().max(500).nullable().optional(),
 });
 
+type ModerationResult = { blocked: boolean; reason: "insult" | "spam" | null };
+
+const obviousInsults = ["connard", "connasse", "pute", "putain", "merde", "encule", "enculé", "nique", "salope", "fils de pute", "sale race"];
+
+function normalize(value: string) {
+  return value.toLocaleLowerCase("fr-FR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9@._:/ -]/g, "");
+}
+
+function obviousModeration(caption: string): ModerationResult {
+  const text = normalize(caption);
+  if (obviousInsults.some(word => text.includes(normalize(word)))) return { blocked: true, reason: "insult" };
+  const links = (text.match(/https?:\/\//g) ?? []).length;
+  const repeated = /(.)\1{8,}/.test(text.replace(/\s/g, ""));
+  const repeatedWords = /\b(\w+)(?:\s+\1){3,}\b/.test(text);
+  if (links >= 3 || repeated || repeatedWords || text.length > 0 && text.split(" ").filter(Boolean).length > 70) return { blocked: true, reason: "spam" };
+  return { blocked: false, reason: null };
+}
+
+async function moderateCaption(caption: string): Promise<ModerationResult> {
+  const obvious = obviousModeration(caption);
+  if (obvious.blocked || !caption.trim()) return obvious;
+  try {
+    const response = await invokeLLM({
+      model: "gpt-5-mini",
+      maxTokens: 120,
+      messages: [
+        { role: "system", content: "Tu es le bot de modération d'une communauté française. Détecte uniquement les insultes, menaces, propos haineux, harcèlement ou spam manifeste. Une critique polie, une blague légère ou un langage familier non dirigé contre quelqu'un n'est pas une infraction. Réponds uniquement en JSON." },
+        { role: "user", content: `Analyse ce message de publication communautaire :\n${caption}` },
+      ],
+      responseFormat: {
+        type: "json_schema",
+        json_schema: {
+          name: "community_moderation",
+          strict: true,
+          schema: {
+            type: "object",
+            properties: { blocked: { type: "boolean" }, reason: { type: "string", enum: ["insult", "spam", "safe"] } },
+            required: ["blocked", "reason"],
+            additionalProperties: false,
+          },
+        },
+      },
+    });
+    const content = response.choices[0]?.message.content;
+    const parsed = typeof content === "string" ? JSON.parse(content) as { blocked?: boolean; reason?: string } : null;
+    if (parsed?.blocked === true && (parsed.reason === "insult" || parsed.reason === "spam")) return { blocked: true, reason: parsed.reason };
+  } catch (error) {
+    console.warn("[Community moderation] AI check unavailable; keeping post pending", error);
+  }
+  return { blocked: false, reason: null };
+}
+
 export const communityRouter = router({
   listPublished: publicProcedure.query(() => db.listPublishedCommunityPosts()),
   listAdmin: adminProcedure.query(() => db.listAllCommunityPosts()),
   create: publicProcedure.input(postInput).mutation(async ({ input }) => {
+    const moderation = await moderateCaption(input.caption || "");
     const id = await db.createCommunityPost({
       authorId: 0,
       authorName: "Visiteur",
       imageUrl: input.imageUrl,
       imageKey: input.imageKey,
       caption: input.caption || null,
-      status: "pending",
+      status: moderation.blocked ? "rejected" : "pending",
     });
-    return { success: true, id } as const;
+    return { success: true, id, moderation: moderation.blocked ? "blocked" : "pending" } as const;
   }),
   moderate: adminProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["pending", "published", "rejected"]) })).mutation(async ({ input }) => {
     await db.updateCommunityPost(input.id, { status: input.status });
@@ -31,3 +85,5 @@ export const communityRouter = router({
     return { success: true } as const;
   }),
 });
+
+export { obviousModeration, moderateCaption };

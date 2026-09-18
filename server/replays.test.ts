@@ -7,6 +7,7 @@ import { getReplayNavigation } from "../shared/replayNavigation";
 import { canResumeReplayAt, formatReplayTimestamp, parseReplayProgress } from "../shared/replayProgress";
 import { matchesSearch, normalizeSearchText } from "../shared/search";
 import { formatReplayDuration, replayDurationFromParts, replayDurationParts } from "../shared/replayDisplay";
+import { obviousModeration } from "./routers/community";
 
 describe("replays administration", () => {
   it("autorise uniquement les médias HTTPS ou servis depuis le stockage interne", () => {
@@ -98,8 +99,14 @@ describe("replays administration", () => {
     const ctx: TrpcContext = { user: null, req: {} as TrpcContext["req"], res: {} as TrpcContext["res"] };
     const caller = appRouter.createCaller(ctx);
     const createPost = vi.spyOn(db, "createCommunityPost").mockResolvedValue(999);
-    await expect(caller.community.create({ imageUrl: "/manus-storage/community/image.webp", imageKey: "community/image.webp", caption: "Mon dessin" })).resolves.toMatchObject({ success: true, id: 999 });
+    await expect(caller.community.create({ imageUrl: "/manus-storage/community/image.webp", imageKey: "community/image.webp", caption: null })).resolves.toMatchObject({ success: true, id: 999 });
     expect(createPost).toHaveBeenCalledWith(expect.objectContaining({ authorId: 0, authorName: "Visiteur", status: "pending" }));
     createPost.mockRestore();
+  });
+
+  it("détecte les insultes et les formats de spam évidents", () => {
+    expect(obviousModeration("Tu es un connard")).toEqual({ blocked: true, reason: "insult" });
+    expect(obviousModeration("https://a.test https://b.test https://c.test")) .toEqual({ blocked: true, reason: "spam" });
+    expect(obviousModeration("Voici mon dessin, merci pour vos retours")).toEqual({ blocked: false, reason: null });
   });
 });

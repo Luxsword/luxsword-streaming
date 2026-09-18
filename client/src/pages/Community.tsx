@@ -34,9 +34,10 @@ export default function CommunityPage() {
     setUploading(true);
     try {
       const uploaded = await uploadCommunityImage(file);
-      await create.mutateAsync({ imageUrl: uploaded.url!, imageKey: uploaded.key!, caption: caption.trim() || null });
+      const result = await create.mutateAsync({ imageUrl: uploaded.url!, imageKey: uploaded.key!, caption: caption.trim() || null });
       setFile(null); setPreview(""); setCaption("");
-      toast.success("Image envoyée. Elle sera visible après validation.");
+      if (result.moderation === "blocked") toast.error("Le bot a bloqué ce message car il ressemble à une insulte ou à du spam.");
+      else toast.success("Image envoyée. Elle sera visible après validation.");
       await utils.community.listPublished.invalidate();
     } catch (error) { toast.error(error instanceof Error ? error.message : "Impossible d’envoyer l’image."); }
     finally { setUploading(false); }
