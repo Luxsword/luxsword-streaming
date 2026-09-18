@@ -86,3 +86,18 @@ export type Playlist = typeof playlists.$inferSelect;
 export type InsertPlaylist = typeof playlists.$inferInsert;
 export type Announcement = typeof announcements.$inferSelect;
 export type InsertAnnouncement = typeof announcements.$inferInsert;
+
+export const communityPosts = mysqlTable("communityPosts", {
+  id: int("id").autoincrement().primaryKey(),
+  authorId: int("authorId").notNull(),
+  authorName: varchar("authorName", { length: 180 }).notNull(),
+  imageUrl: varchar("imageUrl", { length: 2048 }).notNull(),
+  imageKey: varchar("imageKey", { length: 512 }).notNull(),
+  caption: varchar("caption", { length: 500 }),
+  status: mysqlEnum("status", ["pending", "published", "rejected"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type CommunityPost = typeof communityPosts.$inferSelect;
+export type InsertCommunityPost = typeof communityPosts.$inferInsert;

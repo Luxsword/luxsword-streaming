@@ -1,6 +1,6 @@
 import { and, asc, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { announcements, InsertAnnouncement, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users } from "../drizzle/schema";
+import { announcements, communityPosts, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -282,4 +282,35 @@ export async function deleteAnnouncement(id: number) {
   const db = await getDb();
   if (!db) throw new Error("La base de données est indisponible.");
   await db.delete(announcements).where(eq(announcements.id, id));
+}
+
+export async function listPublishedCommunityPosts() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(communityPosts).where(eq(communityPosts.status, "published")).orderBy(desc(communityPosts.createdAt));
+}
+
+export async function listAllCommunityPosts() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(communityPosts).orderBy(desc(communityPosts.createdAt));
+}
+
+export async function createCommunityPost(post: InsertCommunityPost) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  const result = await db.insert(communityPosts).values(post);
+  return Number(result[0].insertId);
+}
+
+export async function updateCommunityPost(id: number, post: Partial<InsertCommunityPost>) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.update(communityPosts).set(post).where(eq(communityPosts.id, id));
+}
+
+export async function deleteCommunityPost(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.delete(communityPosts).where(eq(communityPosts.id, id));
 }

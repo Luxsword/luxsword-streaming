@@ -9,8 +9,10 @@ import Admin from "./pages/Admin";
 import AdminAnnouncements from "./pages/AdminAnnouncements";
 import AdminLogin from "./pages/AdminLogin";
 import AdminPlaylists from "./pages/AdminPlaylists";
+import AdminCommunity from "./pages/AdminCommunity";
 import Playlist from "./pages/Playlist";
 import { AnnouncementsPage, ChannelsPage, FeaturedPage, PlaylistsPage, SearchPage } from "./pages/PublicPages";
+import CommunityPage from "./pages/Community";
 import Replays from "./pages/Replays";
 import Watch from "./pages/Watch";
 
@@ -24,6 +26,7 @@ function Router() {
       <Route path={"/rediffusions"} component={Replays} />
       <Route path={"/playlists"} component={PlaylistsPage} />
       <Route path={"/mes-chaines"} component={ChannelsPage} />
+      <Route path={"/communaute"} component={CommunityPage} />
       <Route path={"/recherche"} component={SearchPage} />
       <Route path={"/watch/:slug"} component={Watch} />
       <Route path={"/playlist/:slug"} component={Playlist} />
@@ -31,6 +34,7 @@ function Router() {
       <Route path={"/admin/login"} component={AdminLogin} />
       <Route path={"/admin/playlists"} component={AdminPlaylists} />
       <Route path={"/admin/annonces"} component={AdminAnnouncements} />
+      <Route path={"/admin/communaute"} component={AdminCommunity} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

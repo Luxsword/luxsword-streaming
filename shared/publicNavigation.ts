@@ -4,6 +4,7 @@ export const publicNavigation = [
   { id: "replays", label: "Rediffusions", href: "/rediffusions" },
   { id: "playlists", label: "Playlists", href: "/playlists" },
   { id: "channels", label: "Mes chaînes", href: "/mes-chaines" },
+  { id: "community", label: "Communauté", href: "/communaute" },
 ] as const;
 
 export type PublicNavigationItem = (typeof publicNavigation)[number];

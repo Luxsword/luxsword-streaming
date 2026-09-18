@@ -90,5 +90,12 @@ describe("replays administration", () => {
     await expect(caller.replays.reorder({ replayIds: [1, 2] })).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(caller.playlists.create({ title: "Aventures", description: null, thumbnailUrl: null, status: "draft", isFeatured: false, replayIds: [] })).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(caller.announcements.create({ title: "Information", content: "Une annonce", images: [{ url: "/manus-storage/announcements/banner.webp", key: "announcements/banner.webp" }], status: "draft", isPinned: false })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller.community.moderate({ id: 1, status: "published" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("réserve l’envoi d’une image communautaire aux membres connectés", async () => {
+    const ctx: TrpcContext = { user: null, req: {} as TrpcContext["req"], res: {} as TrpcContext["res"] };
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.community.create({ imageUrl: "/manus-storage/community/image.webp", imageKey: "community/image.webp", caption: "Mon dessin" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
 });
