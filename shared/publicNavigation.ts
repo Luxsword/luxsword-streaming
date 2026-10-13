@@ -3,6 +3,7 @@ export const publicNavigation = [
   { id: "announcements", label: "Annonces", href: "/annonces" },
   { id: "replays", label: "Rediffusions", href: "/rediffusions" },
   { id: "playlists", label: "Playlists", href: "/playlists" },
+  { id: "collection", label: "Collection", href: "/collection" },
   { id: "channels", label: "Mes chaînes", href: "/mes-chaines" },
   { id: "community", label: "Communauté", href: "/communaute" },
 ] as const;
