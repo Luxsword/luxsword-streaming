@@ -2,6 +2,7 @@ import { nanoid } from "nanoid";
 import { z } from "zod";
 import * as db from "../db";
 import { adminProcedure, publicProcedure, router } from "../_core/trpc";
+import { TRPCError } from "@trpc/server";
 import { isSafeMediaUrl } from "../../shared/replays";
 
 const optionalMediaUrl = z.string().max(2048).refine(isSafeMediaUrl, "Utilisez une URL HTTPS ou un fichier du site.").nullable().optional();
@@ -84,4 +85,12 @@ export const announcementRouter = router({
 
 export const featuredRouter = router({
   listPublic: publicProcedure.query(() => db.listPublicHighlights()),
+});
+
+
+const collectionCard = z.object({ name: z.string().trim().min(1).max(180), rank: z.enum(["E", "D", "C", "B", "A", "S"]), imageUrl: z.string().max(2048).refine(isSafeMediaUrl), imageKey: z.string().max(512).nullable().optional() });
+const collectionDrop = z.object({ rank: z.enum(["empty", "E", "D", "C", "B", "A", "S"]), label: z.string().trim().min(1).max(180), rate: z.number().min(0).max(100) });
+export const collectionRouter = router({
+  getConfig: publicProcedure.query(() => db.getCollectionSettings()),
+  updateConfig: adminProcedure.input(z.object({ cards: z.array(collectionCard).max(100), drops: z.array(collectionDrop).max(20) })).mutation(async ({ input }) => { const total = input.drops.reduce((sum, item) => sum + item.rate, 0); if (Math.abs(total - 100) > 0.01) throw new TRPCError({ code: "BAD_REQUEST", message: `Les taux doivent totaliser 100 % (actuellement ${total.toFixed(2)} %).` }); if (input.drops.filter(item => item.rank === "empty").length !== 1) throw new TRPCError({ code: "BAD_REQUEST", message: "Ajoutez exactement une ligne pour les packs vides." }); await db.updateCollectionSettings(input.cards, input.drops); return { success: true } as const; }),
 });

@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gt, isNull, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users } from "../drizzle/schema";
+import { announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users, collectionSettings } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -352,3 +352,8 @@ export async function addCommunityReaction(postId: number, emoji: string, ipHash
   await db.insert(communityReactions).values({ postId, emoji, ipHash });
   return true;
 }
+
+
+const defaultCollectionConfig = { cards: [{ name: "Spargu · Dragon céleste", rank: "B", imageUrl: "/manus-storage/spargu-b_23e8aabf.png", imageKey: null }, { name: "Spargu le héros", rank: "S", imageUrl: "/manus-storage/spargu-hero_65e16c7a.png", imageKey: null }], drops: [{ rank: "empty", label: "Aucune carte", rate: 65 }, { rank: "E", label: "Rang E", rate: 12.89 }, { rank: "D", label: "Rang D", rate: 10.31 }, { rank: "C", label: "Rang C", rate: 7.73 }, { rank: "B", label: "Rang B", rate: 2.58 }, { rank: "A", label: "Rang A", rate: 1.03 }, { rank: "S", label: "Rang S", rate: 0.46 }] };
+export async function getCollectionSettings() { const db = await getDb(); if (!db) return defaultCollectionConfig; const rows = await db.select().from(collectionSettings).where(eq(collectionSettings.id, 1)).limit(1); if (!rows[0]) return defaultCollectionConfig; try { return { cards: JSON.parse(rows[0].cardsJson), drops: JSON.parse(rows[0].dropsJson) }; } catch { return defaultCollectionConfig; } }
+export async function updateCollectionSettings(cards: unknown[], drops: unknown[]) { const db = await getDb(); if (!db) throw new Error("La base de données est indisponible."); await db.insert(collectionSettings).values({ id: 1, cardsJson: JSON.stringify(cards), dropsJson: JSON.stringify(drops) }).onDuplicateKeyUpdate({ set: { cardsJson: JSON.stringify(cards), dropsJson: JSON.stringify(drops) } }); }

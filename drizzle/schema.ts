@@ -121,3 +121,10 @@ export const communityReactions = mysqlTable("communityReactions", {
 
 export type CommunityBannedIp = typeof communityBannedIps.$inferSelect;
 export type CommunityReaction = typeof communityReactions.$inferSelect;
+
+export const collectionSettings = mysqlTable("collectionSettings", {
+  id: int("id").primaryKey(),
+  cardsJson: text("cardsJson").notNull(),
+  dropsJson: text("dropsJson").notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});

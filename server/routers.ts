@@ -5,7 +5,7 @@ import { ADMIN_CODE_COOKIE, createAdminCodeToken, verifyAdminAccessCode } from "
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
-import { announcementRouter, featuredRouter, playlistRouter } from "./routers/content";
+import { announcementRouter, collectionRouter, featuredRouter, playlistRouter } from "./routers/content";
 import { communityRouter } from "./routers/community";
 import { replayRouter } from "./routers/replays";
 
@@ -40,6 +40,7 @@ export const appRouter = router({
   playlists: playlistRouter,
   announcements: announcementRouter,
   community: communityRouter,
+  collection: collectionRouter,
   featured: featuredRouter,
 });
 
