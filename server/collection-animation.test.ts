@@ -37,4 +37,11 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('</main></>}{selectedCard &&');
     expect(collectionSource).toContain('onCollection={() => setOpening(false)}');
   });
+
+  it("utilise la position administrée pour afficher les cartes", () => {
+    expect(collectionSource).toContain('position?: number');
+    expect(collectionSource).toContain('sort((a, b) => (a.position ?? 999) - (b.position ?? 999))');
+    expect(collectionSource).toContain('position: 1');
+    expect(collectionSource).toContain('position: 2');
+  });
 });

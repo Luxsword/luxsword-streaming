@@ -90,7 +90,7 @@ export const featuredRouter = router({
 });
 
 
-const collectionCard = z.object({ name: z.string().trim().min(1).max(180), rank: z.enum(["E", "D", "C", "B", "A", "S"]), imageUrl: z.string().max(2048).refine(isSafeMediaUrl), imageKey: z.string().max(512).nullable().optional(), goalMinutes: z.number().int().min(0).max(100000).optional() });
+const collectionCard = z.object({ name: z.string().trim().min(1).max(180), rank: z.enum(["E", "D", "C", "B", "A", "S"]), imageUrl: z.string().max(2048).refine(isSafeMediaUrl), imageKey: z.string().max(512).nullable().optional(), goalMinutes: z.number().int().min(0).max(100000).optional(), position: z.number().int().min(1).max(100).optional() });
 const collectionDrop = z.object({ rank: z.enum(["empty", "E", "D", "C", "B", "A", "S"]), label: z.string().trim().min(1).max(180), rate: z.number().min(0).max(100) });
 export const collectionRouter = router({
   getConfig: publicProcedure.query(() => db.getCollectionSettings()),

@@ -6,12 +6,12 @@ import { trpc } from "@/lib/trpc";
 import { formatReplayTimestamp } from "@shared/replayProgress";
 
 type Rank = "E" | "D" | "C" | "B" | "A" | "S";
-type Card = { name: string; rank: Rank; imageUrl: string; imageKey?: string | null };
+type Card = { name: string; rank: Rank; imageUrl: string; imageKey?: string | null; position?: number };
 type Drop = { rank: "empty" | Rank; label: string; rate: number };
 type Result = "empty" | Rank;
 const watchKey = "luxsword:collection:dragon-ball-xenoverse-seconds";
 const inventoryKey = "luxsword:collection:inventory";
-const defaultConfig = { cards: [{ name: "Spargu · Dragon céleste", rank: "B" as Rank, imageUrl: "/manus-storage/spargu-b_23e8aabf.png" }, { name: "Spargu le héros", rank: "S" as Rank, imageUrl: "/manus-storage/spargu-hero_65e16c7a.png" }], drops: [{ rank: "empty" as const, label: "Aucune carte", rate: 65 }, { rank: "E" as Rank, label: "Rang E", rate: 12.89 }, { rank: "D" as Rank, label: "Rang D", rate: 10.31 }, { rank: "C" as Rank, label: "Rang C", rate: 7.73 }, { rank: "B" as Rank, label: "Rang B", rate: 2.58 }, { rank: "A" as Rank, label: "Rang A", rate: 1.03 }, { rank: "S" as Rank, label: "Rang S", rate: 0.46 }] };
+const defaultConfig = { cards: [{ name: "Spargu · Dragon céleste", rank: "B" as Rank, imageUrl: "/manus-storage/spargu-b_23e8aabf.png", position: 1 }, { name: "Spargu le héros", rank: "S" as Rank, imageUrl: "/manus-storage/spargu-hero_65e16c7a.png", position: 2 }], drops: [{ rank: "empty" as const, label: "Aucune carte", rate: 65 }, { rank: "E" as Rank, label: "Rang E", rate: 12.89 }, { rank: "D" as Rank, label: "Rang D", rate: 10.31 }, { rank: "C" as Rank, label: "Rang C", rate: 7.73 }, { rank: "B" as Rank, label: "Rang B", rate: 2.58 }, { rank: "A" as Rank, label: "Rang A", rate: 1.03 }, { rank: "S" as Rank, label: "Rang S", rate: 0.46 }] };
 const rankTone: Record<string, string> = { E: "text-zinc-300", D: "text-sky-300", C: "text-emerald-300", B: "text-amber-200", A: "text-orange-300", S: "text-fuchsia-200" };
 function keyFor(card: Card) { return `${card.rank}:${card.imageUrl}`; }
 function readInventory(): Record<string, number> { try { const value = JSON.parse(window.localStorage.getItem(inventoryKey) ?? "{}"); return typeof value === "object" && value ? value : {}; } catch { return {}; } }
@@ -21,7 +21,8 @@ export default function CollectionPage() {
   const configQuery = trpc.collection.getConfig.useQuery();
   const replaysQuery = trpc.replays.listPublished.useQuery();
   const playlistsQuery = trpc.playlists.listPublished.useQuery();
-  const config = (configQuery.data as { cards: Card[]; drops: Drop[] } | undefined) ?? defaultConfig;
+  const rawConfig = (configQuery.data as { cards: Card[]; drops: Drop[] } | undefined) ?? defaultConfig;
+  const config = useMemo(() => ({ ...rawConfig, cards: [...rawConfig.cards].sort((a, b) => (a.position ?? 999) - (b.position ?? 999)) }), [rawConfig]);
   const [opening, setOpening] = useState(false);
   const [stage, setStage] = useState<"logo" | "pack" | "charge" | "burst">("logo");
   const [result, setResult] = useState<Result>("empty");
