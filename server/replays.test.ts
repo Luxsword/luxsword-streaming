@@ -108,6 +108,18 @@ describe("replays administration", () => {
     setPlaylists.mockRestore();
   });
 
+  it("enregistre plusieurs objectifs de cartes sur une playlist", async () => {
+    const createPlaylist = vi.spyOn(db, "createPlaylist").mockResolvedValue(654);
+    const setPlaylistReplays = vi.spyOn(db, "setPlaylistReplays").mockResolvedValue();
+    const admin = appRouter.createCaller({ user: { id: 1, openId: "admin", name: "Admin", email: null, loginMethod: "test", role: "admin", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() }, req: {} as TrpcContext["req"], res: {} as TrpcContext["res"] });
+    const goals = [{ cardKey: "B:/manus-storage/cards/spargu.png", minutes: 60 }, { cardKey: "S:/manus-storage/cards/spargu-s.png", minutes: 240 }];
+    await expect(admin.playlists.create({ title: "Objectifs Xenoverse", description: null, thumbnailUrl: null, collectionGoals: goals, status: "published", isPinned: false, isFeatured: false, replayIds: [1, 2] })).resolves.toMatchObject({ success: true, id: 654 });
+    expect(createPlaylist).toHaveBeenCalledWith(expect.objectContaining({ collectionGoalsJson: JSON.stringify(goals) }));
+    expect(setPlaylistReplays).toHaveBeenCalledWith(654, [1, 2]);
+    createPlaylist.mockRestore();
+    setPlaylistReplays.mockRestore();
+  });
+
   it("autorise l’envoi communautaire sans connexion et publie un contenu sûr", async () => {
     const ctx: TrpcContext = { user: null, req: {} as TrpcContext["req"], res: {} as TrpcContext["res"] };
     const caller = appRouter.createCaller(ctx);

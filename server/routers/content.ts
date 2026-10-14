@@ -12,10 +12,12 @@ function createSlug(title: string) {
   return `${base || "playlist"}-${nanoid(7).toLowerCase()}`;
 }
 
+const collectionGoal = z.object({ cardKey: z.string().max(2048), minutes: z.number().int().min(1).max(100000) });
 const playlistInput = z.object({
   title: z.string().trim().min(3).max(180),
   description: z.string().trim().max(3000).nullable().optional(),
   thumbnailUrl: optionalMediaUrl,
+  collectionGoals: z.array(collectionGoal).max(50).default([]),
   status: z.enum(["draft", "published"]),
   isPinned: z.boolean().default(false),
   isFeatured: z.boolean(),
@@ -38,7 +40,7 @@ export const playlistRouter = router({
   listAdmin: adminProcedure.query(() => db.listAllPlaylists()),
   create: adminProcedure.input(playlistInput).mutation(async ({ input }) => {
     const isPublicSelection = input.status === "published";
-    const id = await db.createPlaylist({ slug: createSlug(input.title), title: input.title, description: input.description || null, thumbnailUrl: input.thumbnailUrl || null, status: input.status, isPinned: isPublicSelection && input.isPinned ? 1 : 0, isFeatured: isPublicSelection && input.isFeatured ? 1 : 0 });
+    const id = await db.createPlaylist({ slug: createSlug(input.title), title: input.title, description: input.description || null, thumbnailUrl: input.thumbnailUrl || null, collectionGoalsJson: input.collectionGoals.length ? JSON.stringify(input.collectionGoals) : null, status: input.status, isPinned: isPublicSelection && input.isPinned ? 1 : 0, isFeatured: isPublicSelection && input.isFeatured ? 1 : 0 });
     await db.setPlaylistReplays(id, input.replayIds);
     if (isPublicSelection && input.isPinned) await db.setContentHighlight("playlist", id, "pinned");
     else if (isPublicSelection && input.isFeatured) await db.setContentHighlight("playlist", id, "featured");
@@ -46,7 +48,7 @@ export const playlistRouter = router({
   }),
   update: adminProcedure.input(z.object({ id: z.number().int().positive(), playlist: playlistInput })).mutation(async ({ input }) => {
     const isPublicSelection = input.playlist.status === "published";
-    await db.updatePlaylist(input.id, { title: input.playlist.title, description: input.playlist.description || null, thumbnailUrl: input.playlist.thumbnailUrl || null, status: input.playlist.status, isPinned: isPublicSelection && input.playlist.isPinned ? 1 : 0, isFeatured: isPublicSelection && input.playlist.isFeatured ? 1 : 0 });
+    await db.updatePlaylist(input.id, { title: input.playlist.title, description: input.playlist.description || null, thumbnailUrl: input.playlist.thumbnailUrl || null, collectionGoalsJson: input.playlist.collectionGoals.length ? JSON.stringify(input.playlist.collectionGoals) : null, status: input.playlist.status, isPinned: isPublicSelection && input.playlist.isPinned ? 1 : 0, isFeatured: isPublicSelection && input.playlist.isFeatured ? 1 : 0 });
     await db.setPlaylistReplays(input.id, input.playlist.replayIds);
     if (isPublicSelection && input.playlist.isPinned) await db.setContentHighlight("playlist", input.id, "pinned");
     else if (isPublicSelection && input.playlist.isFeatured) await db.setContentHighlight("playlist", input.id, "featured");

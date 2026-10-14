@@ -25,6 +25,7 @@ const replayInput = z.object({
   durationSeconds: z.number().int().min(1).max(maxReplayDurationSeconds).nullable().optional(),
   collectionGoalCardKey: z.string().max(2048).nullable().optional(),
   collectionGoalMinutes: z.number().int().min(0).max(100000).nullable().optional(),
+  collectionGoals: z.array(z.object({ cardKey: z.string().max(2048), minutes: z.number().int().min(1).max(100000) })).max(50).default([]),
   status: z.enum(["draft", "published"]),
   isPinned: z.boolean().default(false),
   isFeatured: z.boolean().default(false),
@@ -48,7 +49,7 @@ export const replayRouter = router({
   bySlug: publicProcedure.input(z.object({ slug: z.string().min(1).max(180) })).query(({ input }) => db.getPublishedReplayBySlug(input.slug)),
   listAdmin: adminProcedure.query(() => db.listAllReplays()),
   create: adminProcedure.input(replayInput).mutation(async ({ input }) => {
-    const { playlistIds, isPinned, isFeatured, ...replay } = input;
+    const { playlistIds, isPinned, isFeatured, collectionGoals, ...replay } = input;
     const isPublicSelection = input.status === "published";
     const sortOrder = await db.getNextReplaySortOrder();
     const replayId = await db.createReplay({
@@ -73,7 +74,7 @@ export const replayRouter = router({
   update: adminProcedure
     .input(z.object({ id: z.number().int().positive(), replay: replayInput }))
     .mutation(async ({ input }) => {
-      const { playlistIds, isPinned, isFeatured, ...replay } = input.replay;
+      const { playlistIds, isPinned, isFeatured, collectionGoals, ...replay } = input.replay;
       const isPublicSelection = replay.status === "published";
       await db.updateReplay(input.id, {
         ...replay,
@@ -83,6 +84,7 @@ export const replayRouter = router({
         videoKey: replay.videoKey || null,
         videoSources: replay.videoSources.length ? JSON.stringify(replay.videoSources) : null,
         durationSeconds: replay.durationSeconds || null,
+        collectionGoalsJson: collectionGoals.length ? JSON.stringify(collectionGoals) : null,
         isPinned: isPublicSelection && isPinned ? 1 : 0,
         isFeatured: isPublicSelection && isFeatured ? 1 : 0,
         publishedAt: replay.status === "published" ? new Date() : undefined,
