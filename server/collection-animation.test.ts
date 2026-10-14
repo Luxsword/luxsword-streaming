@@ -14,7 +14,7 @@ describe("animation du pack", () => {
   });
 
   it("contient entièrement l’image du pack dans son cadre", () => {
-    expect(collectionSource).toContain('className="block h-full w-full object-contain"');
+    expect(collectionSource).toContain('className="block h-full w-full scale-[1.28] object-cover transition-transform duration-300"');
     expect(collectionSource).not.toContain('absolute inset-1 overflow-hidden bg-black');
     expect(collectionSource).not.toContain('pack-luxsword-dore_a1399838.png" alt="Pack Luxsword_ noir et doré" className="absolute inset-0 h-full w-full object-cover"');
   });
