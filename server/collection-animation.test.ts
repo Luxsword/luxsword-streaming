@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+describe("animation du pack", () => {
+  const collectionSource = readFileSync(resolve(process.cwd(), "client/src/pages/Collection.tsx"), "utf8");
+  const cssSource = readFileSync(resolve(process.cwd(), "client/src/index.css"), "utf8");
+
+  it("conserve le même emballage pour tous les rangs", () => {
+    expect(collectionSource).toContain('border-white/75 bg-black shadow-[0_0_34px_rgba(255,255,255,.22)]');
+    expect(collectionSource).toContain('PACK · ÉVEIL COSMIQUE');
+    expect(collectionSource).not.toContain('className={`relative mx-auto h-64 w-48 border-2 bg-black transition-transform duration-300 ${theme}`');
+  });
+
+  it("garde des effets de révélation distincts selon la rareté", () => {
+    expect(collectionSource).toContain('db-reveal-s');
+    expect(collectionSource).toContain('db-reveal-a');
+    expect(collectionSource).toContain('db-reveal-b');
+    expect(collectionSource).toContain('stage === "charge"');
+    expect(cssSource).toContain('@keyframes db-energy-charge');
+    expect(cssSource).toContain('.db-reveal-s');
+    expect(cssSource).toContain('.db-reveal-standard');
+  });
+});

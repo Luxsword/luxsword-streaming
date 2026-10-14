@@ -127,3 +127,17 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 
 @keyframes pack-shake { 0%,100% { transform: translateX(0) rotate(0deg); } 20% { transform: translateX(-5px) rotate(-2deg); } 40% { transform: translateX(5px) rotate(2deg); } 60% { transform: translateX(-3px) rotate(-1deg); } 80% { transform: translateX(3px) rotate(1deg); } }
 @keyframes reveal-card { from { transform: scale(.72) rotate(-4deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+
+@keyframes db-energy-charge { 0% { transform: scale(.55); opacity: .25; } 45% { transform: scale(1.08); opacity: 1; } 75% { transform: scale(.96); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes db-energy-ring { 0%,100% { transform: scale(.86); opacity: .35; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes db-energy-rays { 0% { transform: rotate(0deg) scale(.8); opacity: .2; } 50% { opacity: .85; } 100% { transform: rotate(180deg) scale(1.15); opacity: .15; } }
+@keyframes db-impact { 0% { transform: scale(.72); opacity: 0; filter: brightness(2.4); } 45% { transform: scale(1.08); opacity: 1; filter: brightness(1.7); } 70% { transform: scale(.98); filter: brightness(1); } 100% { transform: scale(1); opacity: 1; filter: brightness(1); } }
+.db-energy-ring { animation: db-energy-ring 720ms cubic-bezier(.23,1,.32,1) infinite; }
+.db-energy-ring-delay { animation-delay: 140ms; animation-duration: 900ms; }
+.db-rays { background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.0) 0deg 10deg, rgba(255,255,255,.32) 11deg 12deg, rgba(255,255,255,.0) 13deg 24deg); mask-image: radial-gradient(circle, transparent 0 28%, black 55%, transparent 76%); animation: db-energy-rays 1100ms linear infinite; }
+.db-reveal-standard { animation: db-impact 520ms cubic-bezier(.23,1,.32,1) both; }
+.db-reveal-b { animation: db-impact 700ms cubic-bezier(.23,1,.32,1) both; }
+.db-reveal-a { animation: db-impact 880ms cubic-bezier(.23,1,.32,1) both; }
+.db-reveal-s { animation: db-impact 1200ms cubic-bezier(.23,1,.32,1) both; }
+.db-reveal-empty { animation: db-impact 420ms cubic-bezier(.23,1,.32,1) both; }
+@media (prefers-reduced-motion: reduce) { .db-energy-ring, .db-rays, .db-reveal-standard, .db-reveal-b, .db-reveal-a, .db-reveal-s, .db-reveal-empty { animation: none; } }
