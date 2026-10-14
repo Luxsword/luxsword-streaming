@@ -95,6 +95,19 @@ describe("replays administration", () => {
     await expect(caller.community.moderate({ id: 1, status: "published" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
+  it("enregistre la carte choisie et la durée de l’objectif d’une rediffusion", async () => {
+    const nextOrder = vi.spyOn(db, "getNextReplaySortOrder").mockResolvedValue(12);
+    const createReplay = vi.spyOn(db, "createReplay").mockResolvedValue(321);
+    const setPlaylists = vi.spyOn(db, "setReplayPlaylists").mockResolvedValue();
+    const admin = appRouter.createCaller({ user: { id: 1, openId: "admin", name: "Admin", email: null, loginMethod: "test", role: "admin", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() }, req: {} as TrpcContext["req"], res: {} as TrpcContext["res"] });
+    await expect(admin.replays.create({ title: "Objectif Spargu", description: null, thumbnailUrl: null, thumbnailKey: null, videoUrl: "https://cdn.example.com/replay.mp4", videoKey: null, videoSources: [], durationSeconds: 3600, collectionGoalCardKey: "B:/manus-storage/cards/spargu.png", collectionGoalMinutes: 60, status: "draft", isPinned: false, isFeatured: false, playlistIds: [] })).resolves.toMatchObject({ success: true, id: 321 });
+    expect(createReplay).toHaveBeenCalledWith(expect.objectContaining({ collectionGoalCardKey: "B:/manus-storage/cards/spargu.png", collectionGoalMinutes: 60 }));
+    expect(setPlaylists).toHaveBeenCalledWith(321, []);
+    nextOrder.mockRestore();
+    createReplay.mockRestore();
+    setPlaylists.mockRestore();
+  });
+
   it("autorise l’envoi communautaire sans connexion et publie un contenu sûr", async () => {
     const ctx: TrpcContext = { user: null, req: {} as TrpcContext["req"], res: {} as TrpcContext["res"] };
     const caller = appRouter.createCaller(ctx);

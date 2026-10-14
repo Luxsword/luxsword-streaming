@@ -36,6 +36,8 @@ export const replays = mysqlTable("replays", {
   videoKey: varchar("videoKey", { length: 512 }),
   videoSources: text("videoSources"),
   durationSeconds: int("durationSeconds"),
+  collectionGoalCardKey: varchar("collectionGoalCardKey", { length: 2048 }),
+  collectionGoalMinutes: int("collectionGoalMinutes"),
   sortOrder: int("sortOrder").default(0).notNull(),
   status: mysqlEnum("status", ["draft", "published"]).default("draft").notNull(),
   isPinned: int("isPinned").default(0).notNull(),

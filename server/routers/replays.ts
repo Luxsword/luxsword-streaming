@@ -23,6 +23,8 @@ const replayInput = z.object({
     key: z.string().max(512).nullable().optional(),
   })).max(videoQualityValues.length).default([]),
   durationSeconds: z.number().int().min(1).max(maxReplayDurationSeconds).nullable().optional(),
+  collectionGoalCardKey: z.string().max(2048).nullable().optional(),
+  collectionGoalMinutes: z.number().int().min(0).max(100000).nullable().optional(),
   status: z.enum(["draft", "published"]),
   isPinned: z.boolean().default(false),
   isFeatured: z.boolean().default(false),
