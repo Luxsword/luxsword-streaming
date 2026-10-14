@@ -141,3 +141,13 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 .db-reveal-s { animation: db-impact 1200ms cubic-bezier(.23,1,.32,1) both; }
 .db-reveal-empty { animation: db-impact 420ms cubic-bezier(.23,1,.32,1) both; }
 @media (prefers-reduced-motion: reduce) { .db-energy-ring, .db-rays, .db-reveal-standard, .db-reveal-b, .db-reveal-a, .db-reveal-s, .db-reveal-empty { animation: none; } }
+
+.pack-screen { transition: background 700ms cubic-bezier(.23,1,.32,1); }
+.pack-screen-neutral { background: #050505; }
+.pack-screen-empty { background: radial-gradient(circle at center, rgba(255,255,255,.16), #050505 66%); }
+.pack-screen-e { background: radial-gradient(circle at center, rgba(255,255,255,.2), #151515 66%); }
+.pack-screen-d { background: radial-gradient(circle at center, rgba(56,189,248,.28), #050505 68%); }
+.pack-screen-c { background: radial-gradient(circle at center, rgba(52,211,153,.3), #050505 68%); }
+.pack-screen-b { background: radial-gradient(circle at center, rgba(251,191,36,.34), #120d02 68%); }
+.pack-screen-a { background: radial-gradient(circle at center, rgba(251,146,60,.42), #170904 66%); }
+.pack-screen-s { background: radial-gradient(circle at center, rgba(217,70,239,.5), #17031d 62%, #050505 100%); }

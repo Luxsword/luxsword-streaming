@@ -21,4 +21,13 @@ describe("animation du pack", () => {
     expect(cssSource).toContain('.db-reveal-s');
     expect(cssSource).toContain('.db-reveal-standard');
   });
+
+  it("colore l’écran selon le rang uniquement pendant la révélation", () => {
+    expect(collectionSource).toContain('stage === "logo" || stage === "pack" ? "pack-screen-neutral" : screenTone');
+    expect(cssSource).toContain('.pack-screen-s { background: radial-gradient');
+    expect(cssSource).toContain('.pack-screen-a { background: radial-gradient');
+    expect(cssSource).toContain('.pack-screen-b { background: radial-gradient');
+    expect(cssSource).toContain('.pack-screen-d { background: radial-gradient');
+    expect(cssSource).toContain('.pack-screen-e { background: radial-gradient');
+  });
 });
