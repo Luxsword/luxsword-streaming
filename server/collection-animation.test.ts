@@ -30,4 +30,10 @@ describe("animation du pack", () => {
     expect(cssSource).toContain('.pack-screen-d { background: radial-gradient');
     expect(cssSource).toContain('.pack-screen-e { background: radial-gradient');
   });
+
+  it("retire la Collection du rendu pendant toute l’ouverture", () => {
+    expect(collectionSource).toContain('{!opening && <><PublicHeader /><main');
+    expect(collectionSource).toContain('</main></>}{selectedCard &&');
+    expect(collectionSource).toContain('onCollection={() => setOpening(false)}');
+  });
 });
