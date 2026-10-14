@@ -13,6 +13,12 @@ describe("animation du pack", () => {
     expect(collectionSource).not.toContain('className={`relative mx-auto h-64 w-48 border-2 bg-black transition-transform duration-300 ${theme}`');
   });
 
+  it("contient entièrement l’image du pack dans son cadre", () => {
+    expect(collectionSource).toContain('absolute inset-1 overflow-hidden bg-black');
+    expect(collectionSource).toContain('className="block h-full w-full object-contain"');
+    expect(collectionSource).not.toContain('pack-luxsword-dore_a1399838.png" alt="Pack Luxsword_ noir et doré" className="absolute inset-0 h-full w-full object-cover"');
+  });
+
   it("garde des effets de révélation distincts selon la rareté", () => {
     expect(collectionSource).toContain('db-reveal-s');
     expect(collectionSource).toContain('db-reveal-a');
