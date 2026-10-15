@@ -58,4 +58,11 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('packsRemaining === 0');
     expect(collectionSource).toContain("La limite de 75 packs pour aujourd’hui est atteinte.");
   });
+
+  it("adapte le bouton album au mobile et masque le sélecteur du pack unique", () => {
+    expect(collectionSource).toContain('flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between');
+    expect(collectionSource).toContain('w-full items-center justify-center');
+    expect(collectionSource).toContain('config.packs.length > 1');
+    expect(collectionSource).toContain('Choisir un pack');
+  });
 });
