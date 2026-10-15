@@ -51,4 +51,11 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('position: 1');
     expect(collectionSource).toContain('position: 2');
   });
+
+  it("limite les ouvertures à 75 packs par jour", () => {
+    expect(collectionSource).toContain('const dailyPackLimit = 75');
+    expect(collectionSource).toContain('dailyPackKey()');
+    expect(collectionSource).toContain('packsRemaining === 0');
+    expect(collectionSource).toContain("La limite de 75 packs pour aujourd’hui est atteinte.");
+  });
 });
