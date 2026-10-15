@@ -65,4 +65,10 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('config.packs.length > 1');
     expect(collectionSource).toContain('Choisir un pack');
   });
+
+  it("révèle directement l’image sans habillage de la grille Collection", () => {
+    expect(collectionSource).toContain('max-h-[58vh] w-fit max-w-[78vw]');
+    expect(collectionSource).toContain('max-h-[58vh] max-w-[78vw] object-contain');
+    expect(collectionSource).not.toContain('absolute bottom-0 inset-x-0 bg-black/80 px-3 py-2 text-left');
+  });
 });
