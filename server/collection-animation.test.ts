@@ -30,6 +30,13 @@ describe("animation du pack", () => {
     expect(cssSource).toContain('.db-reveal-standard');
   });
 
+  it("fait tourner fortement la carte S puis la stabilise au reveal", () => {
+    expect(cssSource).toContain('@keyframes db-summon-spin');
+    expect(cssSource).toContain('rotate(-1080deg)');
+    expect(cssSource).toContain('rotate(0deg)');
+    expect(cssSource).toContain('.db-reveal-s { animation: db-summon-spin 1500ms');
+  });
+
   it("colore l’écran selon le rang uniquement pendant la révélation", () => {
     expect(collectionSource).toContain('stage === "logo" || stage === "pack" ? "pack-screen-neutral" : screenTone');
     expect(cssSource).toContain('.pack-screen-s { background: radial-gradient');
