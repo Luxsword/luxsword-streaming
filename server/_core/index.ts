@@ -11,6 +11,7 @@ import { storagePut } from "../storage";
 import * as db from "../db";
 import { getRequestIp, hashCommunityIp } from "../communitySecurity";
 import { serveStatic, setupVite } from "./vite";
+import { registerTwitchRoutes } from "../twitch";
 
 const ACCEPTED_MEDIA_TYPES = new Set([
   "video/mp4",
@@ -52,6 +53,7 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   registerStorageProxy(app);
   registerOAuthRoutes(app);
+  await registerTwitchRoutes(app);
   app.post(
     "/api/media/upload",
     express.raw({ type: "*/*", limit: "150mb" }),

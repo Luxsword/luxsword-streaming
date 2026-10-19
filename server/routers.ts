@@ -8,6 +8,7 @@ import { publicProcedure, router } from "./_core/trpc";
 import { announcementRouter, collectionRouter, featuredRouter, playlistRouter } from "./routers/content";
 import { communityRouter } from "./routers/community";
 import { replayRouter } from "./routers/replays";
+import { twitchRouter } from "./routers/twitch";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -42,6 +43,7 @@ export const appRouter = router({
   community: communityRouter,
   collection: collectionRouter,
   featured: featuredRouter,
+  twitch: twitchRouter,
 });
 
 export type AppRouter = typeof appRouter;

@@ -1,0 +1,22 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const routeSource = readFileSync(new URL("./twitch.ts", import.meta.url), "utf8");
+const adminSource = readFileSync(new URL("../client/src/pages/AdminCollection.tsx", import.meta.url), "utf8");
+
+describe("Twitch VIP integration", () => {
+  it("protects the broadcaster OAuth flow and requests VIP management", () => {
+    expect(routeSource).toContain("/api/twitch/authorize");
+    expect(routeSource).toContain("/api/twitch/callback");
+    expect(routeSource).toContain("channel:manage:vips");
+    expect(routeSource).toContain("user.role !== \"admin\"");
+    expect(routeSource).toContain("db.saveTwitchChannelAuth");
+  });
+
+  it("exposes the broadcaster authorization action in Collection admin", () => {
+    expect(adminSource).toContain("/api/twitch/authorize");
+    expect(adminSource).toContain("Autoriser Twitch pour les VIP");
+    expect(adminSource).toContain("Reconnecter Twitch");
+    expect(adminSource).toContain("twitchStatus.data?.connected");
+  });
+});

@@ -132,3 +132,13 @@ export const collectionSettings = mysqlTable("collectionSettings", {
   dropsJson: text("dropsJson").notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
+
+export const twitchChannelAuth = mysqlTable("twitchChannelAuth", {
+  id: int("id").primaryKey(),
+  broadcasterUserId: varchar("broadcasterUserId", { length: 64 }).notNull(),
+  broadcasterLogin: varchar("broadcasterLogin", { length: 120 }).notNull(),
+  accessToken: text("accessToken").notNull(),
+  refreshToken: text("refreshToken").notNull(),
+  expiresAt: timestamp("expiresAt").notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});

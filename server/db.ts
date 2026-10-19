@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gt, isNull, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users, collectionSettings } from "../drizzle/schema";
+import { announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users, collectionSettings, twitchChannelAuth } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -357,3 +357,16 @@ export async function addCommunityReaction(postId: number, emoji: string, ipHash
 const defaultCollectionConfig = { cards: [{ name: "Spargu · Dragon céleste", rank: "B", imageUrl: "/manus-storage/spargu-b_23e8aabf.png", imageKey: null, goalMinutes: 60, position: 1, packIds: ["default"] }, { name: "Spargu le héros", rank: "S", imageUrl: "/manus-storage/spargu-hero_65e16c7a.png", imageKey: null, goalMinutes: 240, position: 2, packIds: ["default"] }], drops: [{ rank: "empty", label: "Aucune carte", rate: 65 }, { rank: "E", label: "Rang E", rate: 12.89 }, { rank: "D", label: "Rang D", rate: 10.31 }, { rank: "C", label: "Rang C", rate: 7.73 }, { rank: "B", label: "Rang B", rate: 2.58 }, { rank: "A", label: "Rang A", rate: 1.03 }, { rank: "S", label: "Rang S", rate: 0.46 }], packs: [{ id: "default", title: "Pack principal" }], tomes: [{ id: "tome-1", title: "Tome 1", description: "Première collection", slots: 8, cardKeys: [] as string[] }] };
 export async function getCollectionSettings() { const db = await getDb(); if (!db) return defaultCollectionConfig; const rows = await db.select().from(collectionSettings).where(eq(collectionSettings.id, 1)).limit(1); if (!rows[0]) return defaultCollectionConfig; try { const cards = JSON.parse(rows[0].cardsJson); const raw = JSON.parse(rows[0].dropsJson); return { cards: cards.map((card: Record<string, unknown>) => ({ ...card, packIds: Array.isArray(card.packIds) && card.packIds.length ? card.packIds : ["default"] })), drops: Array.isArray(raw.drops) ? raw.drops : raw, packs: Array.isArray(raw.packs) && raw.packs.length ? raw.packs : defaultCollectionConfig.packs, tomes: Array.isArray(raw.tomes) ? raw.tomes : defaultCollectionConfig.tomes }; } catch { return defaultCollectionConfig; } }
 export async function updateCollectionSettings(cards: unknown[], drops: unknown[], packs = defaultCollectionConfig.packs, tomes = defaultCollectionConfig.tomes) { const db = await getDb(); if (!db) throw new Error("La base de données est indisponible."); const dropsPayload = { drops, packs, tomes }; await db.insert(collectionSettings).values({ id: 1, cardsJson: JSON.stringify(cards), dropsJson: JSON.stringify(dropsPayload) }).onDuplicateKeyUpdate({ set: { cardsJson: JSON.stringify(cards), dropsJson: JSON.stringify(dropsPayload) } }); }
+
+export async function getTwitchChannelAuth() {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db.select().from(twitchChannelAuth).where(eq(twitchChannelAuth.id, 1)).limit(1);
+  return rows[0] ?? null;
+}
+
+export async function saveTwitchChannelAuth(input: { broadcasterUserId: string; broadcasterLogin: string; accessToken: string; refreshToken: string; expiresAt: Date }) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.insert(twitchChannelAuth).values({ id: 1, ...input }).onDuplicateKeyUpdate({ set: input });
+}
