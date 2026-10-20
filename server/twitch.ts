@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Express, Request, Response } from "express";
 import { parse } from "cookie";
 import * as db from "./db";
@@ -12,9 +12,27 @@ function clientId() {
 }
 
 function redirectUri(req: Request) {
-  const forwardedProto = String(req.headers["x-forwarded-proto"] ?? "").split(",")[0];
-  const protocol = forwardedProto || req.protocol;
-  return `${protocol}://${req.get("host")}/api/twitch/callback`;
+  return process.env.TWITCH_REDIRECT_URI ?? "https://redifsstream-kybswqud.manus.space/api/twitch/callback";
+}
+
+function signState(nonce: string) {
+  const secret = process.env.JWT_SECRET ?? process.env.TWITCH_CLIENT_SECRET ?? "";
+  return createHmac("sha256", secret).update(nonce).digest("hex");
+}
+
+function createState() {
+  const nonce = `${Date.now()}.${randomBytes(24).toString("hex")}`;
+  return `${nonce}.${signState(nonce)}`;
+}
+
+function isValidState(state: string) {
+  const parts = state.split(".");
+  if (parts.length !== 3 || !/^\d+$/.test(parts[0])) return false;
+  if (Date.now() - Number(parts[0]) > 10 * 60 * 1000) return false;
+  const expected = signState(`${parts[0]}.${parts[1]}`);
+  const actual = parts[2];
+  if (expected.length !== actual.length) return false;
+  return timingSafeEqual(Buffer.from(expected), Buffer.from(actual));
 }
 
 function cookieOptions(req: Request) {
@@ -41,7 +59,7 @@ export async function registerTwitchRoutes(app: Express) {
       res.status(500).send("La configuration Twitch est incomplète.");
       return;
     }
-    const state = randomBytes(24).toString("hex");
+    const state = createState();
     res.cookie(TWITCH_STATE_COOKIE, state, { ...cookieOptions(req), maxAge: 600 });
     const params = new URLSearchParams({
       client_id: clientId(),
@@ -57,7 +75,7 @@ export async function registerTwitchRoutes(app: Express) {
   app.get("/api/twitch/callback", async (req, res) => {
     const cookies = parse(req.headers.cookie ?? "");
     const state = String(req.query.state ?? "");
-    if (!state || !cookies[TWITCH_STATE_COOKIE] || state !== cookies[TWITCH_STATE_COOKIE]) {
+    if (!state || !isValidState(state) || (cookies[TWITCH_STATE_COOKIE] && state !== cookies[TWITCH_STATE_COOKIE])) {
       adminRedirect(res, "error");
       return;
     }
