@@ -17,6 +17,7 @@ describe("animation du pack", () => {
   it("utilise l’épée du logo comme poignée d’ouverture", () => {
     expect(collectionSource).toContain('aria-label="Faire glisser l’épée du logo de gauche à droite"');
     expect(collectionSource).toContain('alt="Épée du logo Luxsword_"');
+    expect(collectionSource).toContain('luxsword-sword-only_8649767a.png');
     expect(collectionSource).toContain('overflow-visible border-2 border-amber-200/70');
     expect(collectionSource).toContain('z-20 grid h-20 w-16');
     expect(collectionSource).toContain("Fais glisser l’épée de gauche vers la droite");
