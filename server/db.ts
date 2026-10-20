@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gt, isNull, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users, collectionSettings, twitchChannelAuth } from "../drizzle/schema";
+import { announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users, collectionSettings, twitchChannelAuth, twitchUserConnections } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -369,4 +369,17 @@ export async function saveTwitchChannelAuth(input: { broadcasterUserId: string; 
   const db = await getDb();
   if (!db) throw new Error("La base de données est indisponible.");
   await db.insert(twitchChannelAuth).values({ id: 1, ...input }).onDuplicateKeyUpdate({ set: input });
+}
+
+export async function saveTwitchUserConnection(input: { twitchUserId: string; twitchLogin: string; accessToken: string; refreshToken: string; expiresAt: Date }) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.insert(twitchUserConnections).values(input).onDuplicateKeyUpdate({ set: { twitchLogin: input.twitchLogin, accessToken: input.accessToken, refreshToken: input.refreshToken, expiresAt: input.expiresAt } });
+}
+
+export async function getTwitchUserConnection(twitchUserId: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db.select({ twitchUserId: twitchUserConnections.twitchUserId, twitchLogin: twitchUserConnections.twitchLogin }).from(twitchUserConnections).where(eq(twitchUserConnections.twitchUserId, twitchUserId)).limit(1);
+  return rows[0] ?? null;
 }

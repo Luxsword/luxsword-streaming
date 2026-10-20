@@ -5,6 +5,7 @@ import * as db from "./db";
 import { createContext } from "./_core/context";
 
 const TWITCH_STATE_COOKIE = "luxsword_twitch_oauth_state";
+const TWITCH_USER_COOKIE = "luxsword_twitch_user";
 const TWITCH_SCOPE = "channel:manage:vips";
 
 function clientId() {
@@ -20,19 +21,32 @@ function signState(nonce: string) {
   return createHmac("sha256", secret).update(nonce).digest("hex");
 }
 
-function createState() {
-  const nonce = `${Date.now()}.${randomBytes(24).toString("hex")}`;
+function createState(flow: "admin" | "user") {
+  const nonce = `${flow}.${Date.now()}.${randomBytes(24).toString("hex")}`;
   return `${nonce}.${signState(nonce)}`;
 }
 
-function isValidState(state: string) {
+function stateFlow(state: string): "admin" | "user" | null {
   const parts = state.split(".");
-  if (parts.length !== 3 || !/^\d+$/.test(parts[0])) return false;
-  if (Date.now() - Number(parts[0]) > 10 * 60 * 1000) return false;
-  const expected = signState(`${parts[0]}.${parts[1]}`);
-  const actual = parts[2];
-  if (expected.length !== actual.length) return false;
-  return timingSafeEqual(Buffer.from(expected), Buffer.from(actual));
+  if (parts.length !== 4 || !["admin", "user"].includes(parts[0]) || !/^\d+$/.test(parts[1])) return null;
+  if (Date.now() - Number(parts[1]) > 10 * 60 * 1000) return null;
+  const expected = signState(`${parts[0]}.${parts[1]}.${parts[2]}`);
+  const actual = parts[3];
+  if (expected.length !== actual.length || !timingSafeEqual(Buffer.from(expected), Buffer.from(actual))) return null;
+  return parts[0] as "admin" | "user";
+}
+
+function signUserSession(twitchUserId: string) {
+  return createHmac("sha256", process.env.JWT_SECRET ?? process.env.TWITCH_CLIENT_SECRET ?? "").update(`user:${twitchUserId}`).digest("hex");
+}
+
+export function getTwitchUserIdFromRequest(req: Request) {
+  const value = parse(req.headers.cookie ?? "")[TWITCH_USER_COOKIE] ?? "";
+  const [userId, signature] = value.split(".");
+  if (!userId || !signature) return null;
+  const expected = signUserSession(userId);
+  if (expected.length !== signature.length || !timingSafeEqual(Buffer.from(expected), Buffer.from(signature))) return null;
+  return userId;
 }
 
 function cookieOptions(req: Request) {
@@ -59,7 +73,7 @@ export async function registerTwitchRoutes(app: Express) {
       res.status(500).send("La configuration Twitch est incomplète.");
       return;
     }
-    const state = createState();
+    const state = createState("admin");
     res.cookie(TWITCH_STATE_COOKIE, state, { ...cookieOptions(req), maxAge: 600 });
     const params = new URLSearchParams({
       client_id: clientId(),
@@ -72,10 +86,27 @@ export async function registerTwitchRoutes(app: Express) {
     res.redirect(`https://id.twitch.tv/oauth2/authorize?${params.toString()}`);
   });
 
+  app.get("/api/twitch/login", (req, res) => {
+    if (!clientId() || !process.env.TWITCH_CLIENT_SECRET) {
+      res.status(500).send("La configuration Twitch est incomplète.");
+      return;
+    }
+    const state = createState("user");
+    res.cookie(TWITCH_STATE_COOKIE, state, { ...cookieOptions(req), maxAge: 600 });
+    const params = new URLSearchParams({ client_id: clientId(), redirect_uri: redirectUri(req), response_type: "code", scope: "user:read:email", state, force_verify: "true" });
+    res.redirect(`https://id.twitch.tv/oauth2/authorize?${params.toString()}`);
+  });
+
+  app.get("/api/twitch/logout", (_req, res) => {
+    res.clearCookie(TWITCH_USER_COOKIE, { path: "/", httpOnly: true, sameSite: "lax", secure: true });
+    res.redirect("/collection");
+  });
+
   app.get("/api/twitch/callback", async (req, res) => {
     const cookies = parse(req.headers.cookie ?? "");
     const state = String(req.query.state ?? "");
-    if (!state || !isValidState(state) || (cookies[TWITCH_STATE_COOKIE] && state !== cookies[TWITCH_STATE_COOKIE])) {
+    const flow = stateFlow(state);
+    if (!flow || (cookies[TWITCH_STATE_COOKIE] && state !== cookies[TWITCH_STATE_COOKIE])) {
       adminRedirect(res, "error");
       return;
     }
@@ -99,11 +130,17 @@ export async function registerTwitchRoutes(app: Express) {
       const payload = await userResponse.json() as { data?: Array<{ id: string; login: string }> };
       const broadcaster = payload.data?.[0];
       if (!broadcaster) throw new Error("Twitch broadcaster not found");
-      await db.saveTwitchChannelAuth({ broadcasterUserId: broadcaster.id, broadcasterLogin: broadcaster.login, accessToken: token.access_token, refreshToken: token.refresh_token, expiresAt: new Date(Date.now() + token.expires_in * 1000) });
-      adminRedirect(res, "connected");
+      if (flow === "admin") {
+        await db.saveTwitchChannelAuth({ broadcasterUserId: broadcaster.id, broadcasterLogin: broadcaster.login, accessToken: token.access_token, refreshToken: token.refresh_token, expiresAt: new Date(Date.now() + token.expires_in * 1000) });
+        adminRedirect(res, "connected");
+      } else {
+        await db.saveTwitchUserConnection({ twitchUserId: broadcaster.id, twitchLogin: broadcaster.login, accessToken: token.access_token, refreshToken: token.refresh_token, expiresAt: new Date(Date.now() + token.expires_in * 1000) });
+        res.cookie(TWITCH_USER_COOKIE, `${broadcaster.id}.${signUserSession(broadcaster.id)}`, { ...cookieOptions(req), maxAge: 30 * 24 * 60 * 60 * 1000 });
+        res.redirect("/collection?twitch=connected");
+      }
     } catch (error) {
       console.error("[Twitch OAuth]", error instanceof Error ? error.message : "unknown error");
-      adminRedirect(res, "error");
+      if (flow === "user") res.redirect("/collection?twitch=error"); else adminRedirect(res, "error");
     }
   });
 }

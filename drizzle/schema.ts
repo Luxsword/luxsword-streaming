@@ -142,3 +142,13 @@ export const twitchChannelAuth = mysqlTable("twitchChannelAuth", {
   expiresAt: timestamp("expiresAt").notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
+
+export const twitchUserConnections = mysqlTable("twitchUserConnections", {
+  id: int("id").autoincrement().primaryKey(),
+  twitchUserId: varchar("twitchUserId", { length: 64 }).notNull().unique(),
+  twitchLogin: varchar("twitchLogin", { length: 120 }).notNull(),
+  accessToken: text("accessToken").notNull(),
+  refreshToken: text("refreshToken").notNull(),
+  expiresAt: timestamp("expiresAt").notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});

@@ -13,10 +13,25 @@ describe("Twitch VIP integration", () => {
     expect(routeSource).toContain("db.saveTwitchChannelAuth");
   });
 
+  it("supports a separate Twitch login flow for Collection visitors", () => {
+    expect(routeSource).toContain("/api/twitch/login");
+    expect(routeSource).toContain("TWITCH_USER_COOKIE");
+    expect(routeSource).toContain("db.saveTwitchUserConnection");
+    expect(routeSource).toContain("/collection?twitch=connected");
+  });
+
   it("exposes the broadcaster authorization action in Collection admin", () => {
     expect(adminSource).toContain("/api/twitch/authorize");
     expect(adminSource).toContain("Autoriser Twitch pour les VIP");
     expect(adminSource).toContain("Reconnecter Twitch");
     expect(adminSource).toContain("twitchStatus.data?.connected");
+  });
+
+  it("blocks the public Collection until Twitch is connected", () => {
+    const collectionSource = readFileSync(new URL("../client/src/pages/Collection.tsx", import.meta.url), "utf8");
+    expect(collectionSource).toContain("trpc.twitch.userStatus.useQuery");
+    expect(collectionSource).toContain("TwitchCollectionGate");
+    expect(collectionSource).toContain("/api/twitch/login");
+    expect(collectionSource).toContain("Connecte Twitch pour entrer");
   });
 });
