@@ -20,6 +20,8 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('luxsword-sword-only_8649767a.png');
     expect(collectionSource).toContain('overflow-visible border-2 border-amber-200/70');
     expect(collectionSource).toContain('z-20 grid h-20 w-16');
+    expect(collectionSource).toContain('rotate-[60deg] object-contain');
+    expect(collectionSource).not.toContain('border-2 border-white bg-black shadow-[0_0_32px_rgba(255,255,255,.9)]');
     expect(collectionSource).toContain("Fais glisser l’épée de gauche vers la droite");
     expect(collectionSource).toContain("L’épée du logo ouvre le pack");
   });
