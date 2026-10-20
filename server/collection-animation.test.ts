@@ -14,6 +14,13 @@ describe("animation du pack", () => {
     expect(collectionSource).not.toContain('className={`relative mx-auto h-64 w-48 border-2 bg-black transition-transform duration-300 ${theme}`');
   });
 
+  it("utilise l’épée du logo comme poignée d’ouverture", () => {
+    expect(collectionSource).toContain('aria-label="Faire glisser l’épée du logo de gauche à droite"');
+    expect(collectionSource).toContain('alt="Épée du logo Luxsword_"');
+    expect(collectionSource).toContain("Fais glisser l’épée de gauche vers la droite");
+    expect(collectionSource).toContain("L’épée du logo ouvre le pack");
+  });
+
   it("contient entièrement l’image du pack dans son cadre", () => {
     expect(collectionSource).toContain('className="block h-full w-full scale-[1.28] object-cover transition-transform duration-300"');
     expect(collectionSource).not.toContain('absolute inset-1 overflow-hidden bg-black');
