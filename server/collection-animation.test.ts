@@ -118,4 +118,9 @@ describe("animation du pack", () => {
     expect(adminSource).toContain("slots: Math.max(1, cardKeys.length)");
     expect(adminSource).toContain("Chaque carte ajoutée occupe automatiquement une case");
   });
+
+  it("affiche exactement une case par carte dans l’album public", () => {
+    expect(collectionSource).toContain("const slots = cards.length");
+    expect(collectionSource).not.toContain("Math.max(tome?.slots ?? cards.length, cards.length)");
+  });
 });
