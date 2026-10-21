@@ -111,4 +111,11 @@ describe("animation du pack", () => {
     expect(routerSource).toContain("cardKeys: z.array(z.string().max(2048)).max(500)");
     expect(routerSource).toContain("cards: z.array(collectionCard).max(500)");
   });
+
+  it("ajuste les cases quand un ancien tome contient déjà plus de cartes", () => {
+    const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
+    expect(adminSource).toContain("slots: Math.max(Number(tome.slots) || 1, tome.cardKeys.length)");
+    expect(adminSource).toContain("slots: Math.max(tome.slots, cardKeys.length)");
+    expect(adminSource).toContain("anciens tomes sont automatiquement ajustés");
+  });
 });
