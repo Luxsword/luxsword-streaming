@@ -105,8 +105,8 @@ describe("animation du pack", () => {
   it("permet de configurer plus de 100 cartes dans un tome", () => {
     const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
     const routerSource = readFileSync(resolve(process.cwd(), "server/routers/content.ts"), "utf8");
-    expect(adminSource).toContain('max="500" value={tome.slots}');
-    expect(adminSource).toContain("jusqu’à 500 cartes et cases par tome");
+    expect(adminSource).toContain("jusqu’à 500 cartes par tome");
+    expect(adminSource).toContain('aria-label="Nombre de cases"');
     expect(routerSource).toContain("slots: z.number().int().min(1).max(500)");
     expect(routerSource).toContain("cardKeys: z.array(z.string().max(2048)).max(500)");
     expect(routerSource).toContain("cards: z.array(collectionCard).max(500)");
@@ -114,8 +114,8 @@ describe("animation du pack", () => {
 
   it("ajuste les cases quand un ancien tome contient déjà plus de cartes", () => {
     const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
-    expect(adminSource).toContain("slots: Math.max(Number(tome.slots) || 1, tome.cardKeys.length)");
-    expect(adminSource).toContain("slots: Math.max(tome.slots, cardKeys.length)");
-    expect(adminSource).toContain("anciens tomes sont automatiquement ajustés");
+    expect(adminSource).toContain("slots: Math.max(1, tome.cardKeys.length)");
+    expect(adminSource).toContain("slots: Math.max(1, cardKeys.length)");
+    expect(adminSource).toContain("Chaque carte ajoutée occupe automatiquement une case");
   });
 });
