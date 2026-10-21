@@ -123,4 +123,15 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain("const slots = cards.length");
     expect(collectionSource).not.toContain("Math.max(tome?.slots ?? cards.length, cards.length)");
   });
+
+  it("permet un fond différent pour chaque tome", () => {
+    const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
+    const routerSource = readFileSync(resolve(process.cwd(), "server/routers/content.ts"), "utf8");
+    expect(adminSource).toContain("backgroundImageUrl");
+    expect(adminSource).toContain("uploadTomeBackground");
+    expect(adminSource).toContain("Image de fond du tome");
+    expect(collectionSource).toContain("tome?.backgroundImageUrl");
+    expect(collectionSource).toContain("backgroundImage: `url(${tome.backgroundImageUrl})`");
+    expect(routerSource).toContain("backgroundImageUrl: z.string().max(2048)");
+  });
 });
