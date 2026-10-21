@@ -101,4 +101,14 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('current[stableKey] = current[oldKey]');
     expect(collectionSource).toContain('window.localStorage.setItem(inventoryKey, JSON.stringify(current))');
   });
+
+  it("permet de configurer plus de 100 cartes dans un tome", () => {
+    const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
+    const routerSource = readFileSync(resolve(process.cwd(), "server/routers/content.ts"), "utf8");
+    expect(adminSource).toContain('max="500" value={tome.slots}');
+    expect(adminSource).toContain("jusqu’à 500 cartes et cases par tome");
+    expect(routerSource).toContain("slots: z.number().int().min(1).max(500)");
+    expect(routerSource).toContain("cardKeys: z.array(z.string().max(2048)).max(500)");
+    expect(routerSource).toContain("cards: z.array(collectionCard).max(500)");
+  });
 });
