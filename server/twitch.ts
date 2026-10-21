@@ -93,7 +93,7 @@ export async function registerTwitchRoutes(app: Express) {
     }
     const state = createState("user");
     res.cookie(TWITCH_STATE_COOKIE, state, { ...cookieOptions(req), maxAge: 600 });
-    const params = new URLSearchParams({ client_id: clientId(), redirect_uri: redirectUri(req), response_type: "code", scope: "user:read:email", state, force_verify: "true" });
+    const params = new URLSearchParams({ client_id: clientId(), redirect_uri: redirectUri(req), response_type: "code", scope: "user:read:email", state });
     res.redirect(`https://id.twitch.tv/oauth2/authorize?${params.toString()}`);
   });
 
@@ -135,7 +135,7 @@ export async function registerTwitchRoutes(app: Express) {
         adminRedirect(res, "connected");
       } else {
         await db.saveTwitchUserConnection({ twitchUserId: broadcaster.id, twitchLogin: broadcaster.login, accessToken: token.access_token, refreshToken: token.refresh_token, expiresAt: new Date(Date.now() + token.expires_in * 1000) });
-        res.cookie(TWITCH_USER_COOKIE, `${broadcaster.id}.${signUserSession(broadcaster.id)}`, { ...cookieOptions(req), maxAge: 30 * 24 * 60 * 60 * 1000 });
+        res.cookie(TWITCH_USER_COOKIE, `${broadcaster.id}.${signUserSession(broadcaster.id)}`, { ...cookieOptions(req), maxAge: 365 * 24 * 60 * 60 * 1000 });
         res.redirect("/collection?twitch=connected");
       }
     } catch (error) {

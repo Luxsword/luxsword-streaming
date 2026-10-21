@@ -92,4 +92,12 @@ describe("animation du pack", () => {
     expect(collectionSource).not.toContain('border-2 border-white bg-black shadow-[0_0_70px_rgba(255,255,255,.38)]');
     expect(collectionSource).not.toContain('absolute bottom-0 inset-x-0 bg-black/80 px-3 py-2 text-left');
   });
+
+  it("conserve les cartes avec une clé stable même si leur image ou leur rang change", () => {
+    expect(collectionSource).toContain('cardRegistryKey = "luxsword:collection:card-registry"');
+    expect(collectionSource).toContain('card.id ?? cardId(card)');
+    expect(collectionSource).toContain('legacyKeyFor(card)');
+    expect(collectionSource).toContain('current[stableKey] = current[oldKey]');
+    expect(collectionSource).toContain('window.localStorage.setItem(inventoryKey, JSON.stringify(current))');
+  });
 });

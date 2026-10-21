@@ -18,6 +18,8 @@ describe("Twitch VIP integration", () => {
     expect(routeSource).toContain("TWITCH_USER_COOKIE");
     expect(routeSource).toContain("db.saveTwitchUserConnection");
     expect(routeSource).toContain("/collection?twitch=connected");
+    expect(routeSource).toContain("maxAge: 365 * 24 * 60 * 60 * 1000");
+    expect(routeSource).not.toContain('state, force_verify: "true" });');
   });
 
   it("exposes the broadcaster authorization action in Collection admin", () => {

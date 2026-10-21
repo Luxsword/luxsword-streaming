@@ -6,19 +6,22 @@ import { trpc } from "@/lib/trpc";
 import { formatReplayTimestamp } from "@shared/replayProgress";
 
 type Rank = "E" | "D" | "C" | "B" | "A" | "S";
-type Card = { name: string; rank: Rank; imageUrl: string; imageKey?: string | null; position?: number; packIds?: string[] };
+type Card = { id?: string; name: string; rank: Rank; imageUrl: string; imageKey?: string | null; position?: number; packIds?: string[] };
 type Pack = { id: string; title: string };
 type Tome = { id: string; title: string; description?: string; slots: number; cardKeys: string[] };
 type Drop = { rank: "empty" | Rank; label: string; rate: number };
 type Result = "empty" | Rank;
 const watchKey = "luxsword:collection:dragon-ball-xenoverse-seconds";
 const inventoryKey = "luxsword:collection:inventory";
+const cardRegistryKey = "luxsword:collection:card-registry";
 const dailyPackLimit = 75;
 function dailyPackKey() { return `luxsword:collection:packs:${new Date().toISOString().slice(0, 10)}`; }
 function readDailyPackCount() { const value = Number(window.localStorage.getItem(dailyPackKey()) ?? 0); return Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0; }
 const defaultConfig = { cards: [{ name: "Spargu · Dragon céleste", rank: "B" as Rank, imageUrl: "/manus-storage/spargu-b_23e8aabf.png", position: 1, packIds: ["default"] }, { name: "Spargu le héros", rank: "S" as Rank, imageUrl: "/manus-storage/spargu-hero_65e16c7a.png", position: 2, packIds: ["default"] }], drops: [{ rank: "empty" as const, label: "Aucune carte", rate: 65 }, { rank: "E" as Rank, label: "Rang E", rate: 12.89 }, { rank: "D" as Rank, label: "Rang D", rate: 10.31 }, { rank: "C" as Rank, label: "Rang C", rate: 7.73 }, { rank: "B" as Rank, label: "Rang B", rate: 2.58 }, { rank: "A" as Rank, label: "Rang A", rate: 1.03 }, { rank: "S" as Rank, label: "Rang S", rate: 0.46 }], packs: [{ id: "default", title: "Pack principal" }], tomes: [{ id: "tome-1", title: "Tome 1", description: "Première collection", slots: 8, cardKeys: [] as string[] }] };
 const rankTone: Record<string, string> = { E: "text-zinc-300", D: "text-sky-300", C: "text-emerald-300", B: "text-amber-200", A: "text-orange-300", S: "text-fuchsia-200" };
-function keyFor(card: Card) { return `${card.rank}:${card.imageUrl}`; }
+function legacyKeyFor(card: Card) { return `${card.rank}:${card.imageUrl}`; }
+function cardId(card: Pick<Card, "name" | "rank" | "imageUrl" | "imageKey">) { if (card.imageKey) return `card-${card.imageKey.replace(/[^a-zA-Z0-9_-]/g, "-").slice(-90)}`; const raw = `${card.name}|${card.rank}|${card.imageUrl}`; let hash = 2166136261; for (let index = 0; index < raw.length; index += 1) hash = Math.imul(hash ^ raw.charCodeAt(index), 16777619); return `card-${(hash >>> 0).toString(36)}`; }
+function keyFor(card: Card) { return card.id ?? cardId(card); }
 function readInventory(): Record<string, number> { try { const value = JSON.parse(window.localStorage.getItem(inventoryKey) ?? "{}"); return typeof value === "object" && value ? value : {}; } catch { return {}; } }
 function roll(drops: Drop[], cards: Card[], packId = "default"): { result: Result; card: Card | null } { const value = Math.random() * 100; let cursor = 0; const selected = drops.find(drop => { cursor += Number(drop.rate); return value < cursor; }); if (!selected || selected.rank === "empty") return { result: "empty", card: null }; const options = cards.filter(card => card.rank === selected.rank && (card.packIds ?? ["default"]).includes(packId)); if (!options.length) return { result: "empty", card: null }; const card = options[Math.floor(Math.random() * options.length)]; return { result: card.rank, card }; }
 
@@ -28,7 +31,7 @@ export default function CollectionPage() {
   const replaysQuery = trpc.replays.listPublished.useQuery();
   const playlistsQuery = trpc.playlists.listPublished.useQuery();
   const rawConfig = (configQuery.data as { cards: Card[]; drops: Drop[]; packs?: Pack[]; tomes?: Tome[] } | undefined) ?? defaultConfig;
-  const config = useMemo(() => ({ ...rawConfig, cards: [...rawConfig.cards].sort((a, b) => (a.position ?? 999) - (b.position ?? 999)), packs: rawConfig.packs?.length ? rawConfig.packs : [{ id: "default", title: "Pack principal" }], tomes: rawConfig.tomes?.length ? rawConfig.tomes : [{ id: "tome-1", title: "Tome 1", description: "Première collection", slots: 8, cardKeys: [] }] }), [rawConfig]);
+  const config = useMemo(() => ({ ...rawConfig, cards: (rawConfig.cards as Card[]).map(card => ({ ...card, id: card.id ?? cardId(card) })).sort((a, b) => (a.position ?? 999) - (b.position ?? 999)), packs: rawConfig.packs?.length ? rawConfig.packs : [{ id: "default", title: "Pack principal" }], tomes: rawConfig.tomes?.length ? rawConfig.tomes : [{ id: "tome-1", title: "Tome 1", description: "Première collection", slots: 8, cardKeys: [] }] }), [rawConfig]);
   const [opening, setOpening] = useState(false);
   const [stage, setStage] = useState<"logo" | "pack" | "charge" | "burst">("logo");
   const [result, setResult] = useState<Result>("empty");
@@ -46,7 +49,7 @@ export default function CollectionPage() {
   const playlistGoals = useMemo(() => (playlistsQuery.data ?? []).flatMap(playlist => { try { return (playlist.collectionGoalsJson ? JSON.parse(playlist.collectionGoalsJson) : []) as Array<{ cardKey: string; minutes: number }>; } catch { return []; } }), [playlistsQuery.data]);
   const objectiveKeys = useMemo(() => new Set(playlistGoals.filter(goal => watchSeconds >= goal.minutes * 60).map(goal => goal.cardKey)), [playlistGoals, watchSeconds]);
   const maxObjectiveSeconds = Math.max(1, ...playlistGoals.map(goal => goal.minutes * 60));
-  useEffect(() => { const sync = () => { const saved = Number(window.localStorage.getItem(watchKey) ?? 0); setWatchSeconds(Number.isFinite(saved) ? Math.max(0, saved) : 0); setInventory(readInventory()); setDailyPackCount(readDailyPackCount()); }; sync(); window.addEventListener("focus", sync); window.addEventListener("storage", sync); return () => { window.removeEventListener("focus", sync); window.removeEventListener("storage", sync); }; }, []);
+  useEffect(() => { const sync = () => { const saved = Number(window.localStorage.getItem(watchKey) ?? 0); setWatchSeconds(Number.isFinite(saved) ? Math.max(0, saved) : 0); const current = readInventory(); let registry: Record<string, string> = {}; try { const value = JSON.parse(window.localStorage.getItem(cardRegistryKey) ?? "{}"); if (value && typeof value === "object") registry = value as Record<string, string>; } catch { registry = {}; } let migrated = false; config.cards.forEach(card => { const stableKey = keyFor(card); const oldKey = registry[stableKey] ?? legacyKeyFor(card); if (!current[stableKey] && oldKey !== stableKey && current[oldKey]) { current[stableKey] = current[oldKey]; migrated = true; } registry[stableKey] = legacyKeyFor(card); }); if (migrated) window.localStorage.setItem(inventoryKey, JSON.stringify(current)); window.localStorage.setItem(cardRegistryKey, JSON.stringify(registry)); setInventory(current); setDailyPackCount(readDailyPackCount()); }; sync(); window.addEventListener("focus", sync); window.addEventListener("storage", sync); return () => { window.removeEventListener("focus", sync); window.removeEventListener("storage", sync); }; }, [config.cards]);
   useEffect(() => { if (!objectiveKeys.size) return; const current = readInventory(); let changed = false; config.cards.forEach(card => { const key = keyFor(card); if (objectiveKeys.has(key) && !current[key]) { current[key] = 1; changed = true; } }); if (changed) { window.localStorage.setItem(inventoryKey, JSON.stringify(current)); setInventory(current); } }, [config.cards, objectiveKeys]);
   useEffect(() => { if (!opening) return; document.body.style.overflow = "hidden"; const close = (event: KeyboardEvent) => { if (event.key === "Escape") event.preventDefault(); }; document.addEventListener("keydown", close); return () => { document.body.style.overflow = ""; document.removeEventListener("keydown", close); }; }, [opening]);
   if (twitchStatus.isLoading) return <div className="grid min-h-screen place-items-center bg-black text-sm text-zinc-400">Vérification de ta connexion Twitch…</div>;

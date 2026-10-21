@@ -90,7 +90,7 @@ export const featuredRouter = router({
 });
 
 
-const collectionCard = z.object({ name: z.string().trim().min(1).max(180), rank: z.enum(["E", "D", "C", "B", "A", "S"]), imageUrl: z.string().max(2048).refine(isSafeMediaUrl), imageKey: z.string().max(512).nullable().optional(), goalMinutes: z.number().int().min(0).max(100000).optional(), position: z.number().int().min(1).max(100).optional(), packIds: z.array(z.string().trim().min(1).max(80)).max(20).default(["default"]) });
+const collectionCard = z.object({ id: z.string().trim().min(1).max(120).optional(), name: z.string().trim().min(1).max(180), rank: z.enum(["E", "D", "C", "B", "A", "S"]), imageUrl: z.string().max(2048).refine(isSafeMediaUrl), imageKey: z.string().max(512).nullable().optional(), goalMinutes: z.number().int().min(0).max(100000).optional(), position: z.number().int().min(1).max(100).optional(), packIds: z.array(z.string().trim().min(1).max(80)).max(20).default(["default"]) });
 const collectionDrop = z.object({ rank: z.enum(["empty", "E", "D", "C", "B", "A", "S"]), label: z.string().trim().min(1).max(180), rate: z.number().min(0).max(100) });
 const collectionPack = z.object({ id: z.string().trim().min(1).max(80), title: z.string().trim().min(1).max(120) });
 const collectionTome = z.object({ id: z.string().trim().min(1).max(80), title: z.string().trim().min(1).max(120), description: z.string().max(500).default(""), slots: z.number().int().min(1).max(200), cardKeys: z.array(z.string().max(2048)).max(200) });
