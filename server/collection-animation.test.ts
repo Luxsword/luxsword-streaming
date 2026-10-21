@@ -86,9 +86,9 @@ describe("animation du pack", () => {
   });
 
   it("révèle directement l’image sans habillage de la grille Collection", () => {
-    expect(collectionSource).toContain('max-h-[58vh] w-fit max-w-[78vw]');
-    expect(collectionSource).toContain('max-h-[58vh] max-w-[78vw] object-contain');
-    expect(collectionSource).toContain('overflow-hidden bg-transparent');
+    expect(collectionSource).toContain('h-[52vh] max-h-[520px] w-[min(78vw,360px)]');
+    expect(collectionSource).toContain('max-h-full max-w-full object-contain');
+    expect(collectionSource).toContain('relative text-center');
     expect(collectionSource).not.toContain('border-2 border-white bg-black shadow-[0_0_70px_rgba(255,255,255,.38)]');
     expect(collectionSource).not.toContain('absolute bottom-0 inset-x-0 bg-black/80 px-3 py-2 text-left');
   });
