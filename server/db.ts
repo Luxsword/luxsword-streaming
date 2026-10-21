@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gt, isNull, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users, collectionSettings, twitchChannelAuth, twitchUserConnections } from "../drizzle/schema";
+import { announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users, collectionSettings, twitchChannelAuth, twitchUserCollections, twitchUserConnections } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -382,4 +382,24 @@ export async function getTwitchUserConnection(twitchUserId: string) {
   if (!db) return null;
   const rows = await db.select({ twitchUserId: twitchUserConnections.twitchUserId, twitchLogin: twitchUserConnections.twitchLogin }).from(twitchUserConnections).where(eq(twitchUserConnections.twitchUserId, twitchUserId)).limit(1);
   return rows[0] ?? null;
+}
+
+
+export async function getTwitchUserCollection(twitchUserId: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db.select().from(twitchUserCollections).where(eq(twitchUserCollections.twitchUserId, twitchUserId)).limit(1);
+  return rows[0] ?? null;
+}
+
+export async function saveTwitchUserCollection(input: { twitchUserId: string; twitchLogin: string; inventory: Record<string, number> }) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.insert(twitchUserCollections).values({ twitchUserId: input.twitchUserId, twitchLogin: input.twitchLogin, inventoryJson: JSON.stringify(input.inventory) }).onDuplicateKeyUpdate({ set: { twitchLogin: input.twitchLogin, inventoryJson: JSON.stringify(input.inventory) } });
+}
+
+export async function listTwitchUserCollections() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({ twitchUserId: twitchUserCollections.twitchUserId, twitchLogin: twitchUserCollections.twitchLogin, inventoryJson: twitchUserCollections.inventoryJson, updatedAt: twitchUserCollections.updatedAt }).from(twitchUserCollections).orderBy(desc(twitchUserCollections.updatedAt));
 }

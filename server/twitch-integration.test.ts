@@ -36,4 +36,15 @@ describe("Twitch VIP integration", () => {
     expect(collectionSource).toContain("/api/twitch/login");
     expect(collectionSource).toContain("Connecte Twitch pour entrer");
   });
+
+  it("synchronise l’inventaire pour permettre les logs admin", () => {
+    const collectionSource = readFileSync(new URL("../client/src/pages/Collection.tsx", import.meta.url), "utf8");
+    const routerSource = readFileSync(new URL("./routers/twitch.ts", import.meta.url), "utf8");
+    const adminSource = readFileSync(new URL("../client/src/pages/AdminCollection.tsx", import.meta.url), "utf8");
+    expect(collectionSource).toContain("trpc.twitch.myCollection.useQuery");
+    expect(collectionSource).toContain("trpc.twitch.syncCollection.useMutation");
+    expect(routerSource).toContain("collectionLogs");
+    expect(routerSource).toContain("saveTwitchUserCollection");
+    expect(adminSource).toContain("Voir toute sa collection");
+  });
 });

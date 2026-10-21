@@ -152,3 +152,11 @@ export const twitchUserConnections = mysqlTable("twitchUserConnections", {
   expiresAt: timestamp("expiresAt").notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
+
+export const twitchUserCollections = mysqlTable("twitchUserCollections", {
+  id: int("id").autoincrement().primaryKey(),
+  twitchUserId: varchar("twitchUserId", { length: 64 }).notNull().unique(),
+  twitchLogin: varchar("twitchLogin", { length: 120 }).notNull(),
+  inventoryJson: text("inventoryJson").notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});

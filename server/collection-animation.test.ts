@@ -24,6 +24,7 @@ describe("animation du pack", () => {
     expect(collectionSource).not.toContain('border-2 border-white bg-black shadow-[0_0_32px_rgba(255,255,255,.9)]');
     expect(collectionSource).toContain("Fais glisser l’épée de gauche vers la droite");
     expect(collectionSource).toContain("L’épée du logo ouvre le pack");
+    expect(collectionSource).toContain('absolute -top-1 left-0 right-0 h-5 overflow-visible border-t-2 border-dashed');
   });
 
   it("contient entièrement l’image du pack dans son cadre", () => {
