@@ -15,7 +15,7 @@ const watchKey = "luxsword:collection:dragon-ball-xenoverse-seconds";
 const inventoryKey = "luxsword:collection:inventory";
 const cardRegistryKey = "luxsword:collection:card-registry";
 const dailyPackLimit = 50;
-function dailyPackKey() { return `luxsword:collection:packs:${new Date().toISOString().slice(0, 10)}`; }
+function dailyPackKey() { const now = new Date(); const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`; return `luxsword:collection:packs:${localDate}`; }
 function readDailyPackCount() { const value = Number(window.localStorage.getItem(dailyPackKey()) ?? 0); return Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0; }
 const defaultConfig = { cards: [{ name: "Spargu · Dragon céleste", rank: "B" as Rank, imageUrl: "/manus-storage/spargu-b_23e8aabf.png", position: 1, packIds: ["default"] }, { name: "Spargu le héros", rank: "S" as Rank, imageUrl: "/manus-storage/spargu-hero_65e16c7a.png", position: 2, packIds: ["default"] }], drops: [{ rank: "empty" as const, label: "Aucune carte", rate: 65 }, { rank: "E" as Rank, label: "Rang E", rate: 12.89 }, { rank: "D" as Rank, label: "Rang D", rate: 10.31 }, { rank: "C" as Rank, label: "Rang C", rate: 7.73 }, { rank: "B" as Rank, label: "Rang B", rate: 2.58 }, { rank: "A" as Rank, label: "Rang A", rate: 1.03 }, { rank: "S" as Rank, label: "Rang S", rate: 0.46 }], packs: [{ id: "default", title: "Pack principal" }], tomes: [{ id: "tome-1", title: "Tome 1", description: "Première collection", slots: 8, cardKeys: [] as string[] }] };
 const rankTone: Record<string, string> = { E: "text-zinc-300", D: "text-sky-300", C: "text-emerald-300", B: "text-amber-200", A: "text-orange-300", S: "text-fuchsia-200" };
