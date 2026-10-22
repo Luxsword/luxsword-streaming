@@ -1,4 +1,5 @@
 import { Skeleton } from './ui/skeleton';
+import LoadingLogo from './LoadingLogo';
 
 export function DashboardLayoutSkeleton() {
   return (
@@ -7,7 +8,7 @@ export function DashboardLayoutSkeleton() {
       <div className="w-[280px] border-r border-border bg-background p-4 space-y-6">
         {/* Logo area */}
         <div className="flex items-center gap-3 px-2">
-          <Skeleton className="h-8 w-8 rounded-md" />
+          <img src="/manus-storage/luxsword-logo-transparent_de95a242.webp" alt="Luxsword_ Streaming" className="h-8 w-8 object-contain drop-shadow-[0_0_12px_rgba(255,255,255,.35)]" />
           <Skeleton className="h-4 w-24" />
         </div>
 
@@ -32,6 +33,7 @@ export function DashboardLayoutSkeleton() {
 
       {/* Main content skeleton */}
       <div className="flex-1 p-4 space-y-4">
+        <LoadingLogo label="Chargement de l’administration…" />
         {/* Content blocks */}
         <Skeleton className="h-12 w-48 rounded-lg" />
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

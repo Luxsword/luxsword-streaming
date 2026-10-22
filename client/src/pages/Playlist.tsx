@@ -5,6 +5,7 @@ import { formatReplayDate } from "@shared/replays";
 import { formatReplayDuration } from "@shared/replayDisplay";
 import PublicHeader from "@/components/PublicHeader";
 import { SocialChannels } from "@/components/SocialChannels";
+import LoadingLogo from "@/components/LoadingLogo";
 
 export default function Playlist() {
   const [, params] = useRoute("/playlist/:slug");
@@ -12,7 +13,7 @@ export default function Playlist() {
   const query = trpc.playlists.bySlug.useQuery({ slug }, { enabled: Boolean(slug) });
   const data = query.data;
 
-  if (query.isLoading) return <div className="min-h-screen bg-background text-foreground"><PublicHeader /><main className="grid min-h-[calc(100vh-74px)] place-items-center font-mono text-xs uppercase tracking-[.2em]">Chargement de la playlist</main></div>;
+  if (query.isLoading) return <div className="min-h-screen bg-background text-foreground"><PublicHeader /><main><LoadingLogo label="Chargement de la playlist…" fullScreen /></main></div>;
   if (!data) return <div className="min-h-screen bg-background text-foreground"><PublicHeader /><main className="grid min-h-[calc(100vh-74px)] place-items-center p-6"><div className="max-w-md text-center"><p className="font-mono text-xs uppercase tracking-[.18em] text-muted-foreground">Collection indisponible</p><h1 className="mt-4 text-4xl font-extrabold tracking-[-.06em]">Cette playlist n’est pas accessible.</h1><Link href="/playlists" className="mt-8 inline-flex items-center gap-2 border border-white/25 px-5 py-3 font-mono text-xs uppercase tracking-[.14em] transition hover:bg-white hover:text-black"><ArrowLeft className="h-4 w-4" />Toutes les playlists</Link></div></main></div>;
 
   const { playlist, replays } = data;
