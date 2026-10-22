@@ -18,7 +18,7 @@ const defaultPacks: Pack[] = [{ id: "default", title: "Pack principal" }];
 const defaultTomes: Tome[] = [{ id: "tome-1", title: "Tome 1", description: "Première collection", slots: 8, cardKeys: [], backgroundImageUrl: null }];
 
 async function uploadImage(file: File) {
-  const response = await fetch("/api/media/upload", { method: "POST", credentials: "include", headers: { "Content-Type": file.type, "x-file-name": file.name, "x-file-type": file.type, "x-media-kind": "thumbnail" }, body: file });
+  const response = await fetch("/api/media/upload", { method: "POST", credentials: "include", headers: { "Content-Type": file.type, "x-file-name": encodeURIComponent(file.name), "x-file-type": file.type, "x-media-kind": "thumbnail" }, body: file });
   const payload = await response.json() as { url?: string; key?: string; error?: string };
   if (!response.ok || !payload.url) throw new Error(payload.error || "L’envoi de l’image a échoué.");
   return { url: payload.url, key: payload.key ?? null };

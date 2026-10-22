@@ -26,6 +26,14 @@ function safeFilename(value: string) {
   return value.replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 120) || "media";
 }
 
+function decodeFilenameHeader(value: string) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
     const server = net.createServer();
@@ -71,7 +79,7 @@ async function startServer() {
 
       const mimeType = String(req.headers["x-file-type"] || "");
       const kind = String(req.headers["x-media-kind"] || "");
-      const filename = safeFilename(String(req.headers["x-file-name"] || "media"));
+      const filename = safeFilename(decodeFilenameHeader(String(req.headers["x-file-name"] || "media")));
       if (!ACCEPTED_MEDIA_TYPES.has(mimeType) || !["video", "thumbnail", "community"].includes(kind) || !Buffer.isBuffer(req.body)) {
         res.status(400).json({ error: "Type de média ou fichier non pris en charge." });
         return;

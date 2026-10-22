@@ -19,7 +19,7 @@ type FormState = { title: string; description: string; thumbnailUrl: string; thu
 const emptyForm: FormState = { title: "", description: "", thumbnailUrl: "", thumbnailKey: "", videoUrl: "", videoKey: "", videoSources: [], durationHours: "", durationMinutes: "", durationSeconds: "", status: "draft", isPinned: false, isFeatured: false, playlistIds: [] };
 
 async function uploadMedia(file: File, kind: "video" | "thumbnail") {
-  const response = await fetch("/api/media/upload", { method: "POST", credentials: "include", headers: { "Content-Type": file.type, "x-file-name": file.name, "x-file-type": file.type, "x-media-kind": kind }, body: file });
+  const response = await fetch("/api/media/upload", { method: "POST", credentials: "include", headers: { "Content-Type": file.type, "x-file-name": encodeURIComponent(file.name), "x-file-type": file.type, "x-media-kind": kind }, body: file });
   const payload = await response.json() as { key?: string; url?: string; error?: string };
   if (!response.ok || !payload.url || !payload.key) throw new Error(payload.error || "L’envoi du fichier a échoué.");
   return { key: payload.key, url: payload.url };

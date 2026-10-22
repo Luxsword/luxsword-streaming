@@ -8,7 +8,7 @@ import { trpc } from "@/lib/trpc";
 
 const emojis = ["❤️", "😂", "🔥", "👏", "😮", "🎨"] as const;
 async function uploadCommunityImage(file: File) {
-  const response = await fetch("/api/media/upload", { method: "POST", credentials: "include", headers: { "Content-Type": file.type, "x-file-name": file.name, "x-file-type": file.type, "x-media-kind": "community" }, body: file });
+  const response = await fetch("/api/media/upload", { method: "POST", credentials: "include", headers: { "Content-Type": file.type, "x-file-name": encodeURIComponent(file.name), "x-file-type": file.type, "x-media-kind": "community" }, body: file });
   const payload = await response.json() as { url?: string; key?: string; error?: string };
   if (!response.ok || !payload.url || !payload.key) throw new Error(payload.error || "L’envoi de l’image a échoué.");
   return payload;
