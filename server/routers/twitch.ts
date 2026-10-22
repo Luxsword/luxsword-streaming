@@ -4,6 +4,9 @@ import { getTwitchUserIdFromRequest } from "../twitch";
 import { publicProcedure } from "../_core/trpc";
 import { z } from "zod";
 
+const dailyPackLimit = 50;
+const localDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date locale invalide.");
+
 export const twitchRouter = router({
   status: adminProcedure.query(async () => {
     const auth = await db.getTwitchChannelAuth();
@@ -14,6 +17,22 @@ export const twitchRouter = router({
     if (!twitchUserId) return { connected: false as const, login: null };
     const connection = await db.getTwitchUserConnection(twitchUserId);
     return connection ? { connected: true as const, login: connection.twitchLogin } : { connected: false as const, login: null };
+  }),
+  packStatus: publicProcedure.input(z.object({ localDate: localDateSchema })).query(async ({ ctx, input }) => {
+    const twitchUserId = getTwitchUserIdFromRequest(ctx.req);
+    if (!twitchUserId) return { connected: false as const, date: input.localDate, count: 0, limit: dailyPackLimit };
+    const connection = await db.getTwitchUserConnection(twitchUserId);
+    if (!connection) return { connected: false as const, date: input.localDate, count: 0, limit: dailyPackLimit };
+    const status = await db.getTwitchUserPackStatus(twitchUserId, input.localDate);
+    return { connected: true as const, ...status, limit: dailyPackLimit };
+  }),
+  claimPack: publicProcedure.input(z.object({ localDate: localDateSchema })).mutation(async ({ ctx, input }) => {
+    const twitchUserId = getTwitchUserIdFromRequest(ctx.req);
+    if (!twitchUserId) return { allowed: false as const, reason: "not_connected" as const, date: input.localDate, count: 0, limit: dailyPackLimit };
+    const connection = await db.getTwitchUserConnection(twitchUserId);
+    if (!connection) return { allowed: false as const, reason: "not_connected" as const, date: input.localDate, count: 0, limit: dailyPackLimit };
+    const claimed = await db.claimTwitchUserPack({ twitchUserId, twitchLogin: connection.twitchLogin, localDate: input.localDate, limit: dailyPackLimit });
+    return claimed.allowed ? { ...claimed, limit: dailyPackLimit } : { ...claimed, reason: "limit_reached" as const, limit: dailyPackLimit };
   }),
   myCollection: publicProcedure.query(async ({ ctx }) => {
     const twitchUserId = getTwitchUserIdFromRequest(ctx.req);

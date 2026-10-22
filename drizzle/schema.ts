@@ -158,5 +158,7 @@ export const twitchUserCollections = mysqlTable("twitchUserCollections", {
   twitchUserId: varchar("twitchUserId", { length: 64 }).notNull().unique(),
   twitchLogin: varchar("twitchLogin", { length: 120 }).notNull(),
   inventoryJson: text("inventoryJson").notNull(),
+  dailyPackDate: varchar("dailyPackDate", { length: 10 }).default("").notNull(),
+  dailyPackCount: int("dailyPackCount").default(0).notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

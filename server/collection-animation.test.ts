@@ -72,13 +72,14 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('position: 2');
   });
 
-  it("limite les ouvertures à 50 packs et se réinitialise à minuit local", () => {
+  it("limite les ouvertures à 50 packs par compte Twitch et se réinitialise à minuit local", () => {
     expect(collectionSource).toContain('const dailyPackLimit = 50');
     expect(collectionSource).toContain('now.getFullYear()');
     expect(collectionSource).toContain('now.getMonth() + 1');
     expect(collectionSource).toContain('now.getDate()');
     expect(collectionSource).not.toContain('new Date().toISOString().slice(0, 10)');
-    expect(collectionSource).toContain('dailyPackKey()');
+    expect(collectionSource).toContain('trpc.twitch.packStatus.useQuery');
+    expect(collectionSource).toContain('claimPack.mutateAsync');
     expect(collectionSource).toContain('packsRemaining === 0');
     expect(collectionSource).toContain("La limite de 50 packs pour aujourd’hui est atteinte.");
   });

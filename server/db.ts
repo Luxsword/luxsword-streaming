@@ -398,6 +398,28 @@ export async function saveTwitchUserCollection(input: { twitchUserId: string; tw
   await db.insert(twitchUserCollections).values({ twitchUserId: input.twitchUserId, twitchLogin: input.twitchLogin, inventoryJson: JSON.stringify(input.inventory) }).onDuplicateKeyUpdate({ set: { twitchLogin: input.twitchLogin, inventoryJson: JSON.stringify(input.inventory) } });
 }
 
+export async function getTwitchUserPackStatus(twitchUserId: string, localDate: string) {
+  const db = await getDb();
+  if (!db) return { date: localDate, count: 0 };
+  const saved = await getTwitchUserCollection(twitchUserId);
+  if (!saved || saved.dailyPackDate !== localDate) return { date: localDate, count: 0 };
+  return { date: localDate, count: Math.max(0, saved.dailyPackCount ?? 0) };
+}
+
+export async function claimTwitchUserPack(input: { twitchUserId: string; twitchLogin: string; localDate: string; limit: number }) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  const current = await getTwitchUserCollection(input.twitchUserId);
+  const count = current?.dailyPackDate === input.localDate ? Math.max(0, current.dailyPackCount ?? 0) : 0;
+  if (count >= input.limit) return { allowed: false as const, date: input.localDate, count };
+  if (!current) {
+    await db.insert(twitchUserCollections).values({ twitchUserId: input.twitchUserId, twitchLogin: input.twitchLogin, inventoryJson: "{}", dailyPackDate: input.localDate, dailyPackCount: 1 });
+  } else {
+    await db.update(twitchUserCollections).set({ twitchLogin: input.twitchLogin, dailyPackDate: input.localDate, dailyPackCount: count + 1 }).where(eq(twitchUserCollections.twitchUserId, input.twitchUserId));
+  }
+  return { allowed: true as const, date: input.localDate, count: count + 1 };
+}
+
 export async function listTwitchUserCollections() {
   const db = await getDb();
   if (!db) return [];

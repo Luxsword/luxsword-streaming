@@ -134,6 +134,13 @@
       "when": 1792541870040,
       "tag": "0018_broad_xavin",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "5",
+      "when": 1792639598529,
+      "tag": "0019_rapid_spirit",
+      "breakpoints": true
     }
   ]
 }
