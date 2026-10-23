@@ -139,6 +139,21 @@ describe("animation du pack", () => {
     expect(routerSource).toContain("completionReward: z.object");
   });
 
+  it("déclenche la récompense surprise depuis le bouton du pack", () => {
+    expect(collectionSource).toContain('const rewardReady = Boolean');
+    expect(collectionSource).toContain('Vous avez une récompense');
+    expect(collectionSource).toContain('Ouvrir et découvrir la récompense');
+    expect(collectionSource).toContain('result: "reward" as const');
+    expect(collectionSource).toContain('db-reveal-reward');
+    expect(cssSource).toContain('@keyframes db-reward-summon');
+    expect(cssSource).toContain('.pack-screen-reward');
+  });
+
+  it("affiche les cartes obtenues et verrouillées du tome", () => {
+    expect(collectionSource).toContain('obtenue{cards.filter');
+    expect(collectionSource).toContain('verrouillée{cards.filter');
+  });
+
   it("ajuste les cases quand un ancien tome contient déjà plus de cartes", () => {
     const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
     expect(adminSource).toContain("slots: Math.max(1, tome.cardKeys.length)");
