@@ -117,6 +117,17 @@ describe("animation du pack", () => {
     expect(routerSource).toContain("cards: z.array(collectionCard).max(500)");
   });
 
+  it("permet un emplacement global et un emplacement différent dans chaque tome", () => {
+    const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
+    const routerSource = readFileSync(resolve(process.cwd(), "server/routers/content.ts"), "utf8");
+    expect(adminSource).toContain("Case globale");
+    expect(adminSource).toContain("Ordre des cartes dans ce tome");
+    expect(adminSource).toContain("updateTomeCardPosition");
+    expect(adminSource).toContain("cardPositions");
+    expect(collectionSource).toContain("tome?.cardPositions?.[keyFor(a)]");
+    expect(routerSource).toContain("cardPositions: z.record");
+  });
+
   it("ajuste les cases quand un ancien tome contient déjà plus de cartes", () => {
     const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
     expect(adminSource).toContain("slots: Math.max(1, tome.cardKeys.length)");
