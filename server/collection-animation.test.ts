@@ -128,6 +128,17 @@ describe("animation du pack", () => {
     expect(routerSource).toContain("cardPositions: z.record");
   });
 
+  it("réserve la carte récompense à la complétion totale du tome", () => {
+    const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
+    const routerSource = readFileSync(resolve(process.cwd(), "server/routers/content.ts"), "utf8");
+    expect(collectionSource).toContain("tomeComplete");
+    expect(collectionSource).toContain("Récompense verrouillée");
+    expect(collectionSource).toContain("rewardCard");
+    expect(adminSource).toContain("Récompense de complétion");
+    expect(adminSource).toContain("uploadTomeReward");
+    expect(routerSource).toContain("completionReward: z.object");
+  });
+
   it("ajuste les cases quand un ancien tome contient déjà plus de cartes", () => {
     const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
     expect(adminSource).toContain("slots: Math.max(1, tome.cardKeys.length)");
@@ -136,7 +147,8 @@ describe("animation du pack", () => {
   });
 
   it("affiche exactement une case par carte dans l’album public", () => {
-    expect(collectionSource).toContain("const slots = cards.length");
+    expect(collectionSource).toContain("const cards = config.cards.filter");
+    expect(collectionSource).toContain("cards.map(card => <ImageSlot");
     expect(collectionSource).not.toContain("Math.max(tome?.slots ?? cards.length, cards.length)");
   });
 
