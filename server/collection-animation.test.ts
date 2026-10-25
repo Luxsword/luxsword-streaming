@@ -154,6 +154,11 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('verrouillée{cards.filter');
   });
 
+  it("garde l’ordre général de la Collection dans le Tome 1", () => {
+    expect(collectionSource).toContain('if (tome?.id !== "tome-1") cards.sort');
+    expect(collectionSource).toContain('config.cards.filter(card => keys.has(keyFor(card)))');
+  });
+
   it("ajuste les cases quand un ancien tome contient déjà plus de cartes", () => {
     const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
     expect(adminSource).toContain("slots: Math.max(1, tome.cardKeys.length)");
