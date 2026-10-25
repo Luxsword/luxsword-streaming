@@ -47,6 +47,7 @@ export const replayRouter = router({
   listPublished: publicProcedure.query(() => db.listPublishedReplays()),
   listFeatured: publicProcedure.query(() => db.listFeaturedReplays()),
   bySlug: publicProcedure.input(z.object({ slug: z.string().min(1).max(180) })).query(({ input }) => db.getPublishedReplayBySlug(input.slug)),
+  recordView: publicProcedure.input(z.object({ id: z.number().int().positive() })).mutation(async ({ input }) => { await db.incrementReplayViews(input.id); return { success: true } as const; }),
   listAdmin: adminProcedure.query(() => db.listAllReplays()),
   create: adminProcedure.input(replayInput).mutation(async ({ input }) => {
     const { playlistIds, isPinned, isFeatured, collectionGoals, ...replay } = input;

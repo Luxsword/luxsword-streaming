@@ -17,6 +17,7 @@ export default function Watch() {
   const [, params] = useRoute("/watch/:slug");
   const slug = params?.slug ?? "";
   const replayQuery = trpc.replays.bySlug.useQuery({ slug }, { enabled: Boolean(slug) });
+  const recordView = trpc.replays.recordView.useMutation();
   const allReplaysQuery = trpc.replays.listPublished.useQuery();
   const replay = replayQuery.data;
   const collectionQuery = trpc.collection.getConfig.useQuery();
@@ -92,6 +93,10 @@ export default function Watch() {
   useEffect(() => {
     if (replay?.slug) markReplayWatched(replay.slug);
   }, [replay?.slug]);
+
+  useEffect(() => {
+    if (replay?.id) recordView.mutate({ id: replay.id });
+  }, [replay?.id]);
 
   useEffect(() => {
     const saveBeforeLeaving = () => {

@@ -15,6 +15,11 @@ export type AnnouncementImage = {
   key?: string | null;
 };
 
+export type AnnouncementVideo = {
+  url: string;
+  key?: string | null;
+};
+
 export type ExternalReplay =
   | { provider: "youtube"; label: "YouTube"; id: string }
   | { provider: "twitch"; label: "Twitch"; target: "video" | "channel"; id: string };
@@ -90,6 +95,17 @@ export function getAnnouncementImages(legacyImageUrl?: string | null, storedImag
     return images.length ? images : fallback;
   } catch {
     return fallback;
+  }
+}
+
+export function getAnnouncementVideos(storedVideos?: string | null): AnnouncementVideo[] {
+  if (!storedVideos) return [];
+  try {
+    const parsed = JSON.parse(storedVideos) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is AnnouncementVideo => Boolean(item && typeof item === "object" && typeof (item as Partial<AnnouncementVideo>).url === "string" && isSafeMediaUrl((item as Partial<AnnouncementVideo>).url!)));
+  } catch {
+    return [];
   }
 }
 

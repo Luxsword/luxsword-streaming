@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, isNull, or } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users, collectionSettings, twitchChannelAuth, twitchUserCollections, twitchUserConnections } from "../drizzle/schema";
 import { ENV } from "./_core/env";
@@ -65,6 +65,12 @@ export async function getPublishedReplayBySlug(slug: string) {
   const result = await db.select().from(replays).where(eq(replays.slug, slug)).limit(1);
   const replay = result[0];
   return replay?.status === "published" ? replay : null;
+}
+
+export async function incrementReplayViews(id: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(replays).set({ views: sql`COALESCE(${replays.views}, 0) + 1` }).where(eq(replays.id, id));
 }
 
 export async function listAllReplays() {

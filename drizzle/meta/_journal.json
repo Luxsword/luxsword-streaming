@@ -141,6 +141,13 @@
       "when": 1792639598529,
       "tag": "0019_rapid_spirit",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "5",
+      "when": 1792904998349,
+      "tag": "0020_sloppy_nuke",
+      "breakpoints": true
     }
   ]
 }

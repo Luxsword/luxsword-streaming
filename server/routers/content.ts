@@ -28,6 +28,7 @@ const announcementInput = z.object({
   title: z.string().trim().min(3).max(180),
   content: z.string().trim().min(1).max(3000),
   images: z.array(z.object({ url: z.string().max(2048).refine(isSafeMediaUrl, "Utilisez une URL HTTPS ou un fichier du site."), key: z.string().max(512).nullable().optional() })).default([]),
+  videos: z.array(z.object({ url: z.string().max(2048).refine(isSafeMediaUrl, "Utilisez une URL HTTPS ou un fichier du site."), key: z.string().max(512).nullable().optional() })).max(20).default([]),
   status: z.enum(["draft", "published"]),
   isPinned: z.boolean(),
   isFeatured: z.boolean().default(false),
@@ -66,7 +67,7 @@ export const announcementRouter = router({
   create: adminProcedure.input(announcementInput).mutation(async ({ input }) => {
     const cover = input.images[0];
     const isPublicSelection = input.status === "published";
-    const id = await db.createAnnouncement({ title: input.title, content: input.content, imageUrl: cover?.url || null, imageKey: cover?.key || null, imageUrls: input.images.length ? JSON.stringify(input.images) : null, status: input.status, isPinned: isPublicSelection && input.isPinned ? 1 : 0, isFeatured: isPublicSelection && input.isFeatured ? 1 : 0 });
+    const id = await db.createAnnouncement({ title: input.title, content: input.content, imageUrl: cover?.url || null, imageKey: cover?.key || null, imageUrls: input.images.length ? JSON.stringify(input.images) : null, videoUrls: input.videos.length ? JSON.stringify(input.videos) : null, status: input.status, isPinned: isPublicSelection && input.isPinned ? 1 : 0, isFeatured: isPublicSelection && input.isFeatured ? 1 : 0 });
     if (isPublicSelection && input.isPinned) await db.setContentHighlight("announcement", id, "pinned");
     else if (isPublicSelection && input.isFeatured) await db.setContentHighlight("announcement", id, "featured");
     return { success: true } as const;
@@ -74,7 +75,7 @@ export const announcementRouter = router({
   update: adminProcedure.input(z.object({ id: z.number().int().positive(), announcement: announcementInput })).mutation(async ({ input }) => {
     const cover = input.announcement.images[0];
     const isPublicSelection = input.announcement.status === "published";
-    await db.updateAnnouncement(input.id, { title: input.announcement.title, content: input.announcement.content, imageUrl: cover?.url || null, imageKey: cover?.key || null, imageUrls: input.announcement.images.length ? JSON.stringify(input.announcement.images) : null, status: input.announcement.status, isPinned: isPublicSelection && input.announcement.isPinned ? 1 : 0, isFeatured: isPublicSelection && input.announcement.isFeatured ? 1 : 0 });
+    await db.updateAnnouncement(input.id, { title: input.announcement.title, content: input.announcement.content, imageUrl: cover?.url || null, imageKey: cover?.key || null, imageUrls: input.announcement.images.length ? JSON.stringify(input.announcement.images) : null, videoUrls: input.announcement.videos.length ? JSON.stringify(input.announcement.videos) : null, status: input.announcement.status, isPinned: isPublicSelection && input.announcement.isPinned ? 1 : 0, isFeatured: isPublicSelection && input.announcement.isFeatured ? 1 : 0 });
     if (isPublicSelection && input.announcement.isPinned) await db.setContentHighlight("announcement", input.id, "pinned");
     else if (isPublicSelection && input.announcement.isFeatured) await db.setContentHighlight("announcement", input.id, "featured");
     return { success: true } as const;
