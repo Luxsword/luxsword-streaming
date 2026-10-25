@@ -159,9 +159,15 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('config.cards.filter(card => keys.has(keyFor(card)))');
   });
 
+  it("renumérote les cases des tomes sans trous à partir de 1", () => {
+    const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
+    expect(adminSource).toContain('Object.fromEntries(originalKeys.map((key, index) => [key, index + 1]))');
+    expect(adminSource).toContain('slots: Math.max(1, originalKeys.length)');
+  });
+
   it("ajuste les cases quand un ancien tome contient déjà plus de cartes", () => {
     const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
-    expect(adminSource).toContain("slots: Math.max(1, tome.cardKeys.length)");
+    expect(adminSource).toContain("slots: Math.max(1, originalKeys.length)");
     expect(adminSource).toContain("slots: Math.max(1, cardKeys.length)");
     expect(adminSource).toContain("Chaque carte ajoutée occupe automatiquement une case");
   });
