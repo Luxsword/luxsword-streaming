@@ -128,6 +128,11 @@ describe("animation du pack", () => {
     expect(routerSource).toContain("cardPositions: z.record");
   });
 
+  it("réordonne immédiatement les cartes administrées selon leur emplacement global", () => {
+    const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
+    expect(adminSource).toContain('.sort((a, b) => (a.position ?? 999) - (b.position ?? 999))');
+  });
+
   it("réserve la carte récompense à la complétion totale du tome", () => {
     const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
     const routerSource = readFileSync(resolve(process.cwd(), "server/routers/content.ts"), "utf8");

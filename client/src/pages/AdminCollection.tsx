@@ -40,7 +40,7 @@ export default function AdminCollection() {
   const [rateInputs, setRateInputs] = useState<Record<number, string>>({});
   const [selectedLog, setSelectedLog] = useState<{ twitchLogin: string; totalCards: number; inventory: Record<string, number>; updatedAt: string | Date } | null>(null);
   const config = query.data as { cards?: Card[]; drops?: Drop[]; packs?: Pack[]; tomes?: Tome[] } | undefined;
-  const activeCards = (cards ?? config?.cards ?? []).map(card => ({ ...card, id: card.id ?? cardId(card) }));
+  const activeCards = (cards ?? config?.cards ?? []).map(card => ({ ...card, id: card.id ?? cardId(card) })).sort((a, b) => (a.position ?? 999) - (b.position ?? 999));
   const activeDrops = drops ?? config?.drops ?? defaultDrops;
   const activePacks = packs ?? config?.packs ?? defaultPacks;
   const activeTomes = (tomes ?? config?.tomes ?? defaultTomes).map(tome => { const originalKeys = tome.id === "tome-1" ? activeCards.filter(card => tome.cardKeys.includes(cardKey(card))).map(card => cardKey(card)) : [...tome.cardKeys].sort((a, b) => (tome.cardPositions?.[a] ?? tome.cardKeys.indexOf(a) + 1) - (tome.cardPositions?.[b] ?? tome.cardKeys.indexOf(b) + 1)); const cardPositions = Object.fromEntries(originalKeys.map((key, index) => [key, index + 1])); return { ...tome, cardKeys: originalKeys, cardPositions, slots: Math.max(1, originalKeys.length), completionReward: tome.completionReward ?? (tome.id === "tome-1" ? defaultTomes[0].completionReward : null) }; });
