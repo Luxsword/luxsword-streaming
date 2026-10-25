@@ -4,7 +4,8 @@ import { z } from "zod";
 import { ADMIN_CODE_COOKIE, createAdminCodeToken, verifyAdminAccessCode } from "./_core/adminCode";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { adminProcedure, publicProcedure, router } from "./_core/trpc";
+import * as db from "./db";
 import { announcementRouter, collectionRouter, featuredRouter, playlistRouter } from "./routers/content";
 import { communityRouter } from "./routers/community";
 import { replayRouter } from "./routers/replays";
@@ -44,6 +45,9 @@ export const appRouter = router({
   collection: collectionRouter,
   featured: featuredRouter,
   twitch: twitchRouter,
+  stats: router({
+    replayOverview: adminProcedure.query(() => db.getAdminReplayStats()),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

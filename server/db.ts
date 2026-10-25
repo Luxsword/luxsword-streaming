@@ -90,6 +90,13 @@ export async function createReplay(replay: InsertReplay) {
   return Number(result[0].insertId);
 }
 
+export async function getAdminReplayStats() {
+  const db = await getDb();
+  if (!db) return { replayCount: 0, totalViews: 0, topReplays: [] };
+  const rows = await db.select({ id: replays.id, title: replays.title, slug: replays.slug, views: replays.views, publishedAt: replays.publishedAt }).from(replays).where(eq(replays.status, "published")).orderBy(desc(replays.views), desc(replays.publishedAt));
+  return { replayCount: rows.length, totalViews: rows.reduce((sum, row) => sum + (row.views ?? 0), 0), topReplays: rows.slice(0, 10) };
+}
+
 export async function getNextReplaySortOrder() {
   const db = await getDb();
   if (!db) throw new Error("La base de données est indisponible.");
