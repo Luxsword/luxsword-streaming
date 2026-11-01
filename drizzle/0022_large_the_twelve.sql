@@ -1,0 +1,1 @@
+ALTER TABLE `adminPasskeys` ADD `label` varchar(120) DEFAULT 'Appareil administrateur' NOT NULL;

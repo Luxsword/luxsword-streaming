@@ -42,7 +42,7 @@ export const appRouter = router({
       }
       const cookieOptions = getSessionCookieOptions(ctx.req);
       const token = await createAdminCodeToken();
-      ctx.res.cookie(ADMIN_CODE_COOKIE, token, { ...cookieOptions, maxAge: 7 * 24 * 60 * 60 * 1000 });
+      ctx.res.cookie(ADMIN_CODE_COOKIE, token, { ...cookieOptions, maxAge: 30 * 60 * 1000 });
       return { success: true } as const;
     }),
     logoutCode: publicProcedure.mutation(({ ctx }) => {
@@ -52,6 +52,7 @@ export const appRouter = router({
       return { success: true } as const;
     }),
     passkeyStatus: publicProcedure.query(async () => ({ registered: (await db.listAdminPasskeys()).length > 0 })),
+    passkeyList: adminProcedure.query(() => db.listAdminPasskeys()),
     passkeyRegistrationOptions: adminProcedure.query(async ({ ctx }) => {
       const settings = webAuthnSettings(ctx.req);
       const credentials = await db.listAdminPasskeys();
@@ -70,7 +71,7 @@ export const appRouter = router({
       ctx.res.cookie(ADMIN_PASSKEY_CHALLENGE_COOKIE, await createAdminPasskeyChallengeToken(options.challenge), { ...cookieOptions, maxAge: 5 * 60 * 1000 });
       return options;
     }),
-    passkeyRegistrationVerify: adminProcedure.input(z.object({ response: z.unknown() })).mutation(async ({ ctx, input }) => {
+    passkeyRegistrationVerify: adminProcedure.input(z.object({ response: z.unknown(), label: z.string().trim().min(1).max(120).optional() })).mutation(async ({ ctx, input }) => {
       const token = parse(ctx.req.headers.cookie ?? "")[ADMIN_PASSKEY_CHALLENGE_COOKIE];
       const expectedChallenge = token ? await verifyAdminPasskeyChallengeToken(token) : null;
       if (!expectedChallenge) throw new TRPCError({ code: "BAD_REQUEST", message: "La demande de configuration a expiré. Recommence." });
@@ -78,8 +79,16 @@ export const appRouter = router({
       const verification = await verifyRegistrationResponse({ response: input.response as unknown as RegistrationResponseJSON, expectedChallenge, expectedOrigin: settings.origin, expectedRPID: settings.rpID, requireUserVerification: true });
       if (!verification.verified || !verification.registrationInfo) throw new TRPCError({ code: "UNAUTHORIZED", message: "La vérification biométrique a échoué." });
       const credential = verification.registrationInfo.credential;
-      await db.saveAdminPasskey({ credentialId: credential.id, publicKey: Buffer.from(credential.publicKey).toString("base64url"), counter: credential.counter, transports: credential.transports });
+      await db.saveAdminPasskey({ label: input.label, credentialId: credential.id, publicKey: Buffer.from(credential.publicKey).toString("base64url"), counter: credential.counter, transports: credential.transports });
       ctx.res.clearCookie(ADMIN_PASSKEY_CHALLENGE_COOKIE, { ...getSessionCookieOptions(ctx.req), maxAge: -1 });
+      return { success: true } as const;
+    }),
+    passkeyRename: adminProcedure.input(z.object({ id: z.number().int().positive(), label: z.string().trim().min(1).max(120) })).mutation(async ({ input }) => {
+      await db.renameAdminPasskey(input.id, input.label);
+      return { success: true } as const;
+    }),
+    passkeyDelete: adminProcedure.input(z.object({ id: z.number().int().positive() })).mutation(async ({ input }) => {
+      await db.deleteAdminPasskey(input.id);
       return { success: true } as const;
     }),
     passkeyAuthenticationOptions: publicProcedure.query(async ({ ctx }) => {
@@ -102,7 +111,7 @@ export const appRouter = router({
       if (!verification.verified) throw new TRPCError({ code: "UNAUTHORIZED", message: "La vérification biométrique a échoué." });
       await db.updateAdminPasskeyCounter(stored.credentialId, verification.authenticationInfo.newCounter);
       const cookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.cookie(ADMIN_CODE_COOKIE, await createAdminPasskeyToken(), { ...cookieOptions, maxAge: 7 * 24 * 60 * 60 * 1000 });
+      ctx.res.cookie(ADMIN_CODE_COOKIE, await createAdminPasskeyToken(), { ...cookieOptions, maxAge: 30 * 60 * 1000 });
       ctx.res.clearCookie(ADMIN_PASSKEY_CHALLENGE_COOKIE, { ...cookieOptions, maxAge: -1 });
       return { success: true } as const;
     }),

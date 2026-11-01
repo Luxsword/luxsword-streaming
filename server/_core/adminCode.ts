@@ -19,7 +19,7 @@ export async function createAdminCodeToken() {
   return new SignJWT({ adminCodeAccess: true })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("7d")
+    .setExpirationTime("30m")
     .sign(jwtSecret());
 }
 
@@ -27,7 +27,7 @@ export async function createAdminPasskeyToken() {
   return new SignJWT({ adminPasskeyAccess: true })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("7d")
+    .setExpirationTime("30m")
     .sign(jwtSecret());
 }
 
@@ -49,10 +49,16 @@ export async function verifyAdminPasskeyChallengeToken(token: string): Promise<s
 }
 
 export async function verifyAdminCodeToken(token: string): Promise<boolean> {
+  return (await getAdminAccessMethod(token)) !== null;
+}
+
+export async function getAdminAccessMethod(token: string): Promise<"admin-code" | "admin-passkey" | null> {
   try {
     const { payload } = await jwtVerify(token, jwtSecret());
-    return payload.adminCodeAccess === true || payload.adminPasskeyAccess === true;
+    if (payload.adminPasskeyAccess === true) return "admin-passkey";
+    if (payload.adminCodeAccess === true) return "admin-code";
+    return null;
   } catch {
-    return false;
+    return null;
   }
 }

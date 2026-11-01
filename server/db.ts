@@ -18,10 +18,22 @@ export async function getAdminPasskey(credentialId: string) {
   return rows[0];
 }
 
-export async function saveAdminPasskey(input: { credentialId: string; publicKey: string; counter: number; transports?: string[] }) {
+export async function saveAdminPasskey(input: { label?: string; credentialId: string; publicKey: string; counter: number; transports?: string[] }) {
   const db = await getDb();
   if (!db) return;
-  await db.insert(adminPasskeys).values({ credentialId: input.credentialId, publicKey: input.publicKey, counter: input.counter, transports: input.transports?.join(",") || null });
+  await db.insert(adminPasskeys).values({ label: input.label?.trim().slice(0, 120) || "Appareil administrateur", credentialId: input.credentialId, publicKey: input.publicKey, counter: input.counter, transports: input.transports?.join(",") || null });
+}
+
+export async function renameAdminPasskey(id: number, label: string) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(adminPasskeys).set({ label: label.trim().slice(0, 120) || "Appareil administrateur" }).where(eq(adminPasskeys.id, id));
+}
+
+export async function deleteAdminPasskey(id: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.delete(adminPasskeys).where(eq(adminPasskeys.id, id));
 }
 
 export async function updateAdminPasskeyCounter(credentialId: string, counter: number) {

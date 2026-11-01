@@ -1,7 +1,8 @@
 import type { CreateExpressContextOptions } from "@trpc/server/adapters/express";
 import { parse } from "cookie";
 import type { User } from "../../drizzle/schema";
-import { ADMIN_CODE_COOKIE, verifyAdminCodeToken } from "./adminCode";
+import { ADMIN_CODE_COOKIE, createAdminCodeToken, createAdminPasskeyToken, getAdminAccessMethod } from "./adminCode";
+import { getSessionCookieOptions } from "./cookies";
 import { sdk } from "./sdk";
 
 export type TrpcContext = {
@@ -24,19 +25,22 @@ export async function createContext(
 
   if (!user) {
     const token = parse(opts.req.headers.cookie ?? "")[ADMIN_CODE_COOKIE];
-    if (token && await verifyAdminCodeToken(token)) {
+    const accessMethod = token ? await getAdminAccessMethod(token) : null;
+    if (accessMethod) {
       const now = new Date();
       user = {
         id: 0,
         openId: "admin-code-session",
         name: "Administrateur",
         email: null,
-        loginMethod: "admin-code",
+        loginMethod: accessMethod,
         role: "admin",
         createdAt: now,
         updatedAt: now,
         lastSignedIn: now,
       };
+      const refreshedToken = accessMethod === "admin-passkey" ? await createAdminPasskeyToken() : await createAdminCodeToken();
+      opts.res.cookie(ADMIN_CODE_COOKIE, refreshedToken, { ...getSessionCookieOptions(opts.req), maxAge: 30 * 60 * 1000 });
     }
   }
 

@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { startLogin } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { Archive, BarChart3, Bell, Image, ListVideo, LogOut, Package, PanelLeft, Radio } from "lucide-react";
+import { Archive, BarChart3, Bell, Image, ListVideo, LogOut, Package, PanelLeft, Radio, ShieldCheck } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -35,6 +35,7 @@ const menuItems = [
   { icon: Image, label: "Communauté", path: "/admin/communaute" },
   { icon: Package, label: "Collection", path: "/admin/collection" },
   { icon: BarChart3, label: "Statistiques", path: "/admin/stats" },
+  { icon: ShieldCheck, label: "Sécurité", path: "/admin/securite" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";

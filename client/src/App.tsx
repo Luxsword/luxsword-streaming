@@ -12,6 +12,7 @@ import AdminPlaylists from "./pages/AdminPlaylists";
 import AdminCommunity from "./pages/AdminCommunity";
 import AdminCollection from "./pages/AdminCollection";
 import AdminStats from "./pages/AdminStats";
+import AdminSecurity from "./pages/AdminSecurity";
 import Playlist from "./pages/Playlist";
 import { AnnouncementsPage, ChannelsPage, FeaturedPage, PlaylistsPage, SearchPage } from "./pages/PublicPages";
 import CommunityPage from "./pages/Community";
@@ -41,6 +42,7 @@ function Router() {
       <Route path={"/admin/communaute"} component={AdminCommunity} />
       <Route path={"/admin/collection"} component={AdminCollection} />
       <Route path={"/admin/stats"} component={AdminStats} />
+      <Route path={"/admin/securite"} component={AdminSecurity} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

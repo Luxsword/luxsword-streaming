@@ -167,6 +167,7 @@ export const twitchUserCollections = mysqlTable("twitchUserCollections", {
 
 export const adminPasskeys = mysqlTable("adminPasskeys", {
   id: int("id").autoincrement().primaryKey(),
+  label: varchar("label", { length: 120 }).default("Appareil administrateur").notNull(),
   credentialId: varchar("credentialId", { length: 512 }).notNull().unique(),
   publicKey: text("publicKey").notNull(),
   counter: int("counter").default(0).notNull(),
