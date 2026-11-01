@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { appRouter } from "./routers";
-import { ADMIN_CODE_COOKIE } from "./_core/adminCode";
+import { ADMIN_CODE_COOKIE, createAdminPasskeyChallengeToken, createAdminPasskeyToken, verifyAdminCodeToken, verifyAdminPasskeyChallengeToken } from "./_core/adminCode";
 import type { TrpcContext } from "./_core/context";
 
 function createContext(): { ctx: TrpcContext; cookies: Array<{ name: string; value: string }>; clearedCookies: string[] } {
@@ -50,5 +50,17 @@ describe("auth.loginWithCode", () => {
     const caller = appRouter.createCaller(ctx);
     await expect(caller.auth.logoutCode()).resolves.toEqual({ success: true });
     expect(clearedCookies).toContain(ADMIN_CODE_COOKIE);
+  });
+
+  it("accepte uniquement un jeton passkey signé comme session administrateur", async () => {
+    const token = await createAdminPasskeyToken();
+    await expect(verifyAdminCodeToken(token)).resolves.toBe(true);
+    await expect(verifyAdminCodeToken("jeton-invalide")).resolves.toBe(false);
+  });
+
+  it("protège le défi WebAuthn par un jeton court signé", async () => {
+    const token = await createAdminPasskeyChallengeToken("challenge-test");
+    await expect(verifyAdminPasskeyChallengeToken(token)).resolves.toBe("challenge-test");
+    await expect(verifyAdminPasskeyChallengeToken("jeton-invalide")).resolves.toBeNull();
   });
 });

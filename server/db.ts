@@ -1,9 +1,34 @@
 import { and, asc, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users, collectionSettings, twitchChannelAuth, twitchUserCollections, twitchUserConnections } from "../drizzle/schema";
+import { adminPasskeys, announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users, collectionSettings, twitchChannelAuth, twitchUserCollections, twitchUserConnections } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
+
+export async function listAdminPasskeys() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(adminPasskeys).orderBy(asc(adminPasskeys.createdAt));
+}
+
+export async function getAdminPasskey(credentialId: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const rows = await db.select().from(adminPasskeys).where(eq(adminPasskeys.credentialId, credentialId)).limit(1);
+  return rows[0];
+}
+
+export async function saveAdminPasskey(input: { credentialId: string; publicKey: string; counter: number; transports?: string[] }) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(adminPasskeys).values({ credentialId: input.credentialId, publicKey: input.publicKey, counter: input.counter, transports: input.transports?.join(",") || null });
+}
+
+export async function updateAdminPasskeyCounter(credentialId: string, counter: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(adminPasskeys).set({ counter }).where(eq(adminPasskeys.credentialId, credentialId));
+}
 
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {

@@ -164,3 +164,13 @@ export const twitchUserCollections = mysqlTable("twitchUserCollections", {
   dailyPackCount: int("dailyPackCount").default(0).notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
+
+export const adminPasskeys = mysqlTable("adminPasskeys", {
+  id: int("id").autoincrement().primaryKey(),
+  credentialId: varchar("credentialId", { length: 512 }).notNull().unique(),
+  publicKey: text("publicKey").notNull(),
+  counter: int("counter").default(0).notNull(),
+  transports: text("transports"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});

@@ -148,6 +148,13 @@
       "when": 1792904998349,
       "tag": "0020_sloppy_nuke",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "5",
+      "when": 1793497923333,
+      "tag": "0021_famous_stellaris",
+      "breakpoints": true
     }
   ]
 }
