@@ -43,6 +43,7 @@ export const appRouter = router({
       const cookieOptions = getSessionCookieOptions(ctx.req);
       const token = await createAdminCodeToken();
       ctx.res.cookie(ADMIN_CODE_COOKIE, token, { ...cookieOptions, maxAge: 30 * 60 * 1000 });
+      await db.recordAdminLogin({ method: "code", label: "Code de secours" });
       return { success: true } as const;
     }),
     logoutCode: publicProcedure.mutation(({ ctx }) => {
@@ -53,6 +54,14 @@ export const appRouter = router({
     }),
     passkeyStatus: publicProcedure.query(async () => ({ registered: (await db.listAdminPasskeys()).length > 0 })),
     passkeyList: adminProcedure.query(() => db.listAdminPasskeys()),
+    loginHistory: adminProcedure.query(() => db.listAdminLoginEvents(50)),
+    revokeAllSessions: adminProcedure.mutation(async ({ ctx }) => {
+      await db.revokeAllAdminSessions();
+      const cookieOptions = getSessionCookieOptions(ctx.req);
+      ctx.res.clearCookie(ADMIN_CODE_COOKIE, { ...cookieOptions, maxAge: -1 });
+      ctx.res.clearCookie(ADMIN_PASSKEY_CHALLENGE_COOKIE, { ...cookieOptions, maxAge: -1 });
+      return { success: true } as const;
+    }),
     passkeyRegistrationOptions: adminProcedure.query(async ({ ctx }) => {
       const settings = webAuthnSettings(ctx.req);
       const credentials = await db.listAdminPasskeys();
@@ -80,6 +89,7 @@ export const appRouter = router({
       if (!verification.verified || !verification.registrationInfo) throw new TRPCError({ code: "UNAUTHORIZED", message: "La vérification biométrique a échoué." });
       const credential = verification.registrationInfo.credential;
       await db.saveAdminPasskey({ label: input.label, credentialId: credential.id, publicKey: Buffer.from(credential.publicKey).toString("base64url"), counter: credential.counter, transports: credential.transports });
+      await db.recordAdminLogin({ method: "passkey-added", label: input.label });
       ctx.res.clearCookie(ADMIN_PASSKEY_CHALLENGE_COOKIE, { ...getSessionCookieOptions(ctx.req), maxAge: -1 });
       return { success: true } as const;
     }),
@@ -110,6 +120,7 @@ export const appRouter = router({
       const verification = await verifyAuthenticationResponse({ response, expectedChallenge, expectedOrigin: settings.origin, expectedRPID: settings.rpID, requireUserVerification: true, credential: { id: stored.credentialId, publicKey: Uint8Array.from(Buffer.from(stored.publicKey, "base64url")), counter: stored.counter, transports: stored.transports?.split(",").filter(Boolean) } });
       if (!verification.verified) throw new TRPCError({ code: "UNAUTHORIZED", message: "La vérification biométrique a échoué." });
       await db.updateAdminPasskeyCounter(stored.credentialId, verification.authenticationInfo.newCounter);
+      await db.recordAdminLogin({ method: "passkey", label: stored.label });
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.cookie(ADMIN_CODE_COOKIE, await createAdminPasskeyToken(), { ...cookieOptions, maxAge: 30 * 60 * 1000 });
       ctx.res.clearCookie(ADMIN_PASSKEY_CHALLENGE_COOKIE, { ...cookieOptions, maxAge: -1 });

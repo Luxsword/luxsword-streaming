@@ -32,6 +32,7 @@ export const twitchRouter = router({
     const connection = await db.getTwitchUserConnection(twitchUserId);
     if (!connection) return { allowed: false as const, reason: "not_connected" as const, date: input.localDate, count: 0, limit: dailyPackLimit };
     const claimed = await db.claimTwitchUserPack({ twitchUserId, twitchLogin: connection.twitchLogin, localDate: input.localDate, limit: dailyPackLimit });
+    if (claimed.allowed) await db.recordPackOpening({ twitchUserId, twitchLogin: connection.twitchLogin, localDate: input.localDate });
     return claimed.allowed ? { ...claimed, limit: dailyPackLimit } : { ...claimed, reason: "limit_reached" as const, limit: dailyPackLimit };
   }),
   myCollection: publicProcedure.query(async ({ ctx }) => {
@@ -64,4 +65,5 @@ export const twitchRouter = router({
       return { twitchUserId: row.twitchUserId, twitchLogin: row.twitchLogin, inventory, totalCards: Object.values(inventory).reduce((sum, count) => sum + Number(count || 0), 0), updatedAt: row.updatedAt };
     });
   }),
+  packOpeningStats: adminProcedure.query(() => db.getPackOpeningStats()),
 });

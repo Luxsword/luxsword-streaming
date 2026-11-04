@@ -175,3 +175,23 @@ export const adminPasskeys = mysqlTable("adminPasskeys", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
+
+export const adminSecurityState = mysqlTable("adminSecurityState", {
+  id: int("id").primaryKey(),
+  sessionsRevokedAt: timestamp("sessionsRevokedAt"),
+});
+
+export const adminLoginEvents = mysqlTable("adminLoginEvents", {
+  id: int("id").autoincrement().primaryKey(),
+  method: varchar("method", { length: 32 }).notNull(),
+  label: varchar("label", { length: 120 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const packOpeningEvents = mysqlTable("packOpeningEvents", {
+  id: int("id").autoincrement().primaryKey(),
+  twitchUserId: varchar("twitchUserId", { length: 64 }).notNull(),
+  twitchLogin: varchar("twitchLogin", { length: 120 }).notNull(),
+  localDate: varchar("localDate", { length: 10 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});

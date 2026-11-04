@@ -192,4 +192,44 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain("backgroundImage: `url(${tome.backgroundImageUrl})`");
     expect(routerSource).toContain("backgroundImageUrl: z.string().max(2048)");
   });
+
+  it("célèbre la fin d’un tome et joue un son lors de la révélation", () => {
+    expect(collectionSource).toContain("TomeCompletionCelebration");
+    expect(collectionSource).toContain("playRevealSound(result)");
+    expect(collectionSource).toContain("setCompletionCelebration");
+    expect(cssSource).toContain(".tome-celebration-rays");
+  });
+
+  it("expose le journal admin et la révocation globale des sessions", () => {
+    const routerSource = readFileSync(resolve(process.cwd(), "server/routers.ts"), "utf8");
+    const contextSource = readFileSync(resolve(process.cwd(), "server/_core/context.ts"), "utf8");
+    const securitySource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminSecurity.tsx"), "utf8");
+    expect(routerSource).toContain("loginHistory: adminProcedure.query");
+    expect(routerSource).toContain("revokeAllSessions: adminProcedure.mutation");
+    expect(contextSource).toContain("getAdminSessionsRevokedAt");
+    expect(securitySource).toContain("Déconnecter tous les appareils");
+    expect(securitySource).toContain("Dernières connexions");
+  });
+
+  it("journalise les ouvertures Twitch et affiche leurs statistiques", () => {
+    const twitchSource = readFileSync(resolve(process.cwd(), "server/routers/twitch.ts"), "utf8");
+    const dbSource = readFileSync(resolve(process.cwd(), "server/db.ts"), "utf8");
+    const statsSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminStats.tsx"), "utf8");
+    expect(twitchSource).toContain("recordPackOpening");
+    expect(twitchSource).toContain("packOpeningStats");
+    expect(dbSource).toContain("getPackOpeningStats");
+    expect(statsSource).toContain("Ouvertures de packs");
+  });
+
+  it("prépare les contenus récents, l’export CSV et les vidéos externes", () => {
+    const homeSource = readFileSync(resolve(process.cwd(), "client/src/pages/Home.tsx"), "utf8");
+    const replaySource = readFileSync(resolve(process.cwd(), "client/src/pages/Replays.tsx"), "utf8");
+    const adminCollectionSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
+    const announcementSource = readFileSync(resolve(process.cwd(), "client/src/pages/PublicPages.tsx"), "utf8");
+    expect(homeSource).toContain("Nouveau");
+    expect(replaySource).toContain("Nouveau");
+    expect(adminCollectionSource).toContain("exportLogs");
+    expect(adminCollectionSource).toContain("TomeLayoutPreview");
+    expect(announcementSource).toContain("getExternalEmbedUrl");
+  });
 });

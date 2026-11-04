@@ -1,9 +1,10 @@
 import type { CreateExpressContextOptions } from "@trpc/server/adapters/express";
 import { parse } from "cookie";
 import type { User } from "../../drizzle/schema";
-import { ADMIN_CODE_COOKIE, createAdminCodeToken, createAdminPasskeyToken, getAdminAccessMethod } from "./adminCode";
+import { ADMIN_CODE_COOKIE, createAdminCodeToken, createAdminPasskeyToken, getAdminAccessMethod, getAdminTokenIssuedAt } from "./adminCode";
 import { getSessionCookieOptions } from "./cookies";
 import { sdk } from "./sdk";
+import * as db from "../db";
 
 export type TrpcContext = {
   req: CreateExpressContextOptions["req"];
@@ -26,7 +27,10 @@ export async function createContext(
   if (!user) {
     const token = parse(opts.req.headers.cookie ?? "")[ADMIN_CODE_COOKIE];
     const accessMethod = token ? await getAdminAccessMethod(token) : null;
-    if (accessMethod) {
+    const issuedAt = token ? await getAdminTokenIssuedAt(token) : null;
+    const revokedAt = accessMethod ? await db.getAdminSessionsRevokedAt() : null;
+    const revoked = Boolean(revokedAt && issuedAt && issuedAt * 1000 <= revokedAt.getTime());
+    if (accessMethod && !revoked) {
       const now = new Date();
       user = {
         id: 0,

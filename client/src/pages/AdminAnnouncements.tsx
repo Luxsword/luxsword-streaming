@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
-import { AnnouncementImage, getAnnouncementImages } from "@shared/replays";
+import { AnnouncementImage, getAnnouncementImages, getExternalReplay } from "@shared/replays";
 
 type AnnouncementMedia = { url: string; key?: string | null };
 type AnnouncementForm = { title: string; content: string; images: AnnouncementImage[]; videos: AnnouncementMedia[]; status: "draft" | "published"; isPinned: boolean; isFeatured: boolean };
@@ -54,7 +54,7 @@ export default function AdminAnnouncements() {
 
   const onVideos = async (event: ChangeEvent<HTMLInputElement>) => { const files = Array.from(event.target.files ?? []); if (!files.length) return; setUploadingVideos(true); try { const uploaded = await Promise.all(files.map(uploadAnnouncementVideo)); setForm(current => ({ ...current, videos: [...current.videos, ...uploaded] })); toast.success(`${uploaded.length} vidéo${uploaded.length > 1 ? "s" : ""} ajoutée${uploaded.length > 1 ? "s" : ""}.`); } catch (error) { toast.error(error instanceof Error ? error.message : "L’envoi des vidéos a échoué."); } finally { setUploadingVideos(false); event.target.value = ""; } };
 
-  const addVideoUrl = () => { const url = videoUrl.trim(); if (!/^https:\/\//i.test(url)) { toast.error("Utilise une URL HTTPS de fichier vidéo direct."); return; } setForm(current => ({ ...current, videos: [...current.videos, { url }] })); setVideoUrl(""); };
+  const addVideoUrl = () => { const url = videoUrl.trim(); if (!/^https:\/\//i.test(url) || (!getExternalReplay(url) && !/\.(mp4|webm|mov)(\?.*)?$/i.test(url))) { toast.error("Utilise un lien YouTube, Twitch ou une URL HTTPS de fichier vidéo direct."); return; } setForm(current => ({ ...current, videos: [...current.videos, { url }] })); setVideoUrl(""); };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();

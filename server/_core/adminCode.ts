@@ -62,3 +62,12 @@ export async function getAdminAccessMethod(token: string): Promise<"admin-code" 
     return null;
   }
 }
+
+export async function getAdminTokenIssuedAt(token: string): Promise<number | null> {
+  try {
+    const { payload } = await jwtVerify(token, jwtSecret());
+    return typeof payload.iat === "number" ? payload.iat : null;
+  } catch {
+    return null;
+  }
+}

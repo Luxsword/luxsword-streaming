@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { adminPasskeys, announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, playlistReplays, playlists, replays, users, collectionSettings, twitchChannelAuth, twitchUserCollections, twitchUserConnections } from "../drizzle/schema";
+import { adminLoginEvents, adminPasskeys, adminSecurityState, announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, packOpeningEvents, playlistReplays, playlists, replays, users, collectionSettings, twitchChannelAuth, twitchUserCollections, twitchUserConnections } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -40,6 +40,50 @@ export async function updateAdminPasskeyCounter(credentialId: string, counter: n
   const db = await getDb();
   if (!db) return;
   await db.update(adminPasskeys).set({ counter }).where(eq(adminPasskeys.credentialId, credentialId));
+}
+
+export async function recordAdminLogin(input: { method: "code" | "passkey" | "passkey-added"; label?: string | null }) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(adminLoginEvents).values({ method: input.method, label: input.label?.trim().slice(0, 120) || null });
+}
+
+export async function listAdminLoginEvents(limit = 30) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(adminLoginEvents).orderBy(desc(adminLoginEvents.createdAt)).limit(Math.min(Math.max(limit, 1), 100));
+}
+
+export async function getAdminSessionsRevokedAt() {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db.select().from(adminSecurityState).where(eq(adminSecurityState.id, 1)).limit(1);
+  return rows[0]?.sessionsRevokedAt ?? null;
+}
+
+export async function revokeAllAdminSessions() {
+  const db = await getDb();
+  if (!db) return;
+  const now = new Date();
+  await db.insert(adminSecurityState).values({ id: 1, sessionsRevokedAt: now }).onDuplicateKeyUpdate({ set: { sessionsRevokedAt: now } });
+}
+
+export async function recordPackOpening(input: { twitchUserId: string; twitchLogin: string; localDate: string }) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(packOpeningEvents).values(input);
+}
+
+export async function getPackOpeningStats() {
+  const db = await getDb();
+  if (!db) return { totalOpenings: 0, uniqueUsers: 0, todayOpenings: 0, daily: [] as Array<{ localDate: string; openings: number }> };
+  const [totals, dailyRows] = await Promise.all([
+    db.select({ totalOpenings: sql<number>`COUNT(*)`, uniqueUsers: sql<number>`COUNT(DISTINCT ${packOpeningEvents.twitchUserId})` }).from(packOpeningEvents),
+    db.select({ localDate: packOpeningEvents.localDate, openings: sql<number>`COUNT(*)` }).from(packOpeningEvents).groupBy(packOpeningEvents.localDate).orderBy(desc(packOpeningEvents.localDate)).limit(14),
+  ]);
+  const today = new Date();
+  const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  return { totalOpenings: Number(totals[0]?.totalOpenings ?? 0), uniqueUsers: Number(totals[0]?.uniqueUsers ?? 0), todayOpenings: Number(dailyRows.find(row => row.localDate === todayKey)?.openings ?? 0), daily: dailyRows.map(row => ({ localDate: row.localDate, openings: Number(row.openings) })) };
 }
 
 export async function getDb() {
