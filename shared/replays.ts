@@ -18,6 +18,7 @@ export type AnnouncementImage = {
 export type AnnouncementVideo = {
   url: string;
   key?: string | null;
+  thumbnailUrl?: string | null;
 };
 
 export type ExternalReplay =
@@ -103,7 +104,7 @@ export function getAnnouncementVideos(storedVideos?: string | null): Announcemen
   try {
     const parsed = JSON.parse(storedVideos) as unknown;
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((item): item is AnnouncementVideo => Boolean(item && typeof item === "object" && typeof (item as Partial<AnnouncementVideo>).url === "string" && isSafeMediaUrl((item as Partial<AnnouncementVideo>).url!)));
+    return parsed.filter((item): item is AnnouncementVideo => Boolean(item && typeof item === "object" && typeof (item as Partial<AnnouncementVideo>).url === "string" && isSafeMediaUrl((item as Partial<AnnouncementVideo>).url!) && (!(item as Partial<AnnouncementVideo>).thumbnailUrl || isSafeMediaUrl((item as Partial<AnnouncementVideo>).thumbnailUrl!))));
   } catch {
     return [];
   }

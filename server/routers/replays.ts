@@ -12,6 +12,7 @@ const mediaUrl = z
 
 const replayInput = z.object({
   title: z.string().trim().min(3).max(180),
+  game: z.string().trim().max(180).nullable().optional(),
   description: z.string().trim().max(5000).nullable().optional(),
   thumbnailUrl: mediaUrl.nullable().optional(),
   thumbnailKey: z.string().max(512).nullable().optional(),
@@ -55,6 +56,7 @@ export const replayRouter = router({
     const sortOrder = await db.getNextReplaySortOrder();
     const replayId = await db.createReplay({
       ...replay,
+      game: input.game?.trim() || null,
       slug: createSlug(input.title),
       description: input.description || null,
       thumbnailUrl: input.thumbnailUrl || null,
@@ -79,6 +81,7 @@ export const replayRouter = router({
       const isPublicSelection = replay.status === "published";
       await db.updateReplay(input.id, {
         ...replay,
+        game: replay.game?.trim() || null,
         description: replay.description || null,
         thumbnailUrl: replay.thumbnailUrl || null,
         thumbnailKey: replay.thumbnailKey || null,

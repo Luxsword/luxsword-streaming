@@ -193,6 +193,58 @@ describe("animation du pack", () => {
     expect(routerSource).toContain("backgroundImageUrl: z.string().max(2048)");
   });
 
+  it("corrige les doublons d’emplacement dès la saisie et protège les changements non enregistrés", () => {
+    const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
+    expect(adminSource).toContain("L’emplacement était déjà utilisé");
+    expect(adminSource).toContain("const isDirty = cards !== null");
+    expect(adminSource).toContain("beforeunload");
+    expect(adminSource).toContain("Rechercher une carte ou un rang");
+  });
+
+  it("expose les vues par période et les classements Collection dans les statistiques", () => {
+    const dbSource = readFileSync(resolve(process.cwd(), "server/db.ts"), "utf8");
+    const statsSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminStats.tsx"), "utf8");
+    expect(dbSource).toContain("replayViewEvents");
+    expect(dbSource).toContain("last24Hours");
+    expect(dbSource).toContain("topCards");
+    expect(dbSource).toContain("topCollectors");
+    expect(statsSource).toContain("Vues · 24 heures");
+    expect(statsSource).toContain("Cartes les plus obtenues");
+    expect(statsSource).toContain("Collections les plus avancées");
+  });
+
+  it("permet de trier et filtrer le catalogue avec une progression de lecture", () => {
+    const replaySource = readFileSync(resolve(process.cwd(), "client/src/pages/Replays.tsx"), "utf8");
+    expect(replaySource).toContain("Plus vues");
+    expect(replaySource).toContain("Toutes qualités");
+    expect(replaySource).toContain("Toutes playlists");
+    expect(replaySource).toContain("replayProgressStorageKey");
+    expect(replaySource).toContain("progressSeconds");
+  });
+
+  it("gère les annonces actives, programmées, ordonnées et miniaturées", () => {
+    const schemaSource = readFileSync(resolve(process.cwd(), "drizzle/schema.ts"), "utf8");
+    const routerSource = readFileSync(resolve(process.cwd(), "server/routers/content.ts"), "utf8");
+    const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminAnnouncements.tsx"), "utf8");
+    const dbSource = readFileSync(resolve(process.cwd(), "server/db.ts"), "utf8");
+    expect(schemaSource).toContain("isActive: int(\"isActive\")");
+    expect(schemaSource).toContain("scheduledAt: timestamp(\"scheduledAt\")");
+    expect(routerSource).toContain("scheduledAt: z.coerce.date()");
+    expect(routerSource).toContain("thumbnailUrl: z.string().max(2048)");
+    expect(adminSource).toContain("Publication programmée");
+    expect(adminSource).toContain("moveImage");
+    expect(adminSource).toContain("moveVideo");
+    expect(dbSource).toContain("announcements.scheduledAt");
+  });
+
+  it("propose un profil Collection synchronisé avec Twitch", () => {
+    const appSource = readFileSync(resolve(process.cwd(), "client/src/App.tsx"), "utf8");
+    const profileSource = readFileSync(resolve(process.cwd(), "client/src/pages/CollectionProfile.tsx"), "utf8");
+    expect(appSource).toContain("/collection/profil");
+    expect(profileSource).toContain("trpc.twitch.myCollection.useQuery");
+    expect(profileSource).toContain("@{status.data.login}");
+    expect(profileSource).toContain("Cartes uniques");
+  });
   it("célèbre la fin d’un tome et joue un son lors de la révélation", () => {
     expect(collectionSource).toContain("TomeCompletionCelebration");
     expect(collectionSource).toContain("playRevealSound(result)");

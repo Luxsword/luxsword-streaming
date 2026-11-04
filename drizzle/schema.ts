@@ -29,6 +29,7 @@ export const replays = mysqlTable("replays", {
   id: int("id").autoincrement().primaryKey(),
   slug: varchar("slug", { length: 180 }).notNull().unique(),
   title: varchar("title", { length: 180 }).notNull(),
+  game: varchar("game", { length: 180 }),
   description: text("description"),
   thumbnailUrl: varchar("thumbnailUrl", { length: 2048 }),
   thumbnailKey: varchar("thumbnailKey", { length: 512 }),
@@ -51,6 +52,12 @@ export const replays = mysqlTable("replays", {
 
 export type Replay = typeof replays.$inferSelect;
 export type InsertReplay = typeof replays.$inferInsert;
+
+export const replayViewEvents = mysqlTable("replayViewEvents", {
+  id: int("id").autoincrement().primaryKey(),
+  replayId: int("replayId").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
 
 export const playlists = mysqlTable("playlists", {
   id: int("id").autoincrement().primaryKey(),
@@ -84,6 +91,8 @@ export const announcements = mysqlTable("announcements", {
   status: mysqlEnum("status", ["draft", "published"]).default("draft").notNull(),
   isPinned: int("isPinned").default(0).notNull(),
   isFeatured: int("isFeatured").default(0).notNull(),
+  isActive: int("isActive").default(1).notNull(),
+  scheduledAt: timestamp("scheduledAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

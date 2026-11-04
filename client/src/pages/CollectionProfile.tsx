@@ -1,0 +1,26 @@
+import { Link } from "wouter";
+import { ArrowLeft, Crown, Package, Trophy } from "lucide-react";
+import PublicHeader from "@/components/PublicHeader";
+import LoadingLogo from "@/components/LoadingLogo";
+import { trpc } from "@/lib/trpc";
+
+type Card = { id?: string; name: string; rank: string; imageUrl: string; position?: number };
+type Tome = { id: string; title: string; cardKeys: string[]; completionReward?: { name: string; imageUrl: string } | null };
+
+export default function CollectionProfile() {
+  const status = trpc.twitch.userStatus.useQuery();
+  const collection = trpc.twitch.myCollection.useQuery();
+  const configQuery = trpc.collection.getConfig.useQuery();
+  if (status.isLoading || collection.isLoading || configQuery.isLoading) return <div className="min-h-screen bg-black"><PublicHeader /><LoadingLogo label="Chargement du profil Collection…" fullScreen /></div>;
+  if (!status.data?.connected) return <div className="min-h-screen bg-background text-foreground"><PublicHeader /><main className="container py-20"><div className="mx-auto max-w-xl border border-white/15 bg-card p-8 text-center"><Crown className="mx-auto h-8 w-8 text-amber-200" /><h1 className="mt-5 text-3xl font-extrabold tracking-[-.05em]">Profil Collection Twitch</h1><p className="mt-3 text-sm leading-6 text-zinc-400">Connecte ton compte Twitch depuis la page Collection pour afficher ton profil et synchroniser tes cartes.</p><Link href="/collection" className="mt-7 inline-flex items-center gap-2 bg-white px-5 py-3 font-mono text-[10px] uppercase tracking-[.13em] text-black"><ArrowLeft className="h-4 w-4" />Aller à la Collection</Link></div></main></div>;
+  const inventory = collection.data?.inventory ?? {};
+  const config = configQuery.data as { cards?: Card[]; tomes?: Tome[] } | undefined;
+  const cards = config?.cards ?? [];
+  const tomes = config?.tomes ?? [];
+  const owned = cards.filter(card => Number(inventory[card.id ?? `${card.rank}:${card.imageUrl}`] ?? 0) > 0).length;
+  const totalCopies = Object.values(inventory).reduce((sum, count) => sum + Number(count || 0), 0);
+  const cardKey = (card: Card) => card.id ?? `${card.rank}:${card.imageUrl}`;
+  return <div className="min-h-screen bg-background text-foreground"><PublicHeader /><main className="container pb-20 pt-10 sm:pt-14"><header className="border-b border-white/10 pb-8"><p className="font-mono text-[10px] uppercase tracking-[.18em] text-amber-200">Profil Collection</p><h1 className="mt-3 text-4xl font-extrabold tracking-[-.065em] sm:text-6xl">@{status.data.login}</h1><p className="mt-3 text-sm text-zinc-400">Inventaire synchronisé avec ton compte Twitch.</p></header><section className="mt-8 grid gap-4 sm:grid-cols-3"><Metric icon={<Trophy />} label="Cartes uniques" value={`${owned} / ${cards.length}`} /><Metric icon={<Package />} label="Cartes obtenues" value={String(totalCopies)} /><Metric icon={<Crown />} label="Tomes" value={`${tomes.filter(tome => tome.cardKeys.length > 0 && tome.cardKeys.every(key => Number(inventory[key] ?? 0) > 0)).length} / ${tomes.length}`} /></section><section className="mt-8 grid gap-4 md:grid-cols-2">{tomes.map(tome => { const tomeOwned = tome.cardKeys.filter(key => Number(inventory[key] ?? 0) > 0).length; const percent = tome.cardKeys.length ? tomeOwned / tome.cardKeys.length * 100 : 0; return <article key={tome.id} className="border border-white/10 bg-card p-5"><div className="flex items-center justify-between gap-3"><h2 className="text-xl font-bold">{tome.title}</h2><span className="font-mono text-xs text-amber-200">{tomeOwned}/{tome.cardKeys.length}</span></div><div className="mt-4 h-2 bg-white/10"><div className="h-full bg-amber-200" style={{ width: `${percent}%` }} /></div><p className="mt-3 font-mono text-[10px] uppercase tracking-[.12em] text-muted-foreground">{Math.round(percent)} % complété</p></article>; })}</section><section className="mt-8 border border-white/10 bg-card p-5 sm:p-7"><h2 className="text-2xl font-bold">Dernières cartes obtenues</h2><div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">{cards.filter(card => Number(inventory[cardKey(card)] ?? 0) > 0).slice(0, 12).map(card => <div key={cardKey(card)} className="overflow-hidden border border-white/10 bg-black/20"><img src={card.imageUrl} alt={card.name} loading="lazy" className="aspect-[2/3] w-full object-cover" /><p className="truncate p-2 text-xs font-semibold">{card.name}</p><p className="px-2 pb-2 font-mono text-[10px] text-zinc-500">×{inventory[cardKey(card)]}</p></div>)}</div></section></main></div>;
+}
+
+function Metric({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) { return <div className="border border-white/10 bg-card p-5"><div className="flex items-center gap-2 text-amber-200">{icon}<span className="font-mono text-[10px] uppercase tracking-[.14em] text-muted-foreground">{label}</span></div><p className="mt-4 text-3xl font-extrabold tracking-[-.06em]">{value}</p></div>; }

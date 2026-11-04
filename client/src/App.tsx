@@ -17,6 +17,7 @@ import Playlist from "./pages/Playlist";
 import { AnnouncementsPage, ChannelsPage, FeaturedPage, PlaylistsPage, SearchPage } from "./pages/PublicPages";
 import CommunityPage from "./pages/Community";
 import CollectionPage from "./pages/Collection";
+import CollectionProfile from "./pages/CollectionProfile";
 import Replays from "./pages/Replays";
 import Watch from "./pages/Watch";
 
@@ -30,6 +31,7 @@ function Router() {
       <Route path={"/rediffusions"} component={Replays} />
       <Route path={"/playlists"} component={PlaylistsPage} />
       <Route path={"/collection"} component={CollectionPage} />
+      <Route path={"/collection/profil"} component={CollectionProfile} />
       <Route path={"/mes-chaines"} component={ChannelsPage} />
       <Route path={"/communaute"} component={CommunityPage} />
       <Route path={"/recherche"} component={SearchPage} />

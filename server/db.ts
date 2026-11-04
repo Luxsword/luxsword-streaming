@@ -1,6 +1,6 @@
-import { and, asc, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, isNull, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { adminLoginEvents, adminPasskeys, adminSecurityState, announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, packOpeningEvents, playlistReplays, playlists, replays, users, collectionSettings, twitchChannelAuth, twitchUserCollections, twitchUserConnections } from "../drizzle/schema";
+import { adminLoginEvents, adminPasskeys, adminSecurityState, announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, packOpeningEvents, playlistReplays, playlists, replayViewEvents, replays, users, collectionSettings, twitchChannelAuth, twitchUserCollections, twitchUserConnections } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -151,7 +151,10 @@ export async function getPublishedReplayBySlug(slug: string) {
 export async function incrementReplayViews(id: number) {
   const db = await getDb();
   if (!db) return;
-  await db.update(replays).set({ views: sql`COALESCE(${replays.views}, 0) + 1` }).where(eq(replays.id, id));
+  await db.transaction(async transaction => {
+    await transaction.update(replays).set({ views: sql`COALESCE(${replays.views}, 0) + 1` }).where(eq(replays.id, id));
+    await transaction.insert(replayViewEvents).values({ replayId: id });
+  });
 }
 
 export async function listAllReplays() {
@@ -173,9 +176,18 @@ export async function createReplay(replay: InsertReplay) {
 
 export async function getAdminReplayStats() {
   const db = await getDb();
-  if (!db) return { replayCount: 0, totalViews: 0, topReplays: [] };
+  if (!db) return { replayCount: 0, totalViews: 0, topReplays: [], periodViews: { last24Hours: 0, last7Days: 0, last30Days: 0 }, topCards: [], topCollectors: [] };
   const rows = await db.select({ id: replays.id, title: replays.title, slug: replays.slug, views: replays.views, publishedAt: replays.publishedAt }).from(replays).where(eq(replays.status, "published")).orderBy(desc(replays.views), desc(replays.publishedAt));
-  return { replayCount: rows.length, totalViews: rows.reduce((sum, row) => sum + (row.views ?? 0), 0), topReplays: rows.slice(0, 10) };
+  const now = Date.now();
+  const [last24Hours, last7Days, last30Days, collections] = await Promise.all([
+    db.select({ count: sql<number>`COUNT(*)` }).from(replayViewEvents).where(gte(replayViewEvents.createdAt, new Date(now - 24 * 60 * 60 * 1000))),
+    db.select({ count: sql<number>`COUNT(*)` }).from(replayViewEvents).where(gte(replayViewEvents.createdAt, new Date(now - 7 * 24 * 60 * 60 * 1000))),
+    db.select({ count: sql<number>`COUNT(*)` }).from(replayViewEvents).where(gte(replayViewEvents.createdAt, new Date(now - 30 * 24 * 60 * 60 * 1000))),
+    db.select({ twitchLogin: twitchUserCollections.twitchLogin, inventoryJson: twitchUserCollections.inventoryJson, updatedAt: twitchUserCollections.updatedAt }).from(twitchUserCollections).orderBy(desc(twitchUserCollections.updatedAt)),
+  ]);
+  const cardCounts = new Map<string, number>();
+  const topCollectors = collections.map(collection => { let inventory: Record<string, number> = {}; try { inventory = JSON.parse(collection.inventoryJson) as Record<string, number>; } catch { inventory = {}; } const uniqueCards = Object.values(inventory).filter(count => Number(count) > 0).length; const totalCards = Object.values(inventory).reduce((sum, count) => sum + Math.max(0, Number(count) || 0), 0); Object.entries(inventory).forEach(([key, count]) => cardCounts.set(key, (cardCounts.get(key) ?? 0) + Math.max(0, Number(count) || 0))); return { twitchLogin: collection.twitchLogin, uniqueCards, totalCards, updatedAt: collection.updatedAt }; }).sort((a, b) => b.uniqueCards - a.uniqueCards || b.totalCards - a.totalCards).slice(0, 10);
+  return { replayCount: rows.length, totalViews: rows.reduce((sum, row) => sum + (row.views ?? 0), 0), topReplays: rows.slice(0, 10), periodViews: { last24Hours: Number(last24Hours[0]?.count ?? 0), last7Days: Number(last7Days[0]?.count ?? 0), last30Days: Number(last30Days[0]?.count ?? 0) }, topCards: Array.from(cardCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([cardKey, count]) => ({ cardKey, count })), topCollectors };
 }
 
 export async function getNextReplaySortOrder() {
@@ -350,7 +362,7 @@ export async function setReplayPlaylists(replayId: number, playlistIds: number[]
 export async function listPublishedAnnouncements() {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(announcements).where(eq(announcements.status, "published")).orderBy(desc(announcements.createdAt));
+  return db.select().from(announcements).where(and(eq(announcements.status, "published"), eq(announcements.isActive, 1), or(isNull(announcements.scheduledAt), sql`${announcements.scheduledAt} <= NOW()`))).orderBy(desc(announcements.createdAt));
 }
 
 export async function listAllAnnouncements() {
