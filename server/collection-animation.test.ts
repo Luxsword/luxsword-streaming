@@ -144,14 +144,13 @@ describe("animation du pack", () => {
     expect(routerSource).toContain("completionReward: z.object");
   });
 
-  it("déclenche la récompense surprise depuis le bouton du pack", () => {
-    expect(collectionSource).toContain('const rewardReady = Boolean');
-    expect(collectionSource).toContain('Vous avez une récompense');
-    expect(collectionSource).toContain('Ouvrir et découvrir la récompense');
-    expect(collectionSource).toContain('result: "reward" as const');
-    expect(collectionSource).toContain('db-reveal-reward');
-    expect(cssSource).toContain('@keyframes db-reward-summon');
-    expect(cssSource).toContain('.pack-screen-reward');
+  it("débloque la récompense uniquement après la complétion du tome", () => {
+    expect(collectionSource).toContain('const completedTome = config.tomes.find');
+    expect(collectionSource).toContain('tome.cardKeys.every(key => (inventory[key] ?? 0) > 0)');
+    expect(collectionSource).toContain('Tome terminé ! Récompense');
+    expect(collectionSource).toContain('const drawn = roll(config.drops, config.cards, selectedPack);');
+    expect(collectionSource).not.toContain('const rewardReady = Boolean');
+    expect(collectionSource).not.toContain('result: "reward" as const');
   });
 
   it("affiche les cartes obtenues et verrouillées du tome", () => {
