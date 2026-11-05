@@ -45,6 +45,7 @@ export const replays = mysqlTable("replays", {
   status: mysqlEnum("status", ["draft", "published"]).default("draft").notNull(),
   isPinned: int("isPinned").default(0).notNull(),
   isFeatured: int("isFeatured").default(0).notNull(),
+  scheduledAt: timestamp("scheduledAt"),
   publishedAt: timestamp("publishedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),

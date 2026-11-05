@@ -147,10 +147,11 @@ describe("animation du pack", () => {
   it("débloque la récompense uniquement après la complétion du tome", () => {
     expect(collectionSource).toContain('const completedTome = config.tomes.find');
     expect(collectionSource).toContain('tome.cardKeys.every(key => (inventory[key] ?? 0) > 0)');
-    expect(collectionSource).toContain('Tome terminé ! Récompense');
-    expect(collectionSource).toContain('const drawn = roll(config.drops, config.cards, selectedPack);');
+    expect(collectionSource).toContain('Une récompense vous attend dans la Collection.');
+    expect(collectionSource).toContain('const rewardToReveal = pendingReward');
+    expect(collectionSource).toContain('result: "reward" as Result');
+    expect(collectionSource).toContain('window.localStorage.removeItem(pendingRewardKey)');
     expect(collectionSource).not.toContain('const rewardReady = Boolean');
-    expect(collectionSource).not.toContain('result: "reward" as const');
   });
 
   it("affiche les cartes obtenues et verrouillées du tome", () => {
@@ -283,5 +284,25 @@ describe("animation du pack", () => {
     expect(adminCollectionSource).toContain("exportLogs");
     expect(adminCollectionSource).toContain("TomeLayoutPreview");
     expect(announcementSource).toContain("getExternalEmbedUrl");
+  });
+
+  it("programme les rediffusions et confirme leur publication", () => {
+    const schemaSource = readFileSync(resolve(process.cwd(), "drizzle/schema.ts"), "utf8");
+    const routerSource = readFileSync(resolve(process.cwd(), "server/routers/replays.ts"), "utf8");
+    const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/Admin.tsx"), "utf8");
+    const dbSource = readFileSync(resolve(process.cwd(), "server/db.ts"), "utf8");
+    expect(schemaSource).toContain('scheduledAt: timestamp("scheduledAt")');
+    expect(routerSource).toContain("scheduledAt: z.coerce.date()");
+    expect(adminSource).toContain("Programmer la publication");
+    expect(adminSource).toContain("Rediffusion programmée");
+    expect(dbSource).toContain("replays.scheduledAt");
+  });
+
+  it("met en scène la découpe et l’extraction avant le reveal", () => {
+    expect(collectionSource).toContain('stage: "logo" | "pack" | "cut" | "extract" | "charge" | "burst"');
+    expect(collectionSource).toContain("Découpe du pack");
+    expect(collectionSource).toContain("La carte sort du pack");
+    expect(cssSource).toContain("pack-card-extract");
+    expect(collectionSource).toContain("Récompense disponible");
   });
 });

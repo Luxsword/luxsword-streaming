@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, gte, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, isNull, lte, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { adminLoginEvents, adminPasskeys, adminSecurityState, announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, packOpeningEvents, playlistReplays, playlists, replayViewEvents, replays, users, collectionSettings, twitchChannelAuth, twitchUserCollections, twitchUserConnections } from "../drizzle/schema";
 import { ENV } from "./_core/env";
@@ -131,13 +131,13 @@ export async function getUserByOpenId(openId: string) {
 export async function listPublishedReplays() {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(replays).where(eq(replays.status, "published")).orderBy(desc(replays.sortOrder), desc(replays.publishedAt), desc(replays.createdAt));
+  return db.select().from(replays).where(and(eq(replays.status, "published"), or(isNull(replays.scheduledAt), lte(replays.scheduledAt, new Date())))).orderBy(desc(replays.sortOrder), desc(replays.publishedAt), desc(replays.createdAt));
 }
 
 export async function listFeaturedReplays() {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(replays).where(and(eq(replays.status, "published"), eq(replays.isFeatured, 1))).orderBy(desc(replays.sortOrder), desc(replays.publishedAt), desc(replays.createdAt));
+  return db.select().from(replays).where(and(eq(replays.status, "published"), eq(replays.isFeatured, 1), or(isNull(replays.scheduledAt), lte(replays.scheduledAt, new Date())))).orderBy(desc(replays.sortOrder), desc(replays.publishedAt), desc(replays.createdAt));
 }
 
 export async function getPublishedReplayBySlug(slug: string) {
@@ -145,7 +145,7 @@ export async function getPublishedReplayBySlug(slug: string) {
   if (!db) return null;
   const result = await db.select().from(replays).where(eq(replays.slug, slug)).limit(1);
   const replay = result[0];
-  return replay?.status === "published" ? replay : null;
+  return replay?.status === "published" && (!replay.scheduledAt || replay.scheduledAt <= new Date()) ? replay : null;
 }
 
 export async function incrementReplayViews(id: number) {

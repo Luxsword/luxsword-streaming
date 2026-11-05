@@ -30,6 +30,7 @@ const replayInput = z.object({
   status: z.enum(["draft", "published"]),
   isPinned: z.boolean().default(false),
   isFeatured: z.boolean().default(false),
+  scheduledAt: z.coerce.date().nullable().optional(),
   playlistIds: z.array(z.number().int().positive()).max(100).default([]),
 });
 
@@ -68,6 +69,7 @@ export const replayRouter = router({
       isPinned: isPublicSelection && isPinned ? 1 : 0,
       isFeatured: isPublicSelection && isFeatured ? 1 : 0,
       publishedAt: input.status === "published" ? new Date() : null,
+      scheduledAt: input.scheduledAt ?? null,
     });
     await db.setReplayPlaylists(replayId, playlistIds);
     if (isPublicSelection && isPinned) await db.setContentHighlight("replay", replayId, "pinned");
@@ -92,6 +94,7 @@ export const replayRouter = router({
         isPinned: isPublicSelection && isPinned ? 1 : 0,
         isFeatured: isPublicSelection && isFeatured ? 1 : 0,
         publishedAt: replay.status === "published" ? new Date() : undefined,
+        scheduledAt: replay.scheduledAt ?? null,
       });
       await db.setReplayPlaylists(input.id, playlistIds);
       if (isPublicSelection && isPinned) await db.setContentHighlight("replay", input.id, "pinned");
