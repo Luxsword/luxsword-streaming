@@ -28,7 +28,7 @@ describe("animation du pack", () => {
   });
 
   it("contient entièrement l’image du pack dans son cadre", () => {
-    expect(collectionSource).toContain('className="block h-full w-full scale-[1.28] object-cover transition-transform duration-300"');
+    expect(collectionSource).toContain('className="block h-full w-full bg-black object-contain p-1 transition-transform duration-300"');
     expect(collectionSource).not.toContain('absolute inset-1 overflow-hidden bg-black');
     expect(collectionSource).not.toContain('pack-luxsword-dore_a1399838.png" alt="Pack Luxsword_ noir et doré" className="absolute inset-0 h-full w-full object-cover"');
   });
@@ -298,11 +298,11 @@ describe("animation du pack", () => {
     expect(dbSource).toContain("replays.scheduledAt");
   });
 
-  it("met en scène la découpe et l’extraction avant le reveal", () => {
-    expect(collectionSource).toContain('stage: "logo" | "pack" | "cut" | "extract" | "charge" | "burst"');
-    expect(collectionSource).toContain("Découpe du pack");
-    expect(collectionSource).toContain("La carte sort du pack");
-    expect(cssSource).toContain("pack-card-extract");
+  it("conserve l’ancienne animation avec un pack lisible et un bouton Skip", () => {
+    expect(collectionSource).toContain('stage: "logo" | "pack" | "charge" | "burst"');
+    expect(collectionSource).toContain("Passer l’animation");
+    expect(collectionSource).toContain("top-[18%] border-t-2 border-dashed");
+    expect(collectionSource).toContain("object-contain p-1");
     expect(collectionSource).toContain("Récompense disponible");
   });
 });
