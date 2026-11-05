@@ -7,7 +7,7 @@ export default function LoadingLogo({ label = "Chargement…", fullScreen = fals
   return (
     <div className={`flex flex-col items-center justify-center text-center ${fullScreen ? "min-h-[calc(100vh-74px)]" : "py-14"}`} role="status" aria-live="polite">
       <img
-        src="/manus-storage/luxsword-logo-transparent_de95a242.webp"
+        src="/manus-storage/lx-neon-logo_8859e4e7.png"
         alt="Luxsword_ Streaming"
         className="h-20 w-20 animate-[pulse_1.4s_ease-in-out_infinite] object-contain drop-shadow-[0_0_28px_rgba(255,255,255,.42)] sm:h-24 sm:w-24"
       />

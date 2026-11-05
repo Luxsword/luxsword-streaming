@@ -8,7 +8,7 @@ describe("animation du pack", () => {
 
   it("conserve le même emballage pour tous les rangs", () => {
     expect(collectionSource).toContain('pack-luxsword-dore_0df74efe.webp');
-    expect(collectionSource).toContain('luxsword-logo-transparent_de95a242.webp');
+    expect(collectionSource).toContain('lx-neon-logo_8859e4e7.png');
     expect(collectionSource).toContain('border-amber-200/70 bg-black shadow-[0_0_44px_rgba(251,191,36,.32)]');
     expect(collectionSource).not.toContain('PACK · ÉVEIL COSMIQUE');
     expect(collectionSource).not.toContain('className={`relative mx-auto h-64 w-48 border-2 bg-black transition-transform duration-300 ${theme}`');

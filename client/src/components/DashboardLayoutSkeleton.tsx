@@ -8,7 +8,7 @@ export function DashboardLayoutSkeleton() {
       <div className="w-[280px] border-r border-border bg-background p-4 space-y-6">
         {/* Logo area */}
         <div className="flex items-center gap-3 px-2">
-          <img src="/manus-storage/luxsword-logo-transparent_de95a242.webp" alt="Luxsword_ Streaming" className="h-8 w-8 object-contain drop-shadow-[0_0_12px_rgba(255,255,255,.35)]" />
+          <img src="/manus-storage/lx-neon-logo_8859e4e7.png" alt="Luxsword_ Streaming" className="h-8 w-8 object-contain drop-shadow-[0_0_12px_rgba(255,255,255,.35)]" />
           <Skeleton className="h-4 w-24" />
         </div>
 
