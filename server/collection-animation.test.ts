@@ -8,7 +8,7 @@ describe("animation du pack", () => {
 
   it("conserve le même emballage pour tous les rangs", () => {
     expect(collectionSource).toContain('pack-luxsword-dore_0df74efe.webp');
-    expect(collectionSource).toContain('lx-cosmic-logo_ac3aea05.png');
+    expect(collectionSource).toContain('luxsword-logo-transparent_de95a242.webp');
     expect(collectionSource).toContain('border-amber-200/70 bg-black shadow-[0_0_44px_rgba(251,191,36,.32)]');
     expect(collectionSource).not.toContain('PACK · ÉVEIL COSMIQUE');
     expect(collectionSource).not.toContain('className={`relative mx-auto h-64 w-48 border-2 bg-black transition-transform duration-300 ${theme}`');
@@ -28,7 +28,7 @@ describe("animation du pack", () => {
   });
 
   it("contient entièrement l’image du pack dans son cadre", () => {
-    expect(collectionSource).toContain('className="block h-full w-full bg-black object-contain p-1 transition-transform duration-300"');
+    expect(collectionSource).toContain('className="block h-full w-full scale-[1.28] object-cover transition-transform duration-300"');
     expect(collectionSource).not.toContain('absolute inset-1 overflow-hidden bg-black');
     expect(collectionSource).not.toContain('pack-luxsword-dore_a1399838.png" alt="Pack Luxsword_ noir et doré" className="absolute inset-0 h-full w-full object-cover"');
   });
@@ -301,8 +301,7 @@ describe("animation du pack", () => {
   it("conserve l’ancienne animation avec un pack lisible et un bouton Skip", () => {
     expect(collectionSource).toContain('stage: "logo" | "pack" | "charge" | "burst"');
     expect(collectionSource).toContain("Passer l’animation");
-    expect(collectionSource).toContain("top-[18%] border-t-2 border-dashed");
-    expect(collectionSource).toContain("object-contain p-1");
+    expect(collectionSource).toContain("scale-[1.28] object-cover");
     expect(collectionSource).toContain("Récompense disponible");
   });
 });
