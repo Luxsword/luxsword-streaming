@@ -13,6 +13,7 @@ import { announcementRouter, collectionRouter, featuredRouter, playlistRouter } 
 import { communityRouter } from "./routers/community";
 import { replayRouter } from "./routers/replays";
 import { twitchRouter } from "./routers/twitch";
+import { ENV } from "./_core/env";
 
 function webAuthnSettings(req: Parameters<typeof getSessionCookieOptions>[0]) {
   const forwardedHost = req.headers["x-forwarded-host"];
@@ -28,7 +29,7 @@ export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
-    me: publicProcedure.query(opts => opts.ctx.user),
+    me: publicProcedure.query(opts => opts.ctx.user ? { ...opts.ctx.user, isOwner: opts.ctx.user.openId === ENV.ownerOpenId || opts.ctx.user.openId === "admin-code-session" } : null),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });

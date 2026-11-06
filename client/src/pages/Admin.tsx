@@ -29,9 +29,9 @@ export default function Admin() {
   const { user, loading } = useAuth();
   const [, setLocation] = useLocation();
   const utils = trpc.useUtils();
-  const replaysQuery = trpc.replays.listAdmin.useQuery(undefined, { enabled: user?.role === "admin" });
-  const playlistsQuery = trpc.playlists.listAdmin.useQuery(undefined, { enabled: user?.role === "admin" });
-  const collectionQuery = trpc.collection.getConfig.useQuery(undefined, { enabled: user?.role === "admin" });
+  const replaysQuery = trpc.replays.listAdmin.useQuery(undefined, { enabled: user?.isOwner });
+  const playlistsQuery = trpc.playlists.listAdmin.useQuery(undefined, { enabled: user?.isOwner });
+  const collectionQuery = trpc.collection.getConfig.useQuery(undefined, { enabled: user?.isOwner });
   const collectionCards = (collectionQuery.data?.cards as CollectionCard[] | undefined) ?? [];
   const createReplay = trpc.replays.create.useMutation();
   const updateReplay = trpc.replays.update.useMutation();
@@ -113,7 +113,7 @@ export default function Admin() {
 
   const togglePlaylist = (playlistId: number) => setForm(current => ({ ...current, playlistIds: current.playlistIds.includes(playlistId) ? current.playlistIds.filter(id => id !== playlistId) : [...current.playlistIds, playlistId] }));
   if (loading) return <div className="min-h-screen bg-background" />;
-  if (!user || user.role !== "admin") return <main className="grid min-h-screen place-items-center bg-background p-6 text-foreground"><div className="max-w-md text-center"><p className="font-mono text-xs uppercase tracking-[.2em] text-muted-foreground">Accès restreint</p><h1 className="mt-4 text-4xl font-extrabold tracking-[-.06em]">Cet espace est réservé à l’administrateur.</h1><div className="mt-7 flex flex-wrap justify-center gap-3"><Button onClick={() => setLocation("/admin/login")}>Entrer le code</Button><Button variant="outline" onClick={() => setLocation("/")}>Retour au site</Button></div></div></main>;
+  if (!user || !user.isOwner) return <main className="grid min-h-screen place-items-center bg-background p-6 text-foreground"><div className="max-w-md text-center"><p className="font-mono text-xs uppercase tracking-[.2em] text-muted-foreground">Accès restreint</p><h1 className="mt-4 text-4xl font-extrabold tracking-[-.06em]">Cet espace est réservé au propriétaire.</h1><div className="mt-7 flex flex-wrap justify-center gap-3"><Button onClick={() => setLocation("/admin/login")}>Se connecter avec mon compte</Button><Button variant="outline" onClick={() => setLocation("/")}>Retour au site</Button></div></div></main>;
 
   return <DashboardLayout><div className="mx-auto max-w-6xl pb-16 text-foreground">
     <header className="mb-8 flex flex-col gap-5 border-b border-white/10 pb-7 pt-2 sm:flex-row sm:items-end sm:justify-between"><div><p className="font-mono text-[11px] uppercase tracking-[.18em] text-muted-foreground">Luxsword_ Streaming</p><h1 className="mt-3 text-4xl font-extrabold tracking-[-.065em] sm:text-5xl">Gestion des rediffusions</h1></div><Button type="button" variant="outline" onClick={() => setLocation("/admin/collection")}>Collection &amp; Twitch VIP</Button></header>

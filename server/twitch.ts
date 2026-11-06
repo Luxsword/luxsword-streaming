@@ -3,6 +3,7 @@ import type { Express, Request, Response } from "express";
 import { parse } from "cookie";
 import * as db from "./db";
 import { createContext } from "./_core/context";
+import { ENV } from "./_core/env";
 
 const TWITCH_STATE_COOKIE = "luxsword_twitch_oauth_state";
 const TWITCH_USER_COOKIE = "luxsword_twitch_user";
@@ -65,7 +66,8 @@ function adminRedirect(res: Response, status: "connected" | "error") {
 export async function registerTwitchRoutes(app: Express) {
   app.get("/api/twitch/authorize", async (req, res) => {
     const { user } = await createContext({ req, res, info: {} } as Parameters<typeof createContext>[0]);
-    if (!user || user.role !== "admin") {
+    const isOwnerAdmin = user?.openId === ENV.ownerOpenId || user?.openId === "admin-code-session";
+    if (!user || !isOwnerAdmin) {
       res.status(403).send("Accès administrateur requis.");
       return;
     }

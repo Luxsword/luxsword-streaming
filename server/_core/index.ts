@@ -12,6 +12,7 @@ import * as db from "../db";
 import { getRequestIp, hashCommunityIp } from "../communitySecurity";
 import { serveStatic, setupVite } from "./vite";
 import { registerTwitchRoutes } from "../twitch";
+import { ENV } from "./env";
 
 const ACCEPTED_MEDIA_TYPES = new Set([
   "video/mp4",
@@ -72,7 +73,8 @@ async function startServer() {
         res.status(403).json({ error: "Cette adresse est bannie de la communauté." });
         return;
       }
-      if (!isCommunityUpload && (!user || user.role !== "admin")) {
+      const isOwnerAdmin = user?.openId === ENV.ownerOpenId || user?.openId === "admin-code-session";
+      if (!isCommunityUpload && !isOwnerAdmin) {
         res.status(403).json({ error: isCommunityUpload ? "Connectez-vous pour envoyer une image." : "Accès administrateur requis." });
         return;
       }

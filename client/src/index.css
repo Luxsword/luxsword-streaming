@@ -64,9 +64,10 @@
 }
 
 .font-mono { font-family: "IBM Plex Sans", sans-serif; font-weight: 500; }
+@font-face { font-family: "MADE Soulmaze"; src: url("/manus-storage/made-soulmaze-regular_03f32c91.otf") format("opentype"); font-style: normal; font-weight: 400; font-display: swap; }
 h1, h2, h3, h4 { font-family: "IBM Plex Sans", sans-serif; font-weight: 700; letter-spacing: -.035em; }
 h1 { letter-spacing: -.05em; }
-.brand-display { font-family: "Audiowide", "IBM Plex Sans", sans-serif; font-weight: 400; letter-spacing: .015em; text-shadow: 0 0 24px rgb(0 255 194 / .18); }
+.brand-display { font-family: "MADE Soulmaze", "IBM Plex Sans", sans-serif; font-weight: 400; letter-spacing: .015em; text-shadow: 0 0 24px rgb(0 255 194 / .18); }
 button, input, textarea, select { font-family: inherit; }
 .grid-fade { background-image: linear-gradient(to right, rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.06) 1px, transparent 1px); background-size: 56px 56px; mask-image: linear-gradient(to bottom, black, transparent 88%); }
 header img[alt="Photo de profil de Luxsword_"] { width: 2.7rem; height: 2.7rem; box-shadow: 0 0 0 2px oklch(.095 0 0), 0 0 0 3px oklch(1 0 0 / 45%); }

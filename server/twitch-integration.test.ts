@@ -9,7 +9,7 @@ describe("Twitch VIP integration", () => {
     expect(routeSource).toContain("/api/twitch/authorize");
     expect(routeSource).toContain("/api/twitch/callback");
     expect(routeSource).toContain("channel:manage:vips");
-    expect(routeSource).toContain("user.role !== \"admin\"");
+    expect(routeSource).toContain("isOwnerAdmin");
     expect(routeSource).toContain("db.saveTwitchChannelAuth");
   });
 
