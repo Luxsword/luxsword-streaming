@@ -146,7 +146,8 @@ describe("animation du pack", () => {
 
   it("débloque la récompense uniquement après la complétion du tome", () => {
     expect(collectionSource).toContain('const completedTome = config.tomes.find');
-    expect(collectionSource).toContain('tome.cardKeys.every(key => (inventory[key] ?? 0) > 0)');
+    expect(collectionSource).toContain('rawKeys.every(rawKey =>');
+    expect(collectionSource).toContain('getInventoryCount(inventory, card) > 0');
     expect(collectionSource).toContain('Une récompense vous attend dans la Collection.');
     expect(collectionSource).toContain('const rewardToReveal = pendingReward');
     expect(collectionSource).toContain('result: "reward" as Result');
@@ -161,7 +162,8 @@ describe("animation du pack", () => {
 
   it("garde l’ordre général de la Collection dans le Tome 1", () => {
     expect(collectionSource).toContain('if (tome?.id !== "tome-1") cards.sort');
-    expect(collectionSource).toContain('config.cards.filter(card => keys.has(keyFor(card)))');
+    expect(collectionSource).toContain('const rawKeys = tome?.cardKeys?.length');
+    expect(collectionSource).toContain('rawKeys.some(rawKey => cardMatchesKey(card, rawKey))');
   });
 
   it("renumérote les cases des tomes sans trous à partir de 1", () => {
@@ -217,7 +219,7 @@ describe("animation du pack", () => {
   it("permet de trier et filtrer le catalogue avec une progression de lecture", () => {
     const replaySource = readFileSync(resolve(process.cwd(), "client/src/pages/Replays.tsx"), "utf8");
     expect(replaySource).toContain("Plus vues");
-    expect(replaySource).toContain("Toutes qualités");
+    expect(replaySource).not.toContain("Toutes qualités");
     expect(replaySource).toContain("Toutes playlists");
     expect(replaySource).toContain("replayProgressStorageKey");
     expect(replaySource).toContain("progressSeconds");
