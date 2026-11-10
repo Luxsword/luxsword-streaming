@@ -19,7 +19,6 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { startLogin } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
 import { Archive, BarChart3, Bell, Image, ListVideo, LogOut, Package, PanelLeft, Radio, ShieldCheck } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
@@ -62,24 +61,24 @@ export default function DashboardLayout({
     return <DashboardLayoutSkeleton />
   }
 
-  if (!user) {
+  if (!user?.isOwner) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex flex-col items-center gap-8 p-8 max-w-md w-full">
           <div className="flex flex-col items-center gap-6">
             <h1 className="text-2xl font-semibold tracking-tight text-center">
-              Connexion requise
+              {user ? "Accès refusé" : "Connexion Manus requise"}
             </h1>
             <p className="text-sm text-muted-foreground text-center max-w-sm">
-              Connectez-vous pour accéder à la gestion des rediffusions.
+              Seul le compte Manus propriétaire de ce site peut accéder à l’administration.
             </p>
           </div>
           <Button
-            onClick={() => startLogin()}
+            onClick={() => { window.location.href = "/admin/login"; }}
             size="lg"
             className="w-full shadow-lg hover:shadow-xl transition-all"
           >
-              Se connecter
+              Se connecter avec mon compte Manus
           </Button>
         </div>
       </div>

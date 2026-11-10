@@ -1,9 +1,12 @@
 import type { CreateExpressContextOptions } from "@trpc/server/adapters/express";
 import { parse } from "cookie";
 import type { User } from "../../drizzle/schema";
-import { ADMIN_CODE_COOKIE, createAdminCodeToken, createAdminPasskeyToken, getAdminAccessMethod, getAdminTokenIssuedAt } from "./adminCode";
+import { COOKIE_NAME } from "../../shared/const";
+import { ADMIN_CODE_COOKIE, ADMIN_PASSKEY_CHALLENGE_COOKIE } from "./adminCode";
 import { getSessionCookieOptions } from "./cookies";
 import { sdk } from "./sdk";
+import { ENV } from "./env";
+import { isManusOwner } from "../adminAccess";
 import * as db from "../db";
 
 export type TrpcContext = {
@@ -12,45 +15,32 @@ export type TrpcContext = {
   user: User | null;
 };
 
-export async function createContext(
-  opts: CreateExpressContextOptions
-): Promise<TrpcContext> {
+export async function createContext(opts: CreateExpressContextOptions): Promise<TrpcContext> {
   let user: User | null = null;
-
   try {
     user = await sdk.authenticateRequest(opts.req);
-  } catch (error) {
-    // Authentication is optional for public procedures.
+    if (isManusOwner(user)) {
+      const cookies = parse(opts.req.headers.cookie ?? "");
+      const bearer = opts.req.headers.authorization;
+      const token = cookies[COOKIE_NAME] ?? (typeof bearer === "string" && bearer.startsWith("Bearer ") ? bearer.slice(7) : undefined);
+      const session = await sdk.verifySession(token);
+      const revokedAt = await db.getAdminSessionsRevokedAt();
+      if (!session || session.openId !== user!.openId || session.appId !== ENV.appId || (revokedAt && (!session.issuedAt || session.issuedAt * 1000 <= revokedAt.getTime()))) {
+        user = null;
+        opts.res.clearCookie(COOKIE_NAME, { ...getSessionCookieOptions(opts.req), maxAge: -1 });
+      } else {
+        // Owner sessions expire after inactivity. Renewal never creates a different identity.
+        const refreshed = await sdk.createSessionToken(user!.openId, { name: user!.name || "Luxsword_", expiresInMs: 30 * 60 * 1000 });
+        opts.res.cookie(COOKIE_NAME, refreshed, { ...getSessionCookieOptions(opts.req), maxAge: 30 * 60 * 1000 });
+      }
+    }
+  } catch {
+    // Public procedures remain accessible; errors never manufacture an admin identity.
     user = null;
   }
-
-  if (!user) {
-    const token = parse(opts.req.headers.cookie ?? "")[ADMIN_CODE_COOKIE];
-    const accessMethod = token ? await getAdminAccessMethod(token) : null;
-    const issuedAt = token ? await getAdminTokenIssuedAt(token) : null;
-    const revokedAt = accessMethod ? await db.getAdminSessionsRevokedAt() : null;
-    const revoked = Boolean(revokedAt && issuedAt && issuedAt * 1000 <= revokedAt.getTime());
-    if (accessMethod && !revoked) {
-      const now = new Date();
-      user = {
-        id: 0,
-        openId: "admin-code-session",
-        name: "Administrateur",
-        email: null,
-        loginMethod: accessMethod,
-        role: "admin",
-        createdAt: now,
-        updatedAt: now,
-        lastSignedIn: now,
-      };
-      const refreshedToken = accessMethod === "admin-passkey" ? await createAdminPasskeyToken() : await createAdminCodeToken();
-      opts.res.cookie(ADMIN_CODE_COOKIE, refreshedToken, { ...getSessionCookieOptions(opts.req), maxAge: 30 * 60 * 1000 });
-    }
-  }
-
-  return {
-    req: opts.req,
-    res: opts.res,
-    user,
-  };
+  // Old standalone access tokens are obsolete, even if they are cryptographically valid.
+  const cookies = parse(opts.req.headers.cookie ?? "");
+  if (cookies[ADMIN_CODE_COOKIE]) opts.res.clearCookie(ADMIN_CODE_COOKIE, { ...getSessionCookieOptions(opts.req), maxAge: -1 });
+  if (cookies[ADMIN_PASSKEY_CHALLENGE_COOKIE] && !isManusOwner(user)) opts.res.clearCookie(ADMIN_PASSKEY_CHALLENGE_COOKIE, { ...getSessionCookieOptions(opts.req), maxAge: -1 });
+  return { req: opts.req, res: opts.res, user };
 }

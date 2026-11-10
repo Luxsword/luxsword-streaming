@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
 import * as db from "./db";
+import { ENV } from "./_core/env";
 import { getAnnouncementImages, getExternalEmbedUrl, getExternalReplay, getVideoSources, isSafeMediaUrl, videoQualityValues } from "../shared/replays";
 import { getReplayNavigation } from "../shared/replayNavigation";
 import { canResumeReplayAt, formatReplayTimestamp, parseReplayProgress } from "../shared/replayProgress";
@@ -99,7 +100,7 @@ describe("replays administration", () => {
     const nextOrder = vi.spyOn(db, "getNextReplaySortOrder").mockResolvedValue(12);
     const createReplay = vi.spyOn(db, "createReplay").mockResolvedValue(321);
     const setPlaylists = vi.spyOn(db, "setReplayPlaylists").mockResolvedValue();
-    const admin = appRouter.createCaller({ user: { id: 1, openId: "admin-code-session", name: "Admin", email: null, loginMethod: "test", role: "admin", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() }, req: {} as TrpcContext["req"], res: {} as TrpcContext["res"] });
+    const admin = appRouter.createCaller({ user: { id: 1, openId: ENV.ownerOpenId, name: "Admin", email: null, loginMethod: "test", role: "admin", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() }, req: {} as TrpcContext["req"], res: {} as TrpcContext["res"] });
     await expect(admin.replays.create({ title: "Objectif Spargu", description: null, thumbnailUrl: null, thumbnailKey: null, videoUrl: "https://cdn.example.com/replay.mp4", videoKey: null, videoSources: [], durationSeconds: 3600, collectionGoalCardKey: "B:/manus-storage/cards/spargu.png", collectionGoalMinutes: 60, status: "draft", isPinned: false, isFeatured: false, playlistIds: [] })).resolves.toMatchObject({ success: true, id: 321 });
     expect(createReplay).toHaveBeenCalledWith(expect.objectContaining({ collectionGoalCardKey: "B:/manus-storage/cards/spargu.png", collectionGoalMinutes: 60 }));
     expect(setPlaylists).toHaveBeenCalledWith(321, []);
@@ -111,7 +112,7 @@ describe("replays administration", () => {
   it("enregistre plusieurs objectifs de cartes sur une playlist", async () => {
     const createPlaylist = vi.spyOn(db, "createPlaylist").mockResolvedValue(654);
     const setPlaylistReplays = vi.spyOn(db, "setPlaylistReplays").mockResolvedValue();
-    const admin = appRouter.createCaller({ user: { id: 1, openId: "admin-code-session", name: "Admin", email: null, loginMethod: "test", role: "admin", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() }, req: {} as TrpcContext["req"], res: {} as TrpcContext["res"] });
+    const admin = appRouter.createCaller({ user: { id: 1, openId: ENV.ownerOpenId, name: "Admin", email: null, loginMethod: "test", role: "admin", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() }, req: {} as TrpcContext["req"], res: {} as TrpcContext["res"] });
     const goals = [{ cardKey: "B:/manus-storage/cards/spargu.png", minutes: 60 }, { cardKey: "S:/manus-storage/cards/spargu-s.png", minutes: 240 }];
     await expect(admin.playlists.create({ title: "Objectifs Xenoverse", description: null, thumbnailUrl: null, collectionGoals: goals, status: "published", isPinned: false, isFeatured: false, replayIds: [1, 2] })).resolves.toMatchObject({ success: true, id: 654 });
     expect(createPlaylist).toHaveBeenCalledWith(expect.objectContaining({ collectionGoalsJson: JSON.stringify(goals) }));
@@ -150,7 +151,7 @@ describe("replays administration", () => {
   it("transmet une durée temporaire ou permanente au bannissement admin", async () => {
     const getIpHash = vi.spyOn(db, "getCommunityPostIpHash").mockResolvedValue("hashed-ip");
     const banIp = vi.spyOn(db, "banCommunityIp").mockResolvedValue();
-    const admin = appRouter.createCaller({ user: { id: 1, openId: "admin-code-session", name: "Admin", email: null, loginMethod: "test", role: "admin", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() }, req: {} as TrpcContext["req"], res: {} as TrpcContext["res"] });
+    const admin = appRouter.createCaller({ user: { id: 1, openId: ENV.ownerOpenId, name: "Admin", email: null, loginMethod: "test", role: "admin", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() }, req: {} as TrpcContext["req"], res: {} as TrpcContext["res"] });
     await expect(admin.community.banIp({ postId: 7, reason: "abus", durationMinutes: 15 })).resolves.toEqual({ success: true });
     await expect(admin.community.banIp({ postId: 7, reason: "abus", durationMinutes: null })).resolves.toEqual({ success: true });
     expect(banIp).toHaveBeenNthCalledWith(1, "hashed-ip", "abus", 15);

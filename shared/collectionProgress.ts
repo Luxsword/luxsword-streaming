@@ -7,6 +7,8 @@ export type CollectionCard = {
   position?: number;
 };
 export type TomeMembership = { id: string; slots: number; cardKeys: string[] };
+export const tomeRewardRank = "unique" as const;
+export type TomeRewardRank = typeof tomeRewardRank;
 export type RewardTome<R extends string = string> = TomeMembership & {
   title: string;
   completionReward?: { name: string; rank: R; imageUrl: string; imageKey?: string | null } | null;
@@ -53,10 +55,15 @@ export function getTomeProgress<T extends CollectionCard>(cards: T[], tome: Tome
   const total = tomeCards.length;
   return { cards: tomeCards, owned, total, complete: total > 0 && owned === total, percent: total ? owned / total * 100 : 0 };
 }
+/** Reward identity is independent of rank, including for already obtained legacy rewards. */
+export function getTomeRewardCard<R extends string>(tome: RewardTome<R> | undefined) {
+  if (!tome?.completionReward) return null;
+  return { ...tome.completionReward, rank: tomeRewardRank, id: `reward-${tome.id}` };
+}
 export function findPendingTomeReward<R extends string>(cards: CollectionCard[], tomes: RewardTome<R>[], inventory: Record<string, number>) {
   for (const tome of tomes) {
     if (!tome.completionReward?.imageUrl || !getTomeProgress(cards, tome, inventory).complete) continue;
-    const reward = { ...tome.completionReward, id: `reward-${tome.id}` };
+    const reward = getTomeRewardCard(tome)!;
     if (Number(inventory[reward.id] ?? 0) > 0) continue;
     return { tomeId: tome.id, tomeTitle: tome.title, reward };
   }

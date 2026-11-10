@@ -4,7 +4,7 @@ import { generateAuthenticationOptions, generateRegistrationOptions, verifyAuthe
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from "@simplewebauthn/server";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { ADMIN_CODE_COOKIE, ADMIN_PASSKEY_CHALLENGE_COOKIE, createAdminCodeToken, createAdminPasskeyChallengeToken, createAdminPasskeyToken, verifyAdminAccessCode, verifyAdminPasskeyChallengeToken } from "./_core/adminCode";
+import { ADMIN_CODE_COOKIE, ADMIN_PASSKEY_CHALLENGE_COOKIE, createAdminPasskeyChallengeToken, verifyAdminPasskeyChallengeToken } from "./_core/adminCode";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
@@ -13,7 +13,7 @@ import { announcementRouter, collectionRouter, featuredRouter, playlistRouter } 
 import { communityRouter } from "./routers/community";
 import { replayRouter } from "./routers/replays";
 import { twitchRouter } from "./routers/twitch";
-import { ENV } from "./_core/env";
+import { isManusOwner } from "./adminAccess";
 
 function webAuthnSettings(req: Parameters<typeof getSessionCookieOptions>[0]) {
   const forwardedHost = req.headers["x-forwarded-host"];
@@ -29,7 +29,7 @@ export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
-    me: publicProcedure.query(opts => opts.ctx.user ? { ...opts.ctx.user, isOwner: opts.ctx.user.openId === ENV.ownerOpenId || opts.ctx.user.openId === "admin-code-session" } : null),
+    me: publicProcedure.query(opts => opts.ctx.user ? { ...opts.ctx.user, isOwner: isManusOwner(opts.ctx.user) } : null),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
@@ -37,15 +37,8 @@ export const appRouter = router({
         success: true,
       } as const;
     }),
-    loginWithCode: publicProcedure.input(z.object({ code: z.string().min(1).max(256) })).mutation(async ({ ctx, input }) => {
-      if (!verifyAdminAccessCode(input.code)) {
-        throw new TRPCError({ code: "UNAUTHORIZED", message: "Code d’accès incorrect." });
-      }
-      const cookieOptions = getSessionCookieOptions(ctx.req);
-      const token = await createAdminCodeToken();
-      ctx.res.cookie(ADMIN_CODE_COOKIE, token, { ...cookieOptions, maxAge: 30 * 60 * 1000 });
-      await db.recordAdminLogin({ method: "code", label: "Code de secours" });
-      return { success: true } as const;
+    loginWithCode: publicProcedure.input(z.object({ code: z.string().min(1).max(256) })).mutation(() => {
+      throw new TRPCError({ code: "FORBIDDEN", message: "L’accès par code est désactivé. Connecte-toi avec le compte Manus propriétaire du site." });
     }),
     logoutCode: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
@@ -53,12 +46,13 @@ export const appRouter = router({
       ctx.res.clearCookie(ADMIN_PASSKEY_CHALLENGE_COOKIE, { ...cookieOptions, maxAge: -1 });
       return { success: true } as const;
     }),
-    passkeyStatus: publicProcedure.query(async () => ({ registered: (await db.listAdminPasskeys()).length > 0 })),
+    passkeyStatus: adminProcedure.query(async () => ({ registered: (await db.listAdminPasskeys()).length > 0 })),
     passkeyList: adminProcedure.query(() => db.listAdminPasskeys()),
     loginHistory: adminProcedure.query(() => db.listAdminLoginEvents(50)),
     revokeAllSessions: adminProcedure.mutation(async ({ ctx }) => {
       await db.revokeAllAdminSessions();
       const cookieOptions = getSessionCookieOptions(ctx.req);
+      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
       ctx.res.clearCookie(ADMIN_CODE_COOKIE, { ...cookieOptions, maxAge: -1 });
       ctx.res.clearCookie(ADMIN_PASSKEY_CHALLENGE_COOKIE, { ...cookieOptions, maxAge: -1 });
       return { success: true } as const;
@@ -102,7 +96,7 @@ export const appRouter = router({
       await db.deleteAdminPasskey(input.id);
       return { success: true } as const;
     }),
-    passkeyAuthenticationOptions: publicProcedure.query(async ({ ctx }) => {
+    passkeyAuthenticationOptions: adminProcedure.query(async ({ ctx }) => {
       const settings = webAuthnSettings(ctx.req);
       const credentials = await db.listAdminPasskeys();
       if (!credentials.length) throw new TRPCError({ code: "NOT_FOUND", message: "Aucune passkey n’est encore configurée." });
@@ -110,7 +104,7 @@ export const appRouter = router({
       ctx.res.cookie(ADMIN_PASSKEY_CHALLENGE_COOKIE, await createAdminPasskeyChallengeToken(options.challenge), { ...getSessionCookieOptions(ctx.req), maxAge: 5 * 60 * 1000 });
       return options;
     }),
-    passkeyAuthenticationVerify: publicProcedure.input(z.object({ response: z.unknown() })).mutation(async ({ ctx, input }) => {
+    passkeyAuthenticationVerify: adminProcedure.input(z.object({ response: z.unknown() })).mutation(async ({ ctx, input }) => {
       const token = parse(ctx.req.headers.cookie ?? "")[ADMIN_PASSKEY_CHALLENGE_COOKIE];
       const expectedChallenge = token ? await verifyAdminPasskeyChallengeToken(token) : null;
       if (!expectedChallenge) throw new TRPCError({ code: "BAD_REQUEST", message: "La demande Face ID a expiré. Recommence." });
@@ -123,7 +117,7 @@ export const appRouter = router({
       await db.updateAdminPasskeyCounter(stored.credentialId, verification.authenticationInfo.newCounter);
       await db.recordAdminLogin({ method: "passkey", label: stored.label });
       const cookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.cookie(ADMIN_CODE_COOKIE, await createAdminPasskeyToken(), { ...cookieOptions, maxAge: 30 * 60 * 1000 });
+      // A passkey can confirm the owner’s identity, never grant standalone administrator access.
       ctx.res.clearCookie(ADMIN_PASSKEY_CHALLENGE_COOKIE, { ...cookieOptions, maxAge: -1 });
       return { success: true } as const;
     }),

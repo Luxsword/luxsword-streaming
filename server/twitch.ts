@@ -3,7 +3,7 @@ import type { Express, Request, Response } from "express";
 import { parse } from "cookie";
 import * as db from "./db";
 import { createContext } from "./_core/context";
-import { ENV } from "./_core/env";
+import { isManusOwner } from "./adminAccess";
 
 const TWITCH_STATE_COOKIE = "luxsword_twitch_oauth_state";
 const TWITCH_USER_COOKIE = "luxsword_twitch_user";
@@ -66,7 +66,7 @@ function adminRedirect(res: Response, status: "connected" | "error") {
 export async function registerTwitchRoutes(app: Express) {
   app.get("/api/twitch/authorize", async (req, res) => {
     const { user } = await createContext({ req, res, info: {} } as Parameters<typeof createContext>[0]);
-    const isOwnerAdmin = user?.openId === ENV.ownerOpenId || user?.openId === "admin-code-session";
+    const isOwnerAdmin = isManusOwner(user);
     if (!user || !isOwnerAdmin) {
       res.status(403).send("Accès administrateur requis.");
       return;
@@ -108,11 +108,15 @@ export async function registerTwitchRoutes(app: Express) {
     const cookies = parse(req.headers.cookie ?? "");
     const state = String(req.query.state ?? "");
     const flow = stateFlow(state);
-    if (!flow || (cookies[TWITCH_STATE_COOKIE] && state !== cookies[TWITCH_STATE_COOKIE])) {
+    if (!flow || !cookies[TWITCH_STATE_COOKIE] || state !== cookies[TWITCH_STATE_COOKIE]) {
       adminRedirect(res, "error");
       return;
     }
     res.clearCookie(TWITCH_STATE_COOKIE, cookieOptions(req));
+    if (flow === "admin") {
+      const { user } = await createContext({ req, res, info: {} } as Parameters<typeof createContext>[0]);
+      if (!isManusOwner(user)) { res.status(403).send("Seul le compte Manus propriétaire peut autoriser la chaîne Twitch."); return; }
+    }
     const code = String(req.query.code ?? "");
     if (!code || !clientId() || !process.env.TWITCH_CLIENT_SECRET) {
       adminRedirect(res, "error");
