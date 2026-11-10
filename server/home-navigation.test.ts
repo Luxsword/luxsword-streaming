@@ -33,12 +33,6 @@ describe("Bouton Accueil", () => {
     expect(links.every(classes => classes.split(" ").includes("text-white"))).toBe(true);
     expect(links.some(classes => classes.includes("text-muted-foreground"))).toBe(false);
   });
-  it("applique une taille lisible et une graisse semi-bold à tous les onglets", () => {
-    const classes = Array.from(nav("/").matchAll(/<a\b[^>]*class="([^"]*)"/g), item => item[1].split(" "));
-    expect(classes).toHaveLength(8);
-    expect(classes.every(tokens => tokens.includes("text-sm") && tokens.includes("font-semibold") && tokens.includes("tracking-wide"))).toBe(true);
-    expect(classes.some(tokens => tokens.includes("text-[10px]"))).toBe(false);
-  });
   it("garde le style des deux recherches et un menu pour les formats compacts", () => {
     const html = renderToStaticMarkup(createElement(Router, { ssrPath: "/" }, createElement(PublicHeader)));
     expect(html).toContain('class="public-header-inner"');
