@@ -1,4 +1,5 @@
 export const publicNavigation = [
+  { id: "home", label: "Accueil", href: "/" },
   { id: "featured", label: "À la une", href: "/a-la-une" },
   { id: "announcements", label: "Annonces", href: "/annonces" },
   { id: "replays", label: "Rediffusions", href: "/rediffusions" },
