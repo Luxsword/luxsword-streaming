@@ -145,11 +145,11 @@ describe("animation du pack", () => {
   });
 
   it("débloque la récompense uniquement après la complétion du tome", () => {
-    expect(collectionSource).toContain('const completedTome = config.tomes.find');
-    expect(collectionSource).toContain('rawKeys.every(rawKey =>');
-    expect(collectionSource).toContain('getInventoryCount(inventory, card) > 0');
+    expect(collectionSource).toContain('findPendingTomeReward(config.cards, config.tomes, inventory)');
+    expect(collectionSource).toContain('claimTomeReward.mutateAsync()');
+    expect(collectionSource).toContain('if (rewardClaim.claimed)');
     expect(collectionSource).toContain('Une récompense vous attend dans la Collection.');
-    expect(collectionSource).toContain('const rewardToReveal = pendingReward');
+    expect(collectionSource).not.toContain('const rewardToReveal = pendingReward');
     expect(collectionSource).toContain('result: "reward" as Result');
     expect(collectionSource).toContain('window.localStorage.removeItem(pendingRewardKey)');
     expect(collectionSource).not.toContain('const rewardReady = Boolean');
@@ -162,8 +162,8 @@ describe("animation du pack", () => {
 
   it("garde l’ordre général de la Collection dans le Tome 1", () => {
     expect(collectionSource).toContain('if (tome?.id !== "tome-1") cards.sort');
-    expect(collectionSource).toContain('const rawKeys = tome?.cardKeys?.length');
-    expect(collectionSource).toContain('rawKeys.some(rawKey => cardMatchesKey(card, rawKey))');
+    expect(collectionSource).toContain('const cards = getTomeCards(config.cards, tome)');
+    expect(collectionSource).toContain('const rawKeys = cards.map(keyFor)');
   });
 
   it("renumérote les cases des tomes sans trous à partir de 1", () => {
@@ -180,7 +180,7 @@ describe("animation du pack", () => {
   });
 
   it("affiche exactement une case par carte dans l’album public", () => {
-    expect(collectionSource).toContain("const cards = config.cards.filter");
+    expect(collectionSource).toContain("const cards = getTomeCards(config.cards, tome)");
     expect(collectionSource).toContain("cards.map(card => <ImageSlot");
     expect(collectionSource).not.toContain("Math.max(tome?.slots ?? cards.length, cards.length)");
   });

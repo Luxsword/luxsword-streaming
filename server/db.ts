@@ -2,6 +2,7 @@ import { and, asc, desc, eq, gt, gte, isNull, lte, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { adminLoginEvents, adminPasskeys, adminSecurityState, announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, packOpeningEvents, playlistReplays, playlists, replayViewEvents, replays, users, collectionSettings, twitchChannelAuth, twitchUserCollections, twitchUserConnections } from "../drizzle/schema";
 import { ENV } from "./_core/env";
+import { findPendingTomeReward, mergeCollectionInventories, type CollectionCard, type RewardTome } from "../shared/collectionProgress";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -501,7 +502,34 @@ export async function getTwitchUserCollection(twitchUserId: string) {
 export async function saveTwitchUserCollection(input: { twitchUserId: string; twitchLogin: string; inventory: Record<string, number> }) {
   const db = await getDb();
   if (!db) throw new Error("La base de données est indisponible.");
-  await db.insert(twitchUserCollections).values({ twitchUserId: input.twitchUserId, twitchLogin: input.twitchLogin, inventoryJson: JSON.stringify(input.inventory) }).onDuplicateKeyUpdate({ set: { twitchLogin: input.twitchLogin, inventoryJson: JSON.stringify(input.inventory) } });
+  return db.transaction(async tx => {
+    await tx.insert(twitchUserCollections).values({ twitchUserId: input.twitchUserId, twitchLogin: input.twitchLogin, inventoryJson: "{}" }).onDuplicateKeyUpdate({ set: { twitchLogin: input.twitchLogin } });
+    const [row] = await tx.select().from(twitchUserCollections).where(eq(twitchUserCollections.twitchUserId, input.twitchUserId)).limit(1).for("update");
+    const inventory = mergeCollectionInventories(parseCollectionInventory(row?.inventoryJson), input.inventory);
+    await tx.update(twitchUserCollections).set({ inventoryJson: JSON.stringify(inventory) }).where(eq(twitchUserCollections.twitchUserId, input.twitchUserId));
+    return inventory;
+  });
+}
+
+function parseCollectionInventory(raw?: string): Record<string, number> {
+  try { const value = JSON.parse(raw ?? "{}"); return value && typeof value === "object" && !Array.isArray(value) ? value : {}; } catch { return {}; }
+}
+
+/** A tome reward is guaranteed and persisted once, separately from the daily random-pack allowance. */
+export async function claimTwitchTomeReward(input: { twitchUserId: string; twitchLogin: string }) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  const config = await getCollectionSettings() as { cards: CollectionCard[]; tomes: RewardTome[] };
+  return db.transaction(async tx => {
+    await tx.insert(twitchUserCollections).values({ twitchUserId: input.twitchUserId, twitchLogin: input.twitchLogin, inventoryJson: "{}" }).onDuplicateKeyUpdate({ set: { twitchLogin: input.twitchLogin } });
+    const [row] = await tx.select().from(twitchUserCollections).where(eq(twitchUserCollections.twitchUserId, input.twitchUserId)).limit(1).for("update");
+    const inventory = parseCollectionInventory(row?.inventoryJson);
+    const pending = findPendingTomeReward(config.cards, config.tomes, inventory);
+    if (!pending) return { claimed: false as const, inventory };
+    inventory[pending.reward.id] = 1;
+    await tx.update(twitchUserCollections).set({ inventoryJson: JSON.stringify(inventory) }).where(eq(twitchUserCollections.twitchUserId, input.twitchUserId));
+    return { claimed: true as const, ...pending, inventory };
+  });
 }
 
 export async function getTwitchUserPackStatus(twitchUserId: string, localDate: string) {

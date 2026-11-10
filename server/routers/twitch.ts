@@ -3,6 +3,7 @@ import * as db from "../db";
 import { getTwitchUserIdFromRequest } from "../twitch";
 import { publicProcedure } from "../_core/trpc";
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 
 const dailyPackLimit = 50;
 const localDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date locale invalide.");
@@ -46,13 +47,20 @@ export const twitchRouter = router({
       return { inventory: {} as Record<string, number> };
     }
   }),
-  syncCollection: publicProcedure.input(z.object({ inventory: z.record(z.string().max(180), z.number().int().min(0).max(1000000)) })).mutation(async ({ ctx, input }) => {
+  syncCollection: publicProcedure.input(z.object({ inventory: z.record(z.string().max(2048), z.number().int().min(0).max(1000000)) })).mutation(async ({ ctx, input }) => {
     const twitchUserId = getTwitchUserIdFromRequest(ctx.req);
     if (!twitchUserId) return { success: false as const };
     const connection = await db.getTwitchUserConnection(twitchUserId);
     if (!connection) return { success: false as const };
-    await db.saveTwitchUserCollection({ twitchUserId, twitchLogin: connection.twitchLogin, inventory: input.inventory });
-    return { success: true as const };
+    const inventory = await db.saveTwitchUserCollection({ twitchUserId, twitchLogin: connection.twitchLogin, inventory: input.inventory });
+    return { success: true as const, inventory };
+  }),
+  claimTomeReward: publicProcedure.mutation(async ({ ctx }) => {
+    const twitchUserId = getTwitchUserIdFromRequest(ctx.req);
+    if (!twitchUserId) throw new TRPCError({ code: "UNAUTHORIZED", message: "Connecte ton compte Twitch pour recevoir la récompense." });
+    const connection = await db.getTwitchUserConnection(twitchUserId);
+    if (!connection) throw new TRPCError({ code: "UNAUTHORIZED" });
+    return db.claimTwitchTomeReward({ twitchUserId, twitchLogin: connection.twitchLogin });
   }),
   collectionLogs: adminProcedure.query(async () => {
     const rows = await db.listTwitchUserCollections();
