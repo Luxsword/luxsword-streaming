@@ -90,6 +90,12 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('config.packs.length > 1');
     expect(collectionSource).toContain('Choisir un pack');
   });
+  it("retire Images obtenues sans supprimer les cartes ni l’accès aux tomes", () => {
+    expect(collectionSource).not.toContain("Images obtenues");
+    expect(collectionSource).toContain("Tes cartes");
+    expect(collectionSource).toContain("Voir toute ta collection");
+    expect(collectionSource).toContain("config.cards.map(card => <ImageSlot");
+  });
 
   it("révèle directement l’image sans habillage de la grille Collection", () => {
     expect(collectionSource).toContain('h-[52vh] max-h-[520px] w-[min(78vw,360px)]');

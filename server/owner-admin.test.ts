@@ -18,6 +18,16 @@ describe("Administration réservée au compte Manus propriétaire", () => {
   it("autorise l’identité exacte du propriétaire, indépendamment du rôle en base", () => {
     expect(isManusOwner(user("owner", "manus", "user"), "owner")).toBe(true);
   });
+  it("le compte vérifié reste propriétaire même si les métadonnées de déploiement changent", () => {
+    const verifiedOwner = ENV.ownerOpenId;
+    try {
+      ENV.ownerOpenId = "deployment-metadata-not-the-site-owner";
+      expect(isManusOwner(user(verifiedOwner))).toBe(true);
+      expect(isManusOwner(user(ENV.ownerOpenId))).toBe(false);
+      ENV.ownerOpenId = "";
+      expect(isManusOwner(user(verifiedOwner))).toBe(true);
+    } finally { ENV.ownerOpenId = verifiedOwner; }
+  });
   it("refuse une autre identité même avec le rôle admin", () => {
     expect(isManusOwner(user("other"), "owner")).toBe(false);
   });

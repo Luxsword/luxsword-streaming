@@ -16,6 +16,9 @@ export default function AdminLogin() {
     setSwitching(true);
     try {
       await logout.mutateAsync();
+      // Remove the preview Bearer fallback before any refetch can restore the previous account.
+      try { sessionStorage.removeItem("manus-cookie"); } catch { /* Storage may be disabled. */ }
+      utils.auth.me.setData(undefined, null);
       await utils.auth.me.invalidate();
       startLogin();
     } catch (error) {
