@@ -64,11 +64,11 @@ export function ChannelsPage() {
             </div>
           ))}
 
-          {/* A dedicated grid cell reserves space for the emblem at every size. */}
+          {/* A dedicated grid cell reserves space for the channel avatar at every size. */}
           <div className="pointer-events-none relative col-span-2 col-start-1 row-start-2 flex items-center justify-center py-2 lg:col-span-1 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:py-0">
             <div aria-hidden="true" className="absolute inset-x-8 top-1/2 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent lg:inset-x-0" />
-            <div className="relative grid h-36 w-36 shrink-0 place-items-center rounded-full border border-white/30 bg-background p-7 shadow-[0_0_40px_rgba(255,255,255,.08),inset_0_0_24px_rgba(255,255,255,.04)] ring-1 ring-white/10 ring-offset-8 ring-offset-background lg:h-52 lg:w-52 lg:p-10">
-              <img src="/manus-storage/lx-official-transparent_61ce594e.webp" alt="Emblème LX de Luxsword_" className="h-full w-full object-contain" />
+            <div className="relative grid h-36 w-36 shrink-0 place-items-center rounded-full border border-white/30 bg-background p-1.5 shadow-[0_0_40px_rgba(255,255,255,.08),inset_0_0_24px_rgba(255,255,255,.04)] ring-1 ring-white/10 ring-offset-8 ring-offset-background lg:h-52 lg:w-52">
+              <img src="/manus-storage/luxsword-profile_99c6f16a.webp" alt="Logo de la chaîne Luxsword_" className="h-full w-full rounded-full object-cover" />
             </div>
           </div>
 

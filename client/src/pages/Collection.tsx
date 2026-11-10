@@ -189,7 +189,7 @@ export function CollectionAlbum({ config, inventory, onClose, onOpenCard }: {
   const rewardCard = reward && rewardCount > 0 ? reward : null;
   const filters = { search, rank: rankFilter, status: filter };
   const visibleCards = filterCollectionCards(cards, inventory, filters);
-  const showReward = Boolean(reward && matchesCollectionFilters(reward, rewardCount, filters));
+  const showReward = Boolean(rewardCard && matchesCollectionFilters(rewardCard, rewardCount, filters));
   const visibleCount = visibleCards.length + Number(showReward);
   const filtersActive = Boolean(search.trim()) || rankFilter !== "all" || filter !== "all";
   const resetFilters = () => { setSearch(""); setRankFilter("all"); setFilter("all"); };
@@ -241,6 +241,7 @@ export function CollectionAlbum({ config, inventory, onClose, onOpenCard }: {
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label={`Progression du ${tome.title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress.percent)} aria-valuetext={`${progress.owned} cartes obtenues sur ${progress.total}`}>
                 <div className="h-full bg-amber-200" style={{ width: `${progress.percent}%` }} />
               </div>
+              {reward && !rewardCard && <p className="mt-3 text-xs leading-5 text-amber-100/80">{tomeComplete ? "Récompense disponible : ouvre un pack pour découvrir la carte. Elle apparaîtra ensuite en première position." : "Récompense verrouillée : termine ce tome pour découvrir ta surprise."}</p>}
             </div>
 
             <div className="grid gap-4 border-t border-white/10 pt-5 sm:grid-cols-[minmax(0,1fr)_190px]">
@@ -280,19 +281,9 @@ export function CollectionAlbum({ config, inventory, onClose, onOpenCard }: {
         <section className="border border-white/10 bg-black/20 p-3 sm:p-5" aria-label={`Cartes du ${tome?.title ?? "tome"}`}>
           {visibleCount > 0 ? (
             <div className="grid grid-cols-2 items-start justify-items-center gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-5">
-              {showReward && reward && (rewardCard ? (
+              {showReward && rewardCard && (
                 <ImageSlot key={rewardCard.id} card={rewardCard} count={rewardCount} onOpen={() => onOpenCard(rewardCard)} />
-              ) : (
-                <div className="grid aspect-[2/3] w-full max-w-[220px] place-items-center border border-amber-200/30 bg-black/60 p-3 text-center sm:p-4">
-                  <div className="min-w-0">
-                    <div className="mx-auto grid h-8 w-8 place-items-center border border-amber-200/40 bg-black sm:h-12 sm:w-12"><Lock className="h-4 w-4 text-amber-200 sm:h-6 sm:w-6" /></div>
-                    <p className="mt-3 font-mono text-[8px] uppercase leading-3 tracking-[.06em] text-amber-100 sm:mt-4 sm:text-[9px] sm:leading-4 sm:tracking-[.1em]">{tomeComplete ? "Récompense disponible" : "Récompense verrouillée"}</p>
-                    <p className="mt-2 font-mono text-[9px] text-amber-200">Rang Unique</p>
-                    <p className="mt-2 line-clamp-2 break-words text-[11px] leading-4 text-amber-100/80 sm:text-xs" title={reward.name}>{reward.name}</p>
-                    <p className="mt-2 text-[10px] leading-3 text-zinc-300 sm:text-[11px] sm:leading-4">{tomeComplete ? "Ouvre un pack pour la recevoir" : `Termine ${tome?.title}`}</p>
-                  </div>
-                </div>
-              ))}
+              )}
               {visibleCards.map(card => <ImageSlot key={keyFor(card)} card={card} count={getInventoryCount(inventory, card) ?? 0} onOpen={() => onOpenCard(card)} />)}
             </div>
           ) : (
