@@ -1,5 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { Router } from "wouter";
 import { publicNavigation } from "../shared/publicNavigation";
@@ -48,5 +49,15 @@ describe("Bouton Accueil", () => {
     expect(html).toContain('placeholder:text-zinc-400');
     expect(html).toContain('placeholder:text-zinc-600');
     expect(html).toContain('aria-label="Ouvrir les onglets"');
+  });
+  it("garde les onglets sur la même rangée que le logo et la recherche sur ordinateur", () => {
+    const css = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
+    const desktop = css.slice(css.indexOf("@media (min-width: 1024px) {\n  .public-header-inner"), css.indexOf(".public-site-header nav a {"));
+    expect(desktop).toContain("minmax(0, max-content)");
+    expect(desktop).toContain("grid-column: 2; grid-row: 1");
+    expect(desktop).not.toContain("grid-row: 2");
+    expect(desktop).toContain("overflow-x: auto");
+    expect(desktop).toContain("flex-wrap: nowrap");
+    expect(css).toContain('font-family: "Copperplate Gothic Bold"');
   });
 });

@@ -36,7 +36,7 @@ export default function PublicHeader() {
           </form>
           <MobileTabsMenu embedded />
         </div>
-        <nav className="public-header-nav" aria-label="Navigation principale">
+        <nav className="public-header-nav" aria-label="Navigation principale" onFocusCapture={event => { if (event.currentTarget.scrollWidth > event.currentTarget.clientWidth) (event.target as HTMLElement).scrollIntoView({ block: "nearest", inline: "nearest" }); }}>
           {publicNavigation.map(item => <Link key={item.id} href={item.href} aria-current={currentPath === item.href ? "page" : undefined} className="whitespace-nowrap text-sm font-bold uppercase tracking-[.01em] text-white transition">{item.label}</Link>)}
         </nav>
         <div className="public-header-actions">
