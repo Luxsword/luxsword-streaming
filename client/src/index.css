@@ -112,10 +112,19 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   border: 1px solid transparent;
   color: white;
   padding: .48rem .52rem;
-  font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: .68rem;
+  font-family: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+  font-size: 1rem;
   font-weight: 600;
-  letter-spacing: .08em;
+  line-height: 1.25;
+  letter-spacing: .035em;
+}
+
+.public-mobile-nav-link {
+  font-family: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: .04em;
 }
 
 .public-site-header nav a:hover,

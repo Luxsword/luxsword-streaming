@@ -57,7 +57,8 @@ describe.each([
     expect(html).toContain("Accès Twitch uniquement");
     expect(html).toContain("Se connecter avec Twitch");
     expect(html).toContain('href="/api/twitch/login"');
-    expect(html).toContain("Manus est réservée à l’administration");
+    expect(html).not.toContain("Manus");
+    expect(html).not.toContain('href="/api/oauth');
     expect(html).toContain("#9146FF");
     expect(html).not.toContain("Carte privée");
     expect(html).not.toContain("Cartes uniques");

@@ -167,8 +167,7 @@ function TwitchCollectionGate() {
       <p className="mt-7 font-mono text-[10px] uppercase tracking-[.2em] text-violet-300">Accès Twitch uniquement</p>
       <h1 className="mt-3 text-3xl font-extrabold tracking-[-.06em] sm:text-5xl">Connecte Twitch pour entrer</h1>
       <p className="mt-4 text-sm leading-6 text-zinc-300">La collection, les packs et ton inventaire sont accessibles uniquement avec ton compte Twitch.</p>
-      <p className="mt-3 text-xs leading-5 text-zinc-400">La connexion Manus est réservée à l’administration et ne donne pas accès à la Collection.</p>
-      <a href="/api/twitch/login" className="mt-8 inline-flex min-h-12 w-full items-center justify-center gap-2 bg-[#9146FF] px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em] text-white transition hover:bg-[#772CE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black">Se connecter avec Twitch<ChevronRight className="h-4 w-4" /></a>
+      <a href="/api/twitch/login" className="mt-8 inline-flex min-h-12 w-full items-center justify-center gap-2 bg-[#9146FF] px-5 py-3 font-mono text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#772CE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black">Se connecter avec Twitch<ChevronRight className="h-4 w-4" /></a>
       <a href="/" className="mt-5 inline-block text-xs text-zinc-400 underline underline-offset-4 hover:text-white">Retourner à l’accueil</a>
     </section>
   </main>;

@@ -19,8 +19,7 @@ export default function CollectionProfile() {
     <p className="mt-5 font-mono text-[10px] uppercase tracking-[.16em] text-violet-300">Accès Twitch uniquement</p>
     <h1 className="mt-3 text-3xl font-extrabold tracking-[-.05em]">Profil Collection Twitch</h1>
     <p className="mt-3 text-sm leading-6 text-zinc-300">Connecte ton compte Twitch pour afficher ton profil et synchroniser tes cartes. Aucune autre connexion ne donne accès à la Collection.</p>
-    <p className="mt-3 text-xs leading-5 text-zinc-400">La connexion Manus est réservée à l’administration.</p>
-    <a href="/api/twitch/login" className="mt-7 inline-flex min-h-12 items-center justify-center bg-[#9146FF] px-5 py-3 font-mono text-[10px] uppercase tracking-[.13em] text-white transition hover:bg-[#772CE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black">Se connecter avec Twitch</a>
+    <a href="/api/twitch/login" className="mt-7 inline-flex min-h-12 items-center justify-center bg-[#9146FF] px-5 py-3 font-mono text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#772CE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black">Se connecter avec Twitch</a>
     <div><Link href="/collection" className="mt-5 inline-flex items-center gap-2 text-xs text-zinc-400 underline underline-offset-4 hover:text-white"><ArrowLeft className="h-4 w-4" />Retour à la Collection</Link></div>
   </div></main></div>;
   if (collection.isLoading || configQuery.isLoading) return <div className="min-h-screen bg-black"><PublicHeader /><LoadingLogo label="Chargement du profil Collection…" fullScreen /></div>;

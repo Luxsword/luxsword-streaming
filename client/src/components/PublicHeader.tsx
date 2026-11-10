@@ -37,7 +37,7 @@ export default function PublicHeader() {
           <MobileTabsMenu embedded />
         </div>
         <nav className="public-header-nav" aria-label="Navigation principale">
-          {publicNavigation.map(item => <Link key={item.id} href={item.href} aria-current={currentPath === item.href ? "page" : undefined} className="whitespace-nowrap font-mono text-[10px] uppercase tracking-[.1em] text-white transition">{item.label}</Link>)}
+          {publicNavigation.map(item => <Link key={item.id} href={item.href} aria-current={currentPath === item.href ? "page" : undefined} className="whitespace-nowrap text-base font-semibold uppercase tracking-[.035em] text-white transition">{item.label}</Link>)}
         </nav>
         <div className="public-header-actions">
           <form onSubmit={submit} className="flex h-9 items-center border border-white/15 bg-black/30 px-2">
