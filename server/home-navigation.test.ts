@@ -33,10 +33,10 @@ describe("Bouton Accueil", () => {
     expect(links.every(classes => classes.split(" ").includes("text-white"))).toBe(true);
     expect(links.some(classes => classes.includes("text-muted-foreground"))).toBe(false);
   });
-  it("rend tous les onglets avec une taille lisible et une graisse semi-bold", () => {
+  it("rend tous les onglets avec une taille lisible et la graisse Bold", () => {
     const classes = Array.from(nav("/").matchAll(/<a\b[^>]*class="([^"]*)"/g), item => item[1].split(" "));
     expect(classes).toHaveLength(8);
-    expect(classes.every(tokens => tokens.includes("text-base") && tokens.includes("font-semibold"))).toBe(true);
+    expect(classes.every(tokens => tokens.includes("text-sm") && tokens.includes("font-bold"))).toBe(true);
     expect(classes.some(tokens => tokens.includes("text-[10px]"))).toBe(false);
   });
   it("garde le style des deux recherches et un menu pour les formats compacts", () => {

@@ -67,6 +67,7 @@
 
 .font-mono { font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 600; }
 @font-face { font-family: "MADE Soulmaze"; src: url("/manus-storage/made-soulmaze-regular_03f32c91.otf") format("opentype"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Copperplate CC"; src: url("/manus-storage/copperplate-cc-bold_f11df3e5.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
 h1, h2 { font-family: "Barlow Condensed", "Barlow", system-ui, sans-serif; font-weight: 700; letter-spacing: -.012em !important; line-height: 1.12; }
 h3, h4 { font-family: "Barlow", system-ui, sans-serif; font-weight: 700; letter-spacing: -.015em !important; }
 .brand-display { font-family: "MADE Soulmaze", "Barlow", sans-serif; font-weight: 400; letter-spacing: .015em; text-shadow: 0 0 24px rgb(0 255 194 / .18); }
@@ -99,7 +100,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   .public-header-nav { display: flex; grid-column: 1 / -1; grid-row: 2; align-items: center; justify-content: center; gap: clamp(.1rem, .5vw, .75rem); }
   .public-header-actions { display: flex; grid-column: 3; grid-row: 1; align-items: center; justify-content: flex-end; gap: .5rem; }
 }
-@media (min-width: 1200px) {
+@media (min-width: 1440px) {
   .public-header-inner { grid-template-columns: minmax(190px, 1fr) auto minmax(190px, 1fr); padding-block: 0; gap: clamp(.5rem, 1.2vw, 1rem); }
   .public-header-nav { grid-column: 2; grid-row: 1; }
 }
@@ -111,20 +112,20 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 .public-site-header nav a {
   border: 1px solid transparent;
   color: white;
-  padding: .48rem .52rem;
-  font-family: "Barlow Condensed", "Barlow", system-ui, sans-serif;
-  font-size: 1rem;
-  font-weight: 600;
+  padding: .48rem .38rem;
+  font-family: "Copperplate Gothic Bold", "CopperplateGothic-Bold", "Copperplate", "Copperplate CC", serif;
+  font-size: .875rem;
+  font-weight: 700;
   line-height: 1.25;
-  letter-spacing: .035em;
+  letter-spacing: .01em;
 }
 
 .public-mobile-nav-link {
-  font-family: "Barlow Condensed", "Barlow", system-ui, sans-serif;
-  font-size: 1.0625rem;
-  font-weight: 600;
+  font-family: "Copperplate Gothic Bold", "CopperplateGothic-Bold", "Copperplate", "Copperplate CC", serif;
+  font-size: 1rem;
+  font-weight: 700;
   line-height: 1.4;
-  letter-spacing: .04em;
+  letter-spacing: .01em;
 }
 
 .public-site-header nav a:hover,

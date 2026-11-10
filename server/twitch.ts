@@ -8,13 +8,29 @@ import { isManusOwner } from "./adminAccess";
 const TWITCH_STATE_COOKIE = "luxsword_twitch_oauth_state";
 const TWITCH_USER_COOKIE = "luxsword_twitch_user";
 const TWITCH_SCOPE = "channel:manage:vips";
+const TWITCH_STATE_TTL_MS = 10 * 60 * 1000;
 
 function clientId() {
   return process.env.TWITCH_CLIENT_ID ?? "";
 }
 
-function redirectUri(req: Request) {
+function redirectUri() {
   return process.env.TWITCH_REDIRECT_URI ?? "https://redifsstream-kybswqud.manus.space/api/twitch/callback";
+}
+
+function requestProtocol(req: Request) {
+  return String(req.headers["x-forwarded-proto"] ?? req.protocol).split(",")[0].trim().toLowerCase();
+}
+
+function redirectToOAuthOrigin(req: Request, res: Response, flow: "admin" | "user") {
+  const callback = new URL(redirectUri());
+  const host = String(req.headers["x-forwarded-host"] ?? req.get("host") ?? "").split(",")[0].trim().toLowerCase();
+  if (host === callback.host.toLowerCase() && requestProtocol(req) === callback.protocol.slice(0, -1)) return false;
+  // Keep the registered callback URI and host-only cookies. Mint the browser nonce
+  // only after reaching its origin; never share cookies across *.manus.space or
+  // take a return URL from the request. Admin authorization is checked again there.
+  res.redirect(new URL(flow === "user" ? "/api/twitch/login" : "/api/twitch/authorize", callback.origin).toString());
+  return true;
 }
 
 function signState(nonce: string) {
@@ -29,8 +45,9 @@ function createState(flow: "admin" | "user") {
 
 function stateFlow(state: string): "admin" | "user" | null {
   const parts = state.split(".");
-  if (parts.length !== 4 || !["admin", "user"].includes(parts[0]) || !/^\d+$/.test(parts[1])) return null;
-  if (Date.now() - Number(parts[1]) > 10 * 60 * 1000) return null;
+  if (parts.length !== 4 || !["admin", "user"].includes(parts[0]) || !/^\d+$/.test(parts[1]) || !/^[a-f0-9]{48}$/.test(parts[2]) || !/^[a-f0-9]{64}$/.test(parts[3])) return null;
+  const age = Date.now() - Number(parts[1]);
+  if (!Number.isFinite(age) || age < 0 || age > TWITCH_STATE_TTL_MS) return null;
   const expected = signState(`${parts[0]}.${parts[1]}.${parts[2]}`);
   const actual = parts[3];
   if (expected.length !== actual.length || !timingSafeEqual(Buffer.from(expected), Buffer.from(actual))) return null;
@@ -54,7 +71,7 @@ function cookieOptions(req: Request) {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: (String(req.headers["x-forwarded-proto"] ?? "") || req.protocol) === "https",
+    secure: requestProtocol(req) === "https",
     path: "/",
   };
 }
@@ -75,11 +92,12 @@ export async function registerTwitchRoutes(app: Express) {
       res.status(500).send("La configuration Twitch est incomplète.");
       return;
     }
+    if (redirectToOAuthOrigin(req, res, "admin")) return;
     const state = createState("admin");
-    res.cookie(TWITCH_STATE_COOKIE, state, { ...cookieOptions(req), maxAge: 600 });
+    res.cookie(TWITCH_STATE_COOKIE, state, { ...cookieOptions(req), maxAge: TWITCH_STATE_TTL_MS });
     const params = new URLSearchParams({
       client_id: clientId(),
-      redirect_uri: redirectUri(req),
+      redirect_uri: redirectUri(),
       response_type: "code",
       scope: TWITCH_SCOPE,
       state,
@@ -93,9 +111,10 @@ export async function registerTwitchRoutes(app: Express) {
       res.status(500).send("La configuration Twitch est incomplète.");
       return;
     }
+    if (redirectToOAuthOrigin(req, res, "user")) return;
     const state = createState("user");
-    res.cookie(TWITCH_STATE_COOKIE, state, { ...cookieOptions(req), maxAge: 600 });
-    const params = new URLSearchParams({ client_id: clientId(), redirect_uri: redirectUri(req), response_type: "code", scope: "user:read:email", state });
+    res.cookie(TWITCH_STATE_COOKIE, state, { ...cookieOptions(req), maxAge: TWITCH_STATE_TTL_MS });
+    const params = new URLSearchParams({ client_id: clientId(), redirect_uri: redirectUri(), response_type: "code", scope: "user:read:email", state });
     res.redirect(`https://id.twitch.tv/oauth2/authorize?${params.toString()}`);
   });
 
@@ -106,10 +125,11 @@ export async function registerTwitchRoutes(app: Express) {
 
   app.get("/api/twitch/callback", async (req, res) => {
     const cookies = parse(req.headers.cookie ?? "");
-    const state = String(req.query.state ?? "");
+    const state = typeof req.query.state === "string" ? req.query.state : "";
     const flow = stateFlow(state);
     if (!flow || !cookies[TWITCH_STATE_COOKIE] || state !== cookies[TWITCH_STATE_COOKIE]) {
-      adminRedirect(res, "error");
+      // An unverified callback has no trusted admin flow, even with an admin prefix.
+      res.redirect("/collection?twitch=error");
       return;
     }
     res.clearCookie(TWITCH_STATE_COOKIE, cookieOptions(req));
@@ -117,16 +137,16 @@ export async function registerTwitchRoutes(app: Express) {
       const { user } = await createContext({ req, res, info: {} } as Parameters<typeof createContext>[0]);
       if (!isManusOwner(user)) { res.status(403).send("Seul le compte Manus propriétaire peut autoriser la chaîne Twitch."); return; }
     }
-    const code = String(req.query.code ?? "");
-    if (!code || !clientId() || !process.env.TWITCH_CLIENT_SECRET) {
-      adminRedirect(res, "error");
+    const code = typeof req.query.code === "string" ? req.query.code : "";
+    if (req.query.error || !code || !clientId() || !process.env.TWITCH_CLIENT_SECRET) {
+      if (flow === "user") res.redirect("/collection?twitch=error"); else adminRedirect(res, "error");
       return;
     }
     try {
       const tokenResponse = await fetch("https://id.twitch.tv/oauth2/token", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ client_id: clientId(), client_secret: process.env.TWITCH_CLIENT_SECRET, code, grant_type: "authorization_code", redirect_uri: redirectUri(req) }),
+        body: new URLSearchParams({ client_id: clientId(), client_secret: process.env.TWITCH_CLIENT_SECRET, code, grant_type: "authorization_code", redirect_uri: redirectUri() }),
       });
       if (!tokenResponse.ok) throw new Error("Twitch token exchange failed");
       const token = await tokenResponse.json() as { access_token?: string; refresh_token?: string; expires_in?: number };
