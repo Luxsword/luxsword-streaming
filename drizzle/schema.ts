@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -53,6 +53,15 @@ export const replays = mysqlTable("replays", {
 
 export type Replay = typeof replays.$inferSelect;
 export type InsertReplay = typeof replays.$inferInsert;
+
+export const replayLibraryEntries = mysqlTable("replayLibraryEntries", {
+  id: int("id").autoincrement().primaryKey(),
+  twitchUserId: varchar("twitchUserId", { length: 64 }).notNull(),
+  replayId: int("replayId").notNull(),
+  favorite: int("favorite").default(0).notNull(),
+  watchLater: int("watchLater").default(0).notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, table => [uniqueIndex("replayLibrary_user_replay_unique").on(table.twitchUserId, table.replayId)]);
 
 export const replayViewEvents = mysqlTable("replayViewEvents", {
   id: int("id").autoincrement().primaryKey(),

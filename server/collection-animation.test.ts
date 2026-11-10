@@ -162,8 +162,8 @@ describe("animation du pack", () => {
   });
 
   it("affiche les cartes obtenues et verrouillées du tome", () => {
-    expect(collectionSource).toContain('obtenue{cards.filter');
-    expect(collectionSource).toContain('verrouillée{cards.filter');
+    expect(collectionSource).toContain('progress.owned');
+    expect(collectionSource).toContain('progress.total - progress.owned');
   });
 
   it("garde l’ordre général de la Collection dans le Tome 1", () => {
@@ -227,7 +227,9 @@ describe("animation du pack", () => {
     expect(replaySource).toContain("Plus vues");
     expect(replaySource).not.toContain("Toutes qualités");
     expect(replaySource).toContain("Toutes playlists");
-    expect(replaySource).toContain("replayProgressStorageKey");
+    expect(replaySource).toContain("useReplayProgress");
+    const progressHook = readFileSync(resolve(process.cwd(), "client/src/hooks/useReplayProgress.ts"), "utf8");
+    expect(progressHook).toContain("replayProgressStorageKey");
     expect(replaySource).toContain("progressSeconds");
   });
 

@@ -1,4 +1,4 @@
-import { Link, useRoute } from "wouter";
+import { Link, useRoute, useSearch } from "wouter";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock3, Download, Eye, Play, Radio, RotateCcw, SlidersHorizontal, Sparkles } from "lucide-react";
 import { trpc } from "@/lib/trpc";
@@ -9,6 +9,9 @@ import { formatReplayDuration, markReplayWatched } from "@shared/replayDisplay";
 import YouTubeReplayPlayer from "@/components/YouTubeReplayPlayer";
 import PublicHeader from "@/components/PublicHeader";
 import { SocialChannels } from "@/components/SocialChannels";
+import { useReplayLibrary } from "@/hooks/useReplayLibrary";
+import ReplayLibraryActions from "@/components/ReplayLibraryActions";
+import { progressChangedEvent } from "@shared/replayLibrary";
 
 const dragonBallWatchKey = "luxsword:collection:dragon-ball-xenoverse-seconds";
 function isDragonBallXenoverse(title: string) { return /dragon\s*ball/i.test(title) && /xenoverse/i.test(title); }
@@ -16,6 +19,8 @@ function isDragonBallXenoverse(title: string) { return /dragon\s*ball/i.test(tit
 export default function Watch() {
   const [, params] = useRoute("/watch/:slug");
   const slug = params?.slug ?? "";
+  const wantResume = new URLSearchParams(useSearch()).get("resume") === "1";
+  const library = useReplayLibrary();
   const replayQuery = trpc.replays.bySlug.useQuery({ slug }, { enabled: Boolean(slug) });
   const recordView = trpc.replays.recordView.useMutation();
   const allReplaysQuery = trpc.replays.listPublished.useQuery();
@@ -46,7 +51,7 @@ export default function Watch() {
   const objectiveCards = (collectionQuery.data?.cards as Array<{ name: string; rank: string; imageUrl: string }> | undefined)?.filter(card => playlistGoals.some(goal => `${card.rank}:${card.imageUrl}` === goal.cardKey)) ?? [];
 
   const clearProgress = useCallback(() => {
-    if (typeof window !== "undefined") window.localStorage.removeItem(storageKey);
+    if (typeof window !== "undefined") { window.localStorage.removeItem(storageKey); window.dispatchEvent(new Event(progressChangedEvent)); }
     lastPersistedSeconds.current = 0;
     setSavedProgress(null);
   }, [storageKey]);
@@ -61,6 +66,7 @@ export default function Watch() {
     if (Math.abs(roundedSeconds - lastPersistedSeconds.current) < 3) return;
     const progress = { seconds: roundedSeconds, updatedAt: Date.now() };
     window.localStorage.setItem(storageKey, JSON.stringify(progress));
+    window.dispatchEvent(new Event(progressChangedEvent));
     lastPersistedSeconds.current = roundedSeconds;
     setSavedProgress(progress);
   }, [clearProgress, storageKey]);
@@ -73,9 +79,10 @@ export default function Watch() {
     const progress = parseReplayProgress(window.localStorage.getItem(storageKey));
     lastPersistedSeconds.current = progress?.seconds ?? 0;
     setSavedProgress(progress);
+    if (wantResume && progress && canResumeReplayAt(progress.seconds, replay?.durationSeconds ?? undefined)) setResumeAt(progress.seconds);
     const saved = Number(window.localStorage.getItem(dragonBallWatchKey) ?? 0);
     setDragonBallWatchSeconds(Number.isFinite(saved) ? Math.max(0, saved) : 0);
-  }, [replay?.id, storageKey]);
+  }, [replay?.id, storageKey, wantResume]);
 
   const trackDragonBallWatchTime = useCallback((position: number) => {
     if (!countsForCollectionObjective || typeof window === "undefined" || !Number.isFinite(position)) return;
@@ -130,9 +137,10 @@ export default function Watch() {
   if (!replay) return <div className="min-h-screen bg-background text-foreground"><PublicHeader /><main className="grid min-h-[calc(100vh-74px)] place-items-center p-6"><div className="max-w-md text-center"><p className="font-mono text-xs tracking-[0.25em] text-muted-foreground">Signal indisponible</p><h1 className="mt-4 text-4xl font-extrabold tracking-[-0.06em]">Cette rediffusion n’est pas accessible.</h1><Link href="/rediffusions" className="mt-8 inline-flex items-center gap-2 border border-white/25 px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] transition hover:bg-white hover:text-black"><ArrowLeft className="h-4 w-4" />Retour au catalogue</Link></div></main></div>;
 
   return <div className="min-h-screen bg-background text-foreground"><PublicHeader /><main className="container pb-20 pt-7 sm:pt-12">
+    <div className="mb-4"><ReplayLibraryActions replayId={replay.id} flags={library.entries[replay.id]} disabled={library.disabled} onSetFlag={library.setFlag} /></div>
     <div className="mb-7 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground"><Radio className="h-3.5 w-3.5 text-white" />Rediffusion archivée</div>
     <div className="overflow-hidden border border-white/15 bg-black shadow-[0_28px_100px_rgba(0,0,0,.55)]">
-      {externalReplay?.provider === "youtube" ? <YouTubeReplayPlayer videoId={externalReplay.id} startAt={resumeAt} onPositionChange={position => { persistProgress(position); trackDragonBallWatchTime(position); }} onComplete={clearProgress} /> : externalReplay && externalEmbedUrl ? <iframe title={`Rediffusion ${externalReplay.label} : ${replay.title}`} className="aspect-video w-full bg-black" src={externalEmbedUrl} allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowFullScreen /> : <video ref={videoRef} key={activeSource?.url} onTimeUpdate={event => { persistProgress(event.currentTarget.currentTime, event.currentTarget.duration); trackDragonBallWatchTime(event.currentTarget.currentTime); }} onPause={event => persistProgress(event.currentTarget.currentTime, event.currentTarget.duration)} onEnded={clearProgress} className="aspect-video w-full bg-black" controls playsInline poster={replay.thumbnailUrl ?? undefined} src={activeSource?.url}>Votre navigateur ne prend pas en charge la lecture vidéo.</video>}
+      {externalReplay?.provider === "youtube" ? <YouTubeReplayPlayer videoId={externalReplay.id} startAt={resumeAt} onPositionChange={position => { persistProgress(position); trackDragonBallWatchTime(position); }} onComplete={clearProgress} /> : externalReplay && externalEmbedUrl ? <iframe title={`Rediffusion ${externalReplay.label} : ${replay.title}`} className="aspect-video w-full bg-black" src={externalEmbedUrl} allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowFullScreen /> : <video ref={videoRef} key={activeSource?.url} onLoadedMetadata={event => { if (resumeAt !== null && canResumeReplayAt(resumeAt, event.currentTarget.duration)) event.currentTarget.currentTime = resumeAt; }} onTimeUpdate={event => { persistProgress(event.currentTarget.currentTime, event.currentTarget.duration); trackDragonBallWatchTime(event.currentTarget.currentTime); }} onPause={event => persistProgress(event.currentTarget.currentTime, event.currentTarget.duration)} onEnded={clearProgress} className="aspect-video w-full bg-black" controls playsInline poster={replay.thumbnailUrl ?? undefined} src={activeSource?.url}>Votre navigateur ne prend pas en charge la lecture vidéo.</video>}
     </div>
     {countsForCollectionObjective ? <section className="border-x border-b border-fuchsia-300/20 bg-fuchsia-950/20 p-4"><div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.16em] text-fuchsia-200"><Sparkles className="h-3.5 w-3.5" />Objectif Collection</p><p className="mt-2 text-sm text-zinc-300">{objectiveCards.length ? objectiveCards.map(card => `${card.name} · rang ${card.rank}`).join(", ") : "Cartes sélectionnées dans la playlist"} — regarde les rediffusions de cette playlist pour progresser.</p></div><p className="shrink-0 font-mono text-sm font-bold text-white">{formatReplayTimestamp(Math.floor(dragonBallWatchSeconds))} / {formatReplayTimestamp(objectiveSeconds)}</p></div><div className="mt-3 h-2 overflow-hidden bg-black/50"><div className="h-full bg-fuchsia-200 transition-[width] duration-300" style={{ width: `${Math.min(100, dragonBallWatchSeconds / Math.max(1, objectiveSeconds) * 100)}%` }} /></div>{objectiveUnlocked ? <p className="mt-2 font-mono text-[10px] uppercase tracking-[.12em] text-fuchsia-100">Objectif atteint · carte débloquée dans la Collection</p> : <p className="mt-2 text-xs text-zinc-400">Seul le temps réellement regardé est comptabilisé.</p>}</section> : null}
     {supportsResume && savedProgress ? <section className="flex flex-col gap-4 border-x border-b border-white/15 bg-white/[.035] p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">Dernière position enregistrée sur cet appareil</p><p className="mt-1 text-lg font-bold tracking-[-.035em]">Reprendre à <span className="font-mono text-white">{formatReplayTimestamp(savedProgress.seconds)}</span></p></div><div className="flex flex-wrap gap-2"><button type="button" onClick={resumePlayback} className="inline-flex items-center justify-center gap-2 bg-white px-4 py-3 font-mono text-[10px] uppercase tracking-[.12em] text-black transition hover:bg-zinc-200"><Play className="h-3.5 w-3.5 fill-current" />Reprendre</button><button type="button" onClick={restartPlayback} className="inline-flex items-center justify-center gap-2 border border-white/20 px-4 py-3 font-mono text-[10px] uppercase tracking-[.12em] transition hover:border-white hover:bg-white hover:text-black"><RotateCcw className="h-3.5 w-3.5" />Recommencer</button></div></section> : null}

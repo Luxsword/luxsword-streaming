@@ -50,7 +50,39 @@ export function PlaylistsPage() {
   return <PublicPage eyebrow="Bibliothèque" title="Playlists" description="Explore les rediffusions de Luxsword_ par collection et par aventure."><section className="mt-9">{playlists.length ? <PlaylistGrid playlists={playlists} /> : <div className="col-span-full border border-dashed border-white/20 py-14 text-center font-mono text-xs uppercase tracking-[.16em] text-muted-foreground">Les playlists de Luxsword_ arriveront ici.</div>}</section></PublicPage>;
 }
 
-export function ChannelsPage() { return <PublicPage eyebrow="Communauté" title="Mes chaînes" description="Retrouve Luxsword_ sur les plateformes officielles. Choisis ta plateforme et rejoins la communauté."><section className="mt-9"><SocialChannels /></section></PublicPage>; }
+export function ChannelsPage() {
+  // Keep shared branded cards untouched: only this page owns the orbit layout.
+  const cardClasses = "min-w-0 [&>div]:!grid-cols-1 [&>div>a]:min-h-48 [&>div>a]:p-3 sm:[&>div>a]:p-5 [&>div>a]:motion-reduce:transform-none [&>div>a]:motion-reduce:transition-none [&>div>a]:focus-visible:outline-2 [&>div>a]:focus-visible:outline-offset-4 [&>div>a]:focus-visible:outline-white [&>div>a>div:first-child>span]:h-12 [&>div>a>div:first-child>span]:w-12 sm:[&>div>a>div:first-child>span]:h-16 sm:[&>div>a>div:first-child>span]:w-16 [&_svg]:shrink-0 [&>div>a>div:first-child>span>svg]:h-8 [&>div>a>div:first-child>span>svg]:w-8 sm:[&>div>a>div:first-child>span>svg]:h-11 sm:[&>div>a>div:first-child>span>svg]:w-11 [&>div>a>div:last-child>p:first-child]:text-xl sm:[&>div>a>div:last-child>p:first-child]:text-2xl [&>div>a>div:last-child>p:last-child]:leading-relaxed [&>div>a>div:last-child>p:last-child]:tracking-[.06em]";
+
+  return (
+    <PublicPage eyebrow="Communauté" title="Mes chaînes" description="Retrouve Luxsword_ sur les plateformes officielles. Choisis ta plateforme et rejoins la communauté.">
+      <section aria-label="Les quatre chaînes officielles de Luxsword_" className="relative mx-auto mt-9 max-w-5xl pb-4 sm:mt-12">
+        <div className="grid grid-cols-2 items-stretch gap-x-3 gap-y-6 sm:gap-x-6 lg:grid-cols-[minmax(0,1fr)_224px_minmax(0,1fr)] lg:gap-x-8 lg:gap-y-8">
+          {officialChannels.slice(0, 2).map((channel, index) => (
+            <div key={channel.id} role="group" aria-label={`${channel.label} de Luxsword_ — s’ouvre dans un nouvel onglet`} className={`${cardClasses} ${index === 0 ? "col-start-1 row-start-1" : "col-start-2 row-start-1 lg:col-start-3"}`}>
+              <SocialChannels channels={[channel]} />
+            </div>
+          ))}
+
+          {/* A dedicated grid cell reserves space for the emblem at every size. */}
+          <div className="pointer-events-none relative col-span-2 col-start-1 row-start-2 flex items-center justify-center py-2 lg:col-span-1 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:py-0">
+            <div aria-hidden="true" className="absolute inset-x-8 top-1/2 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent lg:inset-x-0" />
+            <div className="relative grid h-36 w-36 shrink-0 place-items-center rounded-full border border-white/30 bg-background p-7 shadow-[0_0_40px_rgba(255,255,255,.08),inset_0_0_24px_rgba(255,255,255,.04)] ring-1 ring-white/10 ring-offset-8 ring-offset-background lg:h-52 lg:w-52 lg:p-10">
+              <img src="/manus-storage/lx-official-transparent_61ce594e.webp" alt="Emblème LX de Luxsword_" className="h-full w-full object-contain" />
+            </div>
+          </div>
+
+          {officialChannels.slice(2).map((channel, index) => (
+            <div key={channel.id} role="group" aria-label={`${channel.label} de Luxsword_ — s’ouvre dans un nouvel onglet`} className={`${cardClasses} ${index === 0 ? "col-start-1 row-start-3 lg:row-start-2" : "col-start-2 row-start-3 lg:col-start-3 lg:row-start-2"}`}>
+              <SocialChannels channels={[channel]} />
+            </div>
+          ))}
+        </div>
+        <p className="mt-8 text-center font-mono text-[10px] uppercase leading-5 tracking-[.12em] text-muted-foreground">Lives, vidéos, moments & communauté · Liens officiels</p>
+      </section>
+    </PublicPage>
+  );
+}
 
 export function SearchPage() {
   const [, setLocation] = useLocation();
