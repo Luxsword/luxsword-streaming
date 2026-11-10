@@ -27,4 +27,20 @@ describe("Bouton Accueil", () => {
     expect(homeLink("/")).toContain('aria-current="page"');
     expect(homeLink("/mes-chaines")).not.toContain('aria-current="page"');
   });
+  it("rend tous les onglets en blanc, y compris les onglets non actifs", () => {
+    const links = Array.from(nav("/mes-chaines").matchAll(/<a\b[^>]*class="([^"]*)"/g), item => item[1]);
+    expect(links).toHaveLength(8);
+    expect(links.every(classes => classes.split(" ").includes("text-white"))).toBe(true);
+    expect(links.some(classes => classes.includes("text-muted-foreground"))).toBe(false);
+  });
+  it("garde le style des deux recherches et un menu pour les formats compacts", () => {
+    const html = renderToStaticMarkup(createElement(Router, { ssrPath: "/" }, createElement(PublicHeader)));
+    expect(html).toContain('class="public-header-inner"');
+    expect(html).toContain('class="public-header-compact-search relative min-w-0"');
+    expect(html).toContain('border border-white/35 bg-white/[.055] px-3 pr-14');
+    expect(html).toContain('border border-white/15 bg-black/30 px-2');
+    expect(html).toContain('placeholder:text-zinc-400');
+    expect(html).toContain('placeholder:text-zinc-600');
+    expect(html).toContain('aria-label="Ouvrir les onglets"');
+  });
 });

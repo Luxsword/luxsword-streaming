@@ -77,9 +77,36 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 @media (min-width: 640px) { header img[alt="Photo de profil de Luxsword_"] { width: 3.2rem; height: 3.2rem; } }
 @media (prefers-reduced-motion: no-preference) { a, button { transition-timing-function: cubic-bezier(.23, 1, .32, 1); } }
 
+.public-header-inner {
+  width: 100%;
+  max-width: 1800px;
+  min-height: 74px;
+  margin-inline: auto;
+  padding-inline: clamp(.75rem, 2vw, 2rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.5rem, 1.2vw, 1rem);
+}
+.public-header-brand { flex-shrink: 0; }
+.public-header-brand-name { display: none; }
+.public-header-compact-search { flex: 1; max-width: 480px; }
+.public-header-nav, .public-header-actions { display: none; }
+@media (min-width: 1280px) {
+  .public-header-inner { display: grid; grid-template-columns: minmax(200px, 1fr) auto minmax(200px, 1fr); }
+  .public-header-brand { justify-self: start; }
+  .public-header-compact-search { display: none; }
+  .public-header-nav { display: flex; align-items: center; justify-content: center; gap: clamp(.1rem, .5vw, .75rem); }
+  .public-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; }
+}
+@media (min-width: 1680px) {
+  .public-header-brand-name { display: inline; }
+  .public-header-inner { grid-template-columns: minmax(270px, 1fr) auto minmax(270px, 1fr); }
+}
+
 .public-site-header nav a {
   border: 1px solid transparent;
-  color: rgb(212 212 216);
+  color: white;
   padding: .48rem .52rem;
   font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: .68rem;

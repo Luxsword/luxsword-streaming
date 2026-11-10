@@ -39,6 +39,8 @@ export const twitchRouter = router({
   myCollection: publicProcedure.query(async ({ ctx }) => {
     const twitchUserId = getTwitchUserIdFromRequest(ctx.req);
     if (!twitchUserId) return { inventory: {} as Record<string, number> };
+    const connection = await db.getTwitchUserConnection(twitchUserId);
+    if (!connection) return { inventory: {} as Record<string, number> };
     const saved = await db.getTwitchUserCollection(twitchUserId);
     try {
       const inventory = saved ? JSON.parse(saved.inventoryJson) : {};
