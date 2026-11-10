@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bell, ChevronRight, Crown, Download, Gem, Lock, Maximize2, Package, PackageOpen, Search, SkipForward, Sparkles, Star, Trophy, X, Zap } from "lucide-react";
+import { Bell, ChevronRight, Crown, Download, Gem, Lock, Maximize2, Package, PackageOpen, SkipForward, Sparkles, Star, Trophy, X, Zap } from "lucide-react";
 import { toast } from "sonner";
 import PublicHeader from "@/components/PublicHeader";
 import { trpc } from "@/lib/trpc";
@@ -7,7 +7,6 @@ import { siTwitch } from "simple-icons";
 import { formatReplayTimestamp } from "@shared/replayProgress";
 import LoadingLogo from "@/components/LoadingLogo";
 import { findPendingTomeReward, getTomeCards, getTomeProgress, getTomeRewardCard, mergeCollectionInventories, type TomeRewardRank } from "@shared/collectionProgress";
-import { collectionRanks, filterCollectionCards, matchesCollectionFilters, type CollectionRankFilter, type CollectionStatusFilter } from "@shared/collectionFilters";
 
 type Rank = "E" | "D" | "C" | "B" | "A" | "S";
 type Card = { id?: string; name: string; rank: Rank; imageUrl: string; imageKey?: string | null; position?: number; packIds?: string[] };
@@ -180,9 +179,6 @@ export function CollectionAlbum({ config, inventory, onClose, onOpenCard }: {
   onOpenCard: (card: DisplayCard) => void;
 }) {
   const [tomeId, setTomeId] = useState(config.tomes[0]?.id ?? "");
-  const [filter, setFilter] = useState<CollectionStatusFilter>("all");
-  const [search, setSearch] = useState("");
-  const [rankFilter, setRankFilter] = useState<CollectionRankFilter>("all");
   const tome = config.tomes.find(item => item.id === tomeId) ?? config.tomes[0];
   const cards = useMemo(() => {
     const cards = getTomeCards(config.cards, tome);
@@ -194,19 +190,12 @@ export function CollectionAlbum({ config, inventory, onClose, onOpenCard }: {
     return cards;
   }, [config.cards, tome]);
 
-  // Always compute progression and eligibility on the entire tome, never visibleCards.
   const progress = getTomeProgress(config.cards, tome, inventory);
   const tomeComplete = progress.complete;
   const lockedCount = progress.total - progress.owned;
   const reward = getTomeRewardCard(tome);
   const rewardCount = reward ? Number(inventory[reward.id] ?? 0) : 0;
   const rewardCard = reward && rewardCount > 0 ? reward : null;
-  const filters = { search, rank: rankFilter, status: filter };
-  const visibleCards = filterCollectionCards(cards, inventory, filters);
-  const showReward = Boolean(rewardCard && matchesCollectionFilters(rewardCard, rewardCount, filters));
-  const visibleCount = visibleCards.length + Number(showReward);
-  const filtersActive = Boolean(search.trim()) || rankFilter !== "all" || filter !== "all";
-  const resetFilters = () => { setSearch(""); setRankFilter("all"); setFilter("all"); };
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -216,12 +205,7 @@ export function CollectionAlbum({ config, inventory, onClose, onOpenCard }: {
 
   return (
     <div className="fixed inset-0 z-[110] isolate overflow-y-auto overscroll-contain bg-zinc-950 text-white [scrollbar-gutter:stable]" role="dialog" aria-modal="true" aria-label="Toute ta collection">
-      {/* Fixed siblings cover the viewport even when a long tome scrolls. */}
-      <div
-        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
-        style={tome?.backgroundImageUrl ? { backgroundImage: `url(${tome.backgroundImageUrl})` } : undefined}
-        aria-hidden="true"
-      />
+      <div className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat" style={tome?.backgroundImageUrl ? { backgroundImage: `url(${tome.backgroundImageUrl})` } : undefined} aria-hidden="true" />
       <div className="pointer-events-none fixed inset-0 z-0 bg-[linear-gradient(180deg,rgba(9,9,11,.42),rgba(9,9,11,.58))]" aria-hidden="true" />
       <div className="relative z-10 mx-auto w-full max-w-7xl space-y-5 px-4 py-5 sm:space-y-6 sm:px-8 sm:py-8">
         <header className="border border-white/15 bg-black/55 p-4 shadow-lg backdrop-blur-sm sm:p-6">
@@ -229,83 +213,32 @@ export function CollectionAlbum({ config, inventory, onClose, onOpenCard }: {
             <div className="min-w-0">
               <p className="font-mono text-[10px] uppercase tracking-[.16em] text-fuchsia-200">Album de collection</p>
               <h2 className="mt-2 text-3xl font-extrabold tracking-[-.05em] sm:text-5xl">Toute ta collection</h2>
-              <p className="mt-3 text-sm leading-6 text-zinc-300">Consulte tous les tomes et retrouve tes cartes par nom ou par rang.</p>
+              <p className="mt-3 text-sm leading-6 text-zinc-300">Consulte tes tomes et toutes leurs cartes.</p>
             </div>
-            <button type="button" onClick={onClose} className="grid h-11 w-11 shrink-0 place-items-center border border-white/30 bg-black/40 text-white transition hover:border-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Fermer toute la collection">
-              <X className="h-5 w-5" />
-            </button>
+            <button type="button" onClick={onClose} className="grid h-11 w-11 shrink-0 place-items-center border border-white/30 bg-black/40 text-white transition hover:border-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Fermer toute la collection"><X className="h-5 w-5" /></button>
           </div>
           <nav className="mt-5 flex flex-wrap gap-2 border-t border-white/10 pt-5" aria-label="Choisir un tome">
             {config.tomes.map(item => (
-              <button type="button" key={item.id} onClick={() => setTomeId(item.id)} aria-pressed={item.id === tome?.id} className={`min-h-10 border px-4 py-2 font-mono text-[10px] uppercase tracking-[.12em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${item.id === tome?.id ? "border-white bg-white text-black" : "border-white/25 bg-black/30 text-white hover:border-white/60"}`}>
-                {item.title}
-              </button>
+              <button type="button" key={item.id} onClick={() => setTomeId(item.id)} aria-pressed={item.id === tome?.id} className={`min-h-10 border px-4 py-2 font-mono text-[10px] uppercase tracking-[.12em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${item.id === tome?.id ? "border-white bg-white text-black" : "border-white/25 bg-black/30 text-white hover:border-white/60"}`}>{item.title}</button>
             ))}
           </nav>
+          {tome && <div className="mt-5 border-t border-white/10 pt-4" aria-label={`Progression du ${tome.title}`}>
+            {tome.description && <p className="text-sm leading-6 text-zinc-300">{tome.description}</p>}
+            <p className="mt-2 font-mono text-[10px] uppercase leading-5 tracking-[.12em] text-amber-200">{progress.owned} carte{progress.owned > 1 ? "s" : ""} obtenue{progress.owned > 1 ? "s" : ""} sur {progress.total} · {lockedCount} verrouillée{lockedCount > 1 ? "s" : ""}</p>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label={`Progression du ${tome.title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress.percent)} aria-valuetext={`${progress.owned} cartes obtenues sur ${progress.total}`}><div className="h-full bg-amber-200" style={{ width: `${progress.percent}%` }} /></div>
+            {reward && !rewardCard && <p className="mt-3 text-xs leading-5 text-amber-100/80">{tomeComplete ? "Récompense disponible : ouvre un pack pour découvrir la carte. Elle apparaîtra ensuite en première position." : "Récompense verrouillée : termine ce tome pour découvrir ta surprise."}</p>}
+          </div>}
         </header>
-
-        {tome && (
-          <section className="space-y-5 border border-white/15 bg-black/55 p-4 shadow-lg backdrop-blur-sm sm:p-6" aria-label={`Progression et filtres du ${tome.title}`}>
-            <div>
-              <h3 className="text-xl font-bold tracking-[-.035em]">{tome.title}</h3>
-              {tome.description && <p className="mt-2 text-sm leading-6 text-zinc-300">{tome.description}</p>}
-              <p className="mt-3 font-mono text-[10px] uppercase leading-5 tracking-[.12em] text-amber-200">
-                {progress.owned} carte{progress.owned > 1 ? "s" : ""} obtenue{progress.owned > 1 ? "s" : ""} sur {progress.total} · {lockedCount} verrouillée{lockedCount > 1 ? "s" : ""}
-              </p>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label={`Progression du ${tome.title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress.percent)} aria-valuetext={`${progress.owned} cartes obtenues sur ${progress.total}`}>
-                <div className="h-full bg-amber-200" style={{ width: `${progress.percent}%` }} />
-              </div>
-              {reward && !rewardCard && <p className="mt-3 text-xs leading-5 text-amber-100/80">{tomeComplete ? "Récompense disponible : ouvre un pack pour découvrir la carte. Elle apparaîtra ensuite en première position." : "Récompense verrouillée : termine ce tome pour découvrir ta surprise."}</p>}
-            </div>
-
-            <div className="grid gap-4 border-t border-white/10 pt-5 sm:grid-cols-[minmax(0,1fr)_190px]">
-              <label className="block text-xs font-medium text-zinc-300" htmlFor="collection-card-search">
-                Rechercher par nom
-                <span className="relative mt-2 block">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-                  <input id="collection-card-search" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Nom d’une carte…" className="h-11 w-full border border-white/20 bg-black/55 pl-10 pr-3 text-sm text-white placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />
-                </span>
-              </label>
-              <label className="block text-xs font-medium text-zinc-300" htmlFor="collection-card-rank">
-                Filtrer par rang
-                <select id="collection-card-rank" value={rankFilter} onChange={event => setRankFilter(event.target.value as CollectionRankFilter)} className="mt-2 h-11 w-full border border-white/20 bg-zinc-950 px-3 text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
-                  <option value="all">Tous les rangs</option>
-                  {collectionRanks.map(rank => <option key={rank} value={rank}>Rang {rankLabel(rank)}</option>)}
-                </select>
-              </label>
-            </div>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrer par statut">
-              {([
-                ["all", "Toutes"], ["obtained", "Obtenues"], ["locked", "Verrouillées"], ["duplicates", "Doublons"],
-              ] as const).map(([value, label]) => (
-                <button type="button" key={value} onClick={() => setFilter(value)} aria-pressed={filter === value} className={`min-h-10 border px-3 py-2 font-mono text-[9px] uppercase tracking-[.12em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${filter === value ? "border-white bg-white text-black" : "border-white/20 bg-black/30 text-zinc-300 hover:border-white/60"}`}>
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-              <p className="text-xs leading-5 text-zinc-300" role="status" aria-live="polite">
-                {visibleCount} carte{visibleCount > 1 ? "s" : ""} affichée{visibleCount > 1 ? "s" : ""}{showReward ? " · récompense incluse" : ""}. Progression du tome inchangée par les filtres.
-              </p>
-              {filtersActive && <button type="button" onClick={resetFilters} className="min-h-10 text-xs text-white underline underline-offset-4 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Réinitialiser les filtres</button>}
-            </div>
-          </section>
-        )}
-
         <section className="border border-white/10 bg-black/20 p-3 sm:p-5" aria-label={`Cartes du ${tome?.title ?? "tome"}`}>
-          {visibleCount > 0 ? (
+          {cards.length > 0 || rewardCard ? (
             <div className="grid grid-cols-2 items-start justify-items-center gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-5">
-              {showReward && rewardCard && (
-                <ImageSlot key={rewardCard.id} card={rewardCard} count={rewardCount} onOpen={() => onOpenCard(rewardCard)} />
-              )}
-              {visibleCards.map(card => <ImageSlot key={keyFor(card)} card={card} count={getInventoryCount(inventory, card) ?? 0} onOpen={() => onOpenCard(card)} />)}
+              {rewardCard && <ImageSlot key={rewardCard.id} card={rewardCard} count={rewardCount} onOpen={() => onOpenCard(rewardCard)} />}
+              {cards.map(card => <ImageSlot key={keyFor(card)} card={card} count={getInventoryCount(inventory, card) ?? 0} onOpen={() => onOpenCard(card)} />)}
             </div>
           ) : (
             <div className="border border-dashed border-white/20 bg-black/55 px-5 py-12 text-center">
-              <Search className="mx-auto h-6 w-6 text-zinc-400" />
-              <p className="mt-4 text-sm font-semibold text-white">Aucune carte ne correspond aux filtres.</p>
-              <p className="mt-2 text-xs leading-5 text-zinc-300">Essaie un autre nom, un autre rang ou un autre statut.</p>
-              {filtersActive && <button type="button" onClick={resetFilters} className="mt-5 min-h-10 border border-white/30 px-4 py-2 text-xs text-white hover:border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Réinitialiser les filtres</button>}
+              <Package className="mx-auto h-6 w-6 text-zinc-400" />
+              <p className="mt-4 text-sm font-semibold text-white">Aucune carte dans ce tome pour le moment.</p>
             </div>
           )}
         </section>
