@@ -15,16 +15,16 @@ describe("animation du pack", () => {
     expect(collectionSource).not.toContain('className={`relative mx-auto h-64 w-48 border-2 bg-black transition-transform duration-300 ${theme}`');
   });
 
-  it("utilise l’épée du logo comme poignée d’ouverture", () => {
-    expect(collectionSource).toContain('aria-label="Faire glisser l’épée du logo de gauche à droite"');
-    expect(collectionSource).toContain('alt="Épée du logo Luxsword_"');
-    expect(collectionSource).toContain('luxsword-red-katana_279770ec.webp');
+  it("utilise une main blanche lumineuse comme poignée d’ouverture", () => {
+    expect(collectionSource).toContain('aria-label="Faire glisser la main lumineuse de gauche à droite"');
+    expect(collectionSource).toContain("<Hand aria-hidden=\"true\"");
+    expect(collectionSource).not.toContain('luxsword-red-katana_279770ec.webp');
     expect(collectionSource).toContain('overflow-visible border-2 border-fuchsia-300/80');
     expect(collectionSource).toContain('z-20 grid h-36 w-32');
-    expect(collectionSource).toContain('rotate-[40deg] object-contain');
+    expect(collectionSource).toContain('animate-pulse text-white drop-shadow-[0_0_24px_rgba(255,255,255,.98)]');
     expect(collectionSource).not.toContain('border-2 border-white bg-black shadow-[0_0_32px_rgba(255,255,255,.9)]');
-    expect(collectionSource).toContain("Fais glisser l’épée de gauche vers la droite");
-    expect(collectionSource).toContain("L’épée du logo ouvre le pack");
+    expect(collectionSource).toContain("Fais glisser la main lumineuse de gauche vers la droite");
+    expect(collectionSource).toContain("La main lumineuse ouvre le pack");
     expect(collectionSource).toContain('absolute -top-1 left-0 right-0 h-5 overflow-visible border-t-2 border-dashed');
   });
 
