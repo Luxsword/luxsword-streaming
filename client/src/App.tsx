@@ -5,6 +5,7 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import LoadingLogo from "./components/LoadingLogo";
 import Home from "./pages/Home";
 
 const Admin = lazy(() => import("./pages/Admin"));
@@ -28,7 +29,7 @@ const Replays = lazy(() => import("./pages/Replays"));
 const Watch = lazy(() => import("./pages/Watch"));
 
 function LoadingRoute() {
-  return <div className="grid min-h-[50vh] place-items-center bg-background px-6 text-center text-sm text-muted-foreground">Chargement…</div>;
+  return <LoadingLogo label="Chargement de la page…" fullScreen />;
 }
 
 function Router() {
