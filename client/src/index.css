@@ -197,6 +197,9 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   button, [role="button"], a[href] { -webkit-tap-highlight-color: transparent; }
 }
 
+@keyframes loading-logo-motion { 0%,100% { transform: rotate(-1deg) scale(1); filter: drop-shadow(0 0 12px rgba(255,255,255,.34)) drop-shadow(0 0 28px rgba(255,255,255,.18)); } 50% { transform: rotate(1deg) scale(1.035); filter: drop-shadow(0 0 20px rgba(255,255,255,.82)) drop-shadow(0 0 42px rgba(255,255,255,.36)); } }
+.loading-logo-motion { animation: loading-logo-motion 2.8s ease-in-out infinite; transform-origin: center; }
+
 @keyframes pack-shake { 0%,100% { transform: translateX(0) rotate(0deg); } 20% { transform: translateX(-5px) rotate(-2deg); } 40% { transform: translateX(5px) rotate(2deg); } 60% { transform: translateX(-3px) rotate(-1deg); } 80% { transform: translateX(3px) rotate(1deg); } }
 @keyframes reveal-card { from { transform: scale(.72) rotate(-4deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
 
@@ -217,7 +220,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 .db-reveal-reward { animation: db-reward-summon 2400ms cubic-bezier(.23,1,.32,1) both; transform-origin: center; }
 .db-reveal-empty { animation: db-impact 420ms cubic-bezier(.23,1,.32,1) both; }
 .tome-celebration-rays { background: repeating-conic-gradient(from 0deg, transparent 0deg 8deg, rgba(251,191,36,.22) 9deg 10deg, transparent 11deg 20deg); mask-image: radial-gradient(circle, black 0 28%, transparent 72%); animation: db-energy-rays 8s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .db-energy-ring, .db-rays, .db-reveal-standard, .db-reveal-b, .db-reveal-a, .db-reveal-s, .db-reveal-reward, .db-reveal-empty { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .loading-logo-motion, .db-energy-ring, .db-rays, .db-reveal-standard, .db-reveal-b, .db-reveal-a, .db-reveal-s, .db-reveal-reward, .db-reveal-empty { animation: none; } }
 
 .pack-screen { transition: background 700ms cubic-bezier(.23,1,.32,1); }
 .pack-screen-neutral { background: #050505; }

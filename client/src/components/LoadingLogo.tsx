@@ -9,7 +9,7 @@ export default function LoadingLogo({ label = "Chargement…", fullScreen = fals
       <img
         src="/manus-storage/lx-official-transparent_61ce594e.webp"
         alt="Luxsword_ Streaming"
-        className="h-20 w-20 animate-[pulse_1.4s_ease-in-out_infinite] object-contain drop-shadow-[0_0_28px_rgba(255,255,255,.42)] sm:h-24 sm:w-24"
+        className="loading-logo-motion h-20 w-20 object-contain sm:h-24 sm:w-24"
       />
       <p className="mt-5 font-mono text-[10px] uppercase tracking-[.22em] text-zinc-400">{label}</p>
     </div>

@@ -39,7 +39,7 @@ function loadYouTubeIframeApi(): Promise<YouTubeNamespace> {
   return youtubeApiPromise;
 }
 
-export default function YouTubeReplayPlayer({ videoId, startAt, onPositionChange, onComplete }: { videoId: string; startAt: number | null; onPositionChange: (seconds: number, duration?: number) => void; onComplete: () => void }) {
+export default function YouTubeReplayPlayer({ videoId, startAt, onPositionChange, onComplete, onReady }: { videoId: string; startAt: number | null; onPositionChange: (seconds: number, duration?: number) => void; onComplete: () => void; onReady?: () => void }) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YouTubePlayerInstance | null>(null);
   const startAtRef = useRef(startAt);
@@ -75,6 +75,7 @@ export default function YouTubeReplayPlayer({ videoId, startAt, onPositionChange
         events: {
           onReady: () => {
             playerRef.current = player;
+            onReady?.();
             startTimer();
             if (startAtRef.current && player) {
               player.seekTo(startAtRef.current, true);
