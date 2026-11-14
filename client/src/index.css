@@ -66,6 +66,13 @@
 }
 
 .font-mono { font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 600; }
+@media (max-width: 639px) {
+  .home-channel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .375rem; }
+  .home-channel-grid > a { min-width: 0; justify-content: center; gap: .35rem; border-radius: .5rem; padding: .45rem .4rem; font-size: 9px; }
+  .home-channel-grid > a svg:first-child { width: 1.5rem; height: 1.5rem; }
+  .home-channel-grid > a svg:last-child { width: .75rem; height: .75rem; }
+}
+
 @font-face { font-family: "MADE Soulmaze"; src: url("/manus-storage/made-soulmaze-regular_03f32c91.otf") format("opentype"); font-style: normal; font-weight: 400; font-display: swap; }
 @font-face { font-family: "Copperplate CC"; src: url("/manus-storage/copperplate-cc-bold_f11df3e5.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
 @font-face { font-family: "Dubai Medium"; src: url("/manus-storage/Dubai-Medium_90e3acfc.woff2") format("woff2"); font-style: normal; font-weight: 500; font-display: swap; }

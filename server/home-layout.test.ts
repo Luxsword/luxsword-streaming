@@ -12,7 +12,14 @@ describe("mise en page de l’accueil", () => {
   it("place toutes les chaînes colorées dans le hero près de Twitch", () => {
     const heroEnd = source.indexOf('</section>');
     const hero = source.slice(0, heroEnd);
-    expect(hero).toContain('<SocialChannels variant="compact" />');
+    expect(hero).toContain('<SocialChannels variant="compact" className="home-channel-grid" />');
     expect(source).not.toContain('section id="chaines"');
+  });
+
+  it("limite l’accueil mobile à deux rediffusions et garde six sur ordinateur", () => {
+    expect(source).toContain('sm:hidden');
+    expect(source).toContain('latestReplays.slice(0, 2)');
+    expect(source).toContain('latestReplays.slice(0, 6)');
+    expect(source).toContain('home-channel-grid');
   });
 });
