@@ -99,10 +99,10 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   .public-header-inner:has(.public-header-actions > a) { --public-header-side: 220px; }
   .public-header-brand { justify-self: start; grid-column: 1; grid-row: 1; }
   .public-header-compact-search { display: none; }
-  .public-header-nav { display: flex; grid-column: 2; grid-row: 1; min-width: 0; max-width: 100%; align-items: center; justify-content: safe center; flex-wrap: nowrap; gap: .125rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .public-header-nav { display: flex; grid-column: 2; grid-row: 1; min-width: 0; max-width: 100%; align-items: center; justify-content: safe center; flex-wrap: nowrap; gap: clamp(.35rem, .8vw, .9rem); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .public-header-nav::-webkit-scrollbar { display: none; }
-  .public-site-header .public-header-nav > a { display: inline-flex; flex: 0 0 auto; min-height: 40px; align-items: center; justify-content: center; padding-inline: .16rem; }
-  .public-header-actions { display: flex; grid-column: 3; grid-row: 1; align-items: center; justify-content: flex-end; gap: .5rem; }
+  .public-site-header .public-header-nav > a { display: inline-flex; flex: 0 0 auto; min-height: 40px; align-items: center; justify-content: center; padding-inline: .34rem; }
+  .public-header-actions { display: flex; grid-column: 3; grid-row: 1; align-items: center; justify-content: flex-end; gap: .75rem; }
 }
 @media (min-width: 1024px) and (max-width: 1439px) {
   .public-site-header .public-header-nav > a { font-size: .8125rem; }
@@ -115,11 +115,11 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 }
 @media (min-width: 1440px) {
   .public-header-inner { --public-header-side: 190px; column-gap: .75rem; }
-  .public-header-nav { gap: clamp(.125rem, .4vw, .5rem); }
-  .public-site-header .public-header-nav > a { padding-inline: .38rem; }
+  .public-header-nav { gap: clamp(.45rem, .9vw, 1rem); }
+  .public-site-header .public-header-nav > a { padding-inline: .52rem; }
 }
 @media (min-width: 1440px) and (max-width: 1679px) {
-  .public-header-inner:has(.public-header-actions > a) .public-header-nav { gap: .125rem; }
+  .public-header-inner:has(.public-header-actions > a) .public-header-nav { gap: clamp(.3rem, .55vw, .65rem); }
 }
 @media (min-width: 1680px) {
   .public-header-brand-name { display: inline; }
@@ -151,6 +151,8 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   background: rgb(255 255 255 / .08);
   color: white;
 }
+
+.public-header-actions > form { height: 2.5rem; }
 
 .public-site-header form {
   border-color: rgb(255 255 255 / .38) !important;

@@ -7,10 +7,10 @@ describe("animation du pack", () => {
   const cssSource = readFileSync(resolve(process.cwd(), "client/src/index.css"), "utf8");
 
   it("conserve le même emballage pour tous les rangs", () => {
-    expect(collectionSource.match(/src="\/manus-storage\/lx-pack-neon_615d954d.webp"/g)).toHaveLength(2);
+    expect(collectionSource.match(/src="\/manus-storage\/lx-pack-neon-transparent_3a758952.webp"/g)).toHaveLength(2);
     expect(collectionSource).not.toContain('pack-luxsword-dore_0df74efe.webp');
-    expect(collectionSource).toContain('luxsword-logo-transparent_de95a242.webp');
-    expect(collectionSource).toContain('border-amber-200/70 bg-black shadow-[0_0_44px_rgba(251,191,36,.32)]');
+    expect(collectionSource).toContain('lx-pack-neon-transparent_3a758952.webp');
+    expect(collectionSource).toContain('border-amber-200/70 bg-transparent shadow-[0_0_44px_rgba(251,191,36,.32)]');
     expect(collectionSource).not.toContain('PACK · ÉVEIL COSMIQUE');
     expect(collectionSource).not.toContain('className={`relative mx-auto h-64 w-48 border-2 bg-black transition-transform duration-300 ${theme}`');
   });
@@ -29,7 +29,7 @@ describe("animation du pack", () => {
   });
 
   it("contient entièrement l’image du pack dans son cadre", () => {
-    expect(collectionSource).toContain('alt="Pack LX aux néons cyan, violet et or" className="block h-full w-full scale-[1.28] object-cover transition-transform duration-300"');
+    expect(collectionSource).toContain('alt="Pack LX aux néons cyan, violet et or" className="block h-full w-full object-contain transition-transform duration-300"');
     expect(collectionSource).not.toContain('absolute inset-1 overflow-hidden bg-black');
     expect(collectionSource).not.toContain('pack-luxsword-dore_a1399838.png" alt="Pack Luxsword_ noir et doré" className="absolute inset-0 h-full w-full object-cover"');
   });
@@ -312,7 +312,7 @@ describe("animation du pack", () => {
   it("conserve l’ancienne animation avec un pack lisible et un bouton Skip", () => {
     expect(collectionSource).toContain('stage: "logo" | "pack" | "charge" | "burst"');
     expect(collectionSource).toContain("Passer l’animation");
-    expect(collectionSource).toContain("scale-[1.28] object-cover transition-transform duration-300");
+    expect(collectionSource).toContain("object-contain transition-transform duration-300");
     expect(collectionSource).toContain("Récompense disponible");
   });
 });
