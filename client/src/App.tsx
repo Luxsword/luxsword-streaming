@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
@@ -5,65 +6,66 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
-import Admin from "./pages/Admin";
-import AdminAnnouncements from "./pages/AdminAnnouncements";
-import AdminLogin from "./pages/AdminLogin";
-import AdminPlaylists from "./pages/AdminPlaylists";
-import AdminCommunity from "./pages/AdminCommunity";
-import AdminCollection from "./pages/AdminCollection";
-import AdminStats from "./pages/AdminStats";
-import AdminSecurity from "./pages/AdminSecurity";
-import Playlist from "./pages/Playlist";
-import { AnnouncementsPage, ChannelsPage, FeaturedPage, PlaylistsPage, SearchPage } from "./pages/PublicPages";
-import CommunityPage from "./pages/Community";
-import CollectionPage from "./pages/Collection";
-import CollectionProfile from "./pages/CollectionProfile";
-import Replays from "./pages/Replays";
-import Watch from "./pages/Watch";
 
-function Router() {
-  // make sure to consider if you need authentication for certain routes
-  return (
-    <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/a-la-une"} component={FeaturedPage} />
-      <Route path={"/annonces"} component={AnnouncementsPage} />
-      <Route path={"/rediffusions"} component={Replays} />
-      <Route path={"/playlists"} component={PlaylistsPage} />
-      <Route path={"/collection"} component={CollectionPage} />
-      <Route path={"/collection/profil"} component={CollectionProfile} />
-      <Route path={"/mes-chaines"} component={ChannelsPage} />
-      <Route path={"/communaute"} component={CommunityPage} />
-      <Route path={"/recherche"} component={SearchPage} />
-      <Route path={"/watch/:slug"} component={Watch} />
-      <Route path={"/playlist/:slug"} component={Playlist} />
-      <Route path={"/admin"} component={Admin} />
-      <Route path={"/admin/login"} component={AdminLogin} />
-      <Route path={"/admin/playlists"} component={AdminPlaylists} />
-      <Route path={"/admin/annonces"} component={AdminAnnouncements} />
-      <Route path={"/admin/communaute"} component={AdminCommunity} />
-      <Route path={"/admin/collection"} component={AdminCollection} />
-      <Route path={"/admin/stats"} component={AdminStats} />
-      <Route path={"/admin/securite"} component={AdminSecurity} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
-      <Route component={NotFound} />
-    </Switch>
-  );
+const Admin = lazy(() => import("./pages/Admin"));
+const AdminAnnouncements = lazy(() => import("./pages/AdminAnnouncements"));
+const AdminLogin = lazy(() => import("./pages/AdminLogin"));
+const AdminPlaylists = lazy(() => import("./pages/AdminPlaylists"));
+const AdminCommunity = lazy(() => import("./pages/AdminCommunity"));
+const AdminCollection = lazy(() => import("./pages/AdminCollection"));
+const AdminStats = lazy(() => import("./pages/AdminStats"));
+const AdminSecurity = lazy(() => import("./pages/AdminSecurity"));
+const Playlist = lazy(() => import("./pages/Playlist"));
+const FeaturedPage = lazy(() => import("./pages/PublicPages").then(module => ({ default: module.FeaturedPage })));
+const AnnouncementsPage = lazy(() => import("./pages/PublicPages").then(module => ({ default: module.AnnouncementsPage })));
+const ChannelsPage = lazy(() => import("./pages/PublicPages").then(module => ({ default: module.ChannelsPage })));
+const PlaylistsPage = lazy(() => import("./pages/PublicPages").then(module => ({ default: module.PlaylistsPage })));
+const SearchPage = lazy(() => import("./pages/PublicPages").then(module => ({ default: module.SearchPage })));
+const CommunityPage = lazy(() => import("./pages/Community"));
+const CollectionPage = lazy(() => import("./pages/Collection"));
+const CollectionProfile = lazy(() => import("./pages/CollectionProfile"));
+const Replays = lazy(() => import("./pages/Replays"));
+const Watch = lazy(() => import("./pages/Watch"));
+
+function LoadingRoute() {
+  return <div className="grid min-h-[50vh] place-items-center bg-background px-6 text-center text-sm text-muted-foreground">Chargement…</div>;
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
+function Router() {
+  return (
+    <Suspense fallback={<LoadingRoute />}>
+      <Switch>
+        <Route path={"/"} component={Home} />
+        <Route path={"/a-la-une"} component={FeaturedPage} />
+        <Route path={"/annonces"} component={AnnouncementsPage} />
+        <Route path={"/rediffusions"} component={Replays} />
+        <Route path={"/playlists"} component={PlaylistsPage} />
+        <Route path={"/collection"} component={CollectionPage} />
+        <Route path={"/collection/profil"} component={CollectionProfile} />
+        <Route path={"/mes-chaines"} component={ChannelsPage} />
+        <Route path={"/communaute"} component={CommunityPage} />
+        <Route path={"/recherche"} component={SearchPage} />
+        <Route path={"/watch/:slug"} component={Watch} />
+        <Route path={"/playlist/:slug"} component={Playlist} />
+        <Route path={"/admin"} component={Admin} />
+        <Route path={"/admin/login"} component={AdminLogin} />
+        <Route path={"/admin/playlists"} component={AdminPlaylists} />
+        <Route path={"/admin/annonces"} component={AdminAnnouncements} />
+        <Route path={"/admin/communaute"} component={AdminCommunity} />
+        <Route path={"/admin/collection"} component={AdminCollection} />
+        <Route path={"/admin/stats"} component={AdminStats} />
+        <Route path={"/admin/securite"} component={AdminSecurity} />
+        <Route path={"/404"} component={NotFound} />
+        <Route component={NotFound} />
+      </Switch>
+    </Suspense>
+  );
+}
 
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="dark"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="dark">
         <TooltipProvider>
           <Toaster />
           <Router />
