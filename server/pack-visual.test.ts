@@ -16,8 +16,7 @@ describe("Nouveau visuel du pack LX", () => {
     }));
     expect(html).toContain(`src="${packUrl}"`);
     expect(html).toContain('alt="Pack LX aux néons cyan, violet et or"');
-    expect(html).toContain('class="block h-full w-full object-contain transition-transform duration-300"');
-    expect(html).not.toContain("scale-[1.28]");
+    expect(html).toContain('class="block h-full w-full scale-[1.28] object-cover transition-transform duration-300"');
     expect(html).not.toContain("pack-luxsword-dore");
     expect(html).toContain('aria-label="Faire glisser l’épée du logo de gauche à droite"');
     expect(html).toContain('aria-label="Passer l’animation"');

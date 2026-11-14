@@ -1,0 +1,25 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+describe("optimisations PageSpeed et navigation", () => {
+  const css = readFileSync(resolve(process.cwd(), "client/src/index.css"), "utf8");
+  const html = readFileSync(resolve(process.cwd(), "client/index.html"), "utf8");
+  const home = readFileSync(resolve(process.cwd(), "client/src/pages/Home.tsx"), "utf8");
+
+  it("utilise Dubai Medium localement pour la barre", () => {
+    expect(css).toContain('font-family: "Dubai Medium"');
+    expect(css).toContain("Dubai-Medium_90e3acfc.woff2");
+  });
+
+  it("conserve le zoom accessible et charge les polices sans bloquer le rendu", () => {
+    expect(html).not.toContain("maximum-scale=1");
+    expect(html).toContain('rel="preload" as="style"');
+    expect(html).toContain("media=\"print\" onload=\"this.media='all'\"");
+  });
+
+  it("diffère les images hors écran de l’accueil", () => {
+    expect(home).toContain('fetchPriority="high" decoding="async"');
+    expect(home).toContain('loading="lazy" decoding="async"');
+  });
+});

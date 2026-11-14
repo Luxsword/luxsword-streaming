@@ -58,6 +58,7 @@ describe("Bouton Accueil", () => {
     expect(desktop).not.toContain("grid-row: 2");
     expect(desktop).toContain("overflow-x: auto");
     expect(desktop).toContain("flex-wrap: nowrap");
-    expect(css).toContain('font-family: "Copperplate Gothic Bold"');
+    expect(css).toContain('font-family: "Dubai Medium"');
+    expect(css).toContain("Dubai-Medium_90e3acfc.woff2");
   });
 });

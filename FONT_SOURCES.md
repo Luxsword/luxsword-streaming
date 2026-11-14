@@ -21,3 +21,12 @@ Sources consultées le 10 novembre 2026 :
 Barlow est distribuée sous licence SIL Open Font License 1.1. Copyright 2017 The Barlow Project Authors.
 
 Copperplate CC est distribuée sous licence SIL Open Font License 1.1. Copyright 2020 The Cowboy Collective (https://CowboyCollective.cc).
+
+## Navigation Dubai Medium
+
+La barre principale et le menu mobile utilisent **Dubai Medium**, hébergée localement en WOFF2 pour éviter une dépendance réseau supplémentaire au chargement. La police Dubai est un projet commandé par l’Executive Council de Dubai et lancé avec Microsoft ; la présentation officielle indique qu’elle est disponible pour l’intégration dans les applications.
+
+Sources :
+
+- Executive Council of Dubai : https://www.dmc.gov.ae/en/initiative-details?initiative=40894
+- Dépôt de distribution web utilisé pour récupérer le fichier : https://github.com/rtaibah/dubai-font-cdn
