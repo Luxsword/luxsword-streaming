@@ -17,11 +17,11 @@ describe("Nouveau visuel du pack LX", () => {
     }));
     expect(html).toContain(`src="${packUrl}"`);
     expect(html).toContain('alt="Pack LX aux néons cyan, violet et or"');
-    expect(html).toContain('class="block h-full w-full object-contain transition-transform duration-300"');
+    expect(html).toContain('class="block h-full w-full scale-[1.12] object-cover transition-transform duration-300"');
     expect(html).not.toContain("pack-luxsword-dore");
     expect(html).toContain('aria-label="Faire glisser l’épée du logo de gauche à droite"');
     expect(html).toContain('aria-label="Passer l’animation"');
-    expect(html).toContain("luxsword-sword-only_8649767a.png");
+    expect(html).toContain("luxsword-red-katana_279770ec.webp");
   });
 
   it("conserve le reveal de la carte et le bouton pour passer", () => {

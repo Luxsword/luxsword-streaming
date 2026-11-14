@@ -105,8 +105,8 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   .public-header-actions { display: flex; grid-column: 3; grid-row: 1; align-items: center; justify-content: flex-end; gap: .75rem; }
 }
 @media (min-width: 1024px) and (max-width: 1439px) {
-  .public-site-header .public-header-nav > a { font-size: .8125rem; }
-  .public-header-inner:has(.public-header-actions > a) .public-header-nav > a { font-size: .75rem; }
+  .public-site-header .public-header-nav > a { font-size: .98rem; }
+  .public-header-inner:has(.public-header-actions > a) .public-header-nav > a { font-size: .9rem; }
 }
 @media (min-width: 1024px) and (max-width: 1199px) {
   .public-header-nav { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .4) transparent; }
@@ -131,16 +131,17 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   color: white;
   padding: .48rem .38rem;
   font-family: "Dubai Medium", "Dubai", "Barlow", system-ui, sans-serif;
-  font-size: .94rem;
-  font-weight: 500;
+  font-size: 1.06rem;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: .035em;
 }
 
 .public-mobile-nav-link {
+  color: white !important;
   font-family: "Dubai Medium", "Dubai", "Barlow", system-ui, sans-serif;
-  font-size: 1.05rem;
-  font-weight: 500;
+  font-size: 1.12rem;
+  font-weight: 600;
   line-height: 1.3;
   letter-spacing: .025em;
 }
