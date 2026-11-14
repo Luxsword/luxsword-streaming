@@ -22,10 +22,9 @@ describe("Visuel Luxsword Streaming de l’accueil", () => {
     expect(title).toContain('height="1024"');
     expect(title).toContain('object-contain');
   });
-  it("conserve les personnages de fond et le bouton Twitch", () => {
+  it("conserve les personnages de fond sans le bouton Twitch retiré", () => {
     const html = renderToStaticMarkup(createElement(Router, { ssrPath: "/" }, createElement(Home)));
     expect(html).toContain('/manus-storage/trois-guerriers-accueil_8bcd2785.webp');
-    expect(html).toContain('Voir en direct sur Twitch');
-    expect(html).toContain('href="https://www.twitch.tv/luxsword_"');
+    expect(html).not.toContain('Voir en direct sur Twitch');
   });
 });
