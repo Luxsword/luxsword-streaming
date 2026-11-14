@@ -44,6 +44,8 @@ describe("Bouton Accueil", () => {
     const html = renderToStaticMarkup(createElement(Router, { ssrPath: "/" }, createElement(PublicHeader)));
     expect(html).toContain('class="public-header-inner"');
     expect(html).toContain('class="public-header-compact-search relative min-w-0"');
+    expect(html).toContain("h-10 w-full min-w-0");
+    expect(html).toContain("flex h-12 items-center");
     expect(html).toContain('border border-white/35 bg-white/[.055] px-3 pr-14');
     expect(html).toContain('border border-white/15 bg-black/30 px-2');
     expect(html).toContain('placeholder:text-zinc-400');

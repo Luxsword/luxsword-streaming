@@ -29,9 +29,9 @@ export default function PublicHeader() {
           </Link>
         </div>
         <div className="public-header-compact-search relative min-w-0">
-          <form onSubmit={submit} className="flex h-12 w-full min-w-0 items-center border border-white/35 bg-white/[.055] px-3 pr-14 shadow-[0_0_0_1px_rgba(255,255,255,.035)]">
-            <Search className="mr-2 h-5 w-5 shrink-0 text-zinc-200" />
-            <input aria-label="Rechercher sur le site" value={query} onChange={event => setQuery(event.target.value)} placeholder="Rechercher" className="min-w-0 flex-1 bg-transparent font-mono text-[12px] uppercase tracking-[.07em] text-white outline-none placeholder:text-zinc-400" />
+          <form onSubmit={submit} className="flex h-10 w-full min-w-0 items-center border border-white/35 bg-white/[.055] px-3 pr-14 shadow-[0_0_0_1px_rgba(255,255,255,.035)]">
+            <Search className="mr-2 h-4 w-4 shrink-0 text-zinc-300" />
+            <input aria-label="Rechercher sur le site" value={query} onChange={event => setQuery(event.target.value)} placeholder="Rechercher" className="min-w-0 flex-1 bg-transparent font-mono text-[10px] uppercase tracking-[.07em] text-white outline-none placeholder:text-zinc-400" />
             <button type="submit" aria-label="Lancer la recherche" className="sr-only">Rechercher</button>
           </form>
           <MobileTabsMenu embedded />
