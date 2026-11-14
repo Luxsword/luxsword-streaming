@@ -17,7 +17,7 @@ describe("Nouveau visuel du pack LX", () => {
     }));
     expect(html).toContain(`src="${packUrl}"`);
     expect(html).toContain('alt="Pack LX aux néons cyan, violet et or"');
-    expect(html).toContain('class="block h-full w-full scale-[1.18] object-contain transition-transform duration-300"');
+    expect(html).toContain('class="block h-full w-full scale-[1.28] sm:scale-[1.18] object-contain transition-transform duration-300"');
     expect(html).not.toContain("pack-luxsword-dore");
     expect(html).toContain('aria-label="Faire glisser la main lumineuse de gauche à droite"');
     expect(html).toContain('aria-label="Passer l’animation"');
@@ -45,6 +45,6 @@ describe("pack transparent", () => {
     const source = readFileSync(new URL("../client/src/pages/Collection.tsx", import.meta.url), "utf8");
     expect(source).toContain("lx-pack-neon-transparent_3a758952.webp");
     expect(source).toContain("bg-transparent");
-    expect(source).toContain("h-[min(64vh,28rem)]");
+    expect(source).toContain("h-[min(55vh,24rem)]");
   });
 });
