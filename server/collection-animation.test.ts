@@ -21,10 +21,11 @@ describe("animation du pack", () => {
     expect(collectionSource).not.toContain('luxsword-red-katana_279770ec.webp');
     expect(collectionSource).toContain('overflow-visible border-2 border-fuchsia-300/80');
     expect(collectionSource).toContain('z-20 grid h-36 w-32');
-    expect(collectionSource).toContain("HandMetal");
+    expect(collectionSource).toContain("ClosedFistIcon");
     expect(collectionSource).toContain("hand-closing");
     expect(collectionSource).toContain("hand-open");
     expect(collectionSource).toContain("fill-white");
+    expect(collectionSource).toContain("M15 29.5v-5.2");
     expect(collectionSource).not.toContain("animate-pulse text-white drop-shadow-[0_0_24px_rgba(255,255,255,.98)]");
     expect(collectionSource).not.toContain('border-2 border-white bg-black shadow-[0_0_32px_rgba(255,255,255,.9)]');
     expect(collectionSource).toContain("Fais glisser la main lumineuse de gauche vers la droite");
