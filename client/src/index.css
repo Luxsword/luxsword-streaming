@@ -96,7 +96,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 .public-header-nav, .public-header-actions { display: none; }
 @media (min-width: 1024px) {
   .public-header-inner { --public-header-side: 176px; display: grid; grid-template-columns: minmax(var(--public-header-side), 1fr) minmax(0, max-content) minmax(var(--public-header-side), 1fr); padding-block: 0; column-gap: .5rem; }
-  .public-header-inner:has(.public-header-actions > a) { --public-header-side: 220px; }
+  .public-header-inner:has(.public-header-actions > a) { --public-header-side: 170px; }
   .public-header-brand { justify-self: start; grid-column: 1; grid-row: 1; }
   .public-header-compact-search { display: none; }
   .public-header-nav { display: flex; grid-column: 2; grid-row: 1; min-width: 0; max-width: 100%; align-items: center; justify-content: safe center; flex-wrap: nowrap; gap: clamp(.35rem, .8vw, .9rem); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
@@ -114,7 +114,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   .public-header-nav::-webkit-scrollbar-thumb { background: rgb(255 255 255 / .4); }
 }
 @media (min-width: 1440px) {
-  .public-header-inner { --public-header-side: 190px; column-gap: .75rem; }
+  .public-header-inner { --public-header-side: 180px; column-gap: .75rem; }
   .public-header-nav { gap: clamp(.45rem, .9vw, 1rem); }
   .public-site-header .public-header-nav > a { padding-inline: .52rem; }
 }
@@ -123,7 +123,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 }
 @media (min-width: 1680px) {
   .public-header-brand-name { display: inline; }
-  .public-header-inner, .public-header-inner:has(.public-header-actions > a) { --public-header-side: 280px; }
+  .public-header-inner, .public-header-inner:has(.public-header-actions > a) { --public-header-side: 240px; }
 }
 
 .public-site-header nav a {
