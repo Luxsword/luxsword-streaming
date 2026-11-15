@@ -144,7 +144,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   letter-spacing: .035em;
 }
 
-.social-links-rail-button { font-family: "Dubai Medium", "Dubai", "Barlow", system-ui, sans-serif; font-weight: 600; letter-spacing: .035em; }
+.social-links-rail-button { font-family: "Dubai Medium", "Dubai", "Barlow", system-ui, sans-serif; font-weight: 600; letter-spacing: .035em; border-radius: 999px; }
 
 .public-mobile-nav-link {
   color: white !important;

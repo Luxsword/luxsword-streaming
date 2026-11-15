@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import type { Request } from "express";
 import { ENV } from "./_core/env";
 
@@ -11,3 +11,7 @@ export function getRequestIp(req: Request) {
 export function hashCommunityIp(ip: string) {
   return createHash("sha256").update(`${ENV.cookieSecret}:${ip}`).digest("hex");
 }
+
+export function createCommunityAuthorToken() { return randomBytes(32).toString("hex"); }
+
+export function hashCommunityAuthorToken(token: string) { return createHash("sha256").update(`${ENV.cookieSecret}:author:${token}`).digest("hex"); }

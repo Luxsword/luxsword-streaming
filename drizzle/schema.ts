@@ -117,6 +117,7 @@ export const communityPosts = mysqlTable("communityPosts", {
   authorId: int("authorId").notNull(),
   authorName: varchar("authorName", { length: 180 }).notNull(),
   ipHash: varchar("ipHash", { length: 64 }).default("").notNull(),
+  authorTokenHash: varchar("authorTokenHash", { length: 64 }),
   imageUrl: varchar("imageUrl", { length: 2048 }).notNull(),
   imageKey: varchar("imageKey", { length: 512 }).notNull(),
   caption: varchar("caption", { length: 500 }),

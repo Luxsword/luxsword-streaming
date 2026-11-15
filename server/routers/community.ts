@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { invokeLLM } from "../_core/llm";
 import * as db from "../db";
-import { hashCommunityIp, getRequestIp } from "../communitySecurity";
+import { createCommunityAuthorToken, hashCommunityAuthorToken, hashCommunityIp, getRequestIp } from "../communitySecurity";
 import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 
 const postInput = z.object({ imageUrl: z.string().startsWith("/manus-storage/").max(2048), imageKey: z.string().min(1).max(512), caption: z.string().trim().max(500).nullable().optional() });
@@ -42,8 +42,23 @@ export const communityRouter = router({
     const ipHash = hashCommunityIp(getRequestIp(ctx.req));
     if (await db.isCommunityIpBanned(ipHash)) throw new Error("Cette adresse est bannie de la communauté.");
     const moderation = await moderateCaption(input.caption || "");
-    const id = await db.createCommunityPost({ authorId: 0, authorName: "Visiteur", ipHash, imageUrl: input.imageUrl, imageKey: input.imageKey, caption: input.caption || null, status: moderation.blocked ? "rejected" : moderation.approved ? "published" : "pending" });
-    return { success: true, id, moderation: moderation.blocked ? "blocked" : moderation.approved ? "published" : "pending" } as const;
+    const ownerToken = createCommunityAuthorToken();
+    const id = await db.createCommunityPost({ authorId: 0, authorName: "Visiteur", ipHash, authorTokenHash: hashCommunityAuthorToken(ownerToken), imageUrl: input.imageUrl, imageKey: input.imageKey, caption: input.caption || null, status: moderation.blocked ? "rejected" : moderation.approved ? "published" : "pending" });
+    return { success: true, id, ownerToken, moderation: moderation.blocked ? "blocked" : moderation.approved ? "published" : "pending" } as const;
+  }),
+  updateByAuthor: publicProcedure.input(z.object({ postId: z.number().int().positive(), ownerToken: z.string().length(64), imageUrl: z.string().startsWith("/manus-storage/").max(2048).optional(), imageKey: z.string().min(1).max(512).optional(), caption: z.string().trim().max(500).nullable().optional() })).mutation(async ({ input }) => {
+    const storedHash = await db.getCommunityPostAuthorTokenHash(input.postId);
+    if (!storedHash || storedHash !== hashCommunityAuthorToken(input.ownerToken)) throw new Error("Tu n’es pas l’auteur de cette publication.");
+    const moderation = await moderateCaption(input.caption || "");
+    if (moderation.blocked) throw new Error("La modification a été bloquée car elle ressemble à une insulte ou à du spam.");
+    await db.updateCommunityPost(input.postId, { ...(input.imageUrl ? { imageUrl: input.imageUrl } : {}), ...(input.imageKey ? { imageKey: input.imageKey } : {}), caption: input.caption || null });
+    return { success: true } as const;
+  }),
+  deleteByAuthor: publicProcedure.input(z.object({ postId: z.number().int().positive(), ownerToken: z.string().length(64) })).mutation(async ({ input }) => {
+    const storedHash = await db.getCommunityPostAuthorTokenHash(input.postId);
+    if (!storedHash || storedHash !== hashCommunityAuthorToken(input.ownerToken)) throw new Error("Tu n’es pas l’auteur de cette publication.");
+    await db.deleteCommunityPost(input.postId);
+    return { success: true } as const;
   }),
   react: publicProcedure.input(z.object({ postId: z.number().int().positive(), emoji: z.enum(reactionValues) })).mutation(async ({ ctx, input }) => {
     const ipHash = hashCommunityIp(getRequestIp(ctx.req));

@@ -8,6 +8,7 @@ import { getReplayNavigation } from "../shared/replayNavigation";
 import { canResumeReplayAt, formatReplayTimestamp, parseReplayProgress } from "../shared/replayProgress";
 import { matchesSearch, normalizeSearchText } from "../shared/search";
 import { formatReplayDuration, replayDurationFromParts, replayDurationParts } from "../shared/replayDisplay";
+import { hashCommunityAuthorToken } from "./communitySecurity";
 import { obviousModeration } from "./routers/community";
 
 describe("replays administration", () => {
@@ -126,8 +127,24 @@ describe("replays administration", () => {
     const caller = appRouter.createCaller(ctx);
     const createPost = vi.spyOn(db, "createCommunityPost").mockResolvedValue(999);
     await expect(caller.community.create({ imageUrl: "/manus-storage/community/image.webp", imageKey: "community/image.webp", caption: null })).resolves.toMatchObject({ success: true, id: 999 });
-    expect(createPost).toHaveBeenCalledWith(expect.objectContaining({ authorId: 0, authorName: "Visiteur", status: "published" }));
+    expect(createPost).toHaveBeenCalledWith(expect.objectContaining({ authorId: 0, authorName: "Visiteur", status: "published", authorTokenHash: expect.any(String) }));
     createPost.mockRestore();
+  });
+
+  it("réserve la modification et la suppression au jeton de l’auteur", async () => {
+    const ownerToken = "a".repeat(64);
+    const authorHash = vi.spyOn(db, "getCommunityPostAuthorTokenHash").mockResolvedValue(hashCommunityAuthorToken(ownerToken));
+    const updatePost = vi.spyOn(db, "updateCommunityPost").mockResolvedValue();
+    const deletePost = vi.spyOn(db, "deleteCommunityPost").mockResolvedValue();
+    const viewer = appRouter.createCaller({ user: null, req: {} as TrpcContext["req"], res: {} as TrpcContext["res"] });
+    await expect(viewer.community.updateByAuthor({ postId: 17, ownerToken, caption: null })).resolves.toEqual({ success: true });
+    await expect(viewer.community.deleteByAuthor({ postId: 17, ownerToken })).resolves.toEqual({ success: true });
+    await expect(viewer.community.deleteByAuthor({ postId: 17, ownerToken: "b".repeat(64) })).rejects.toThrow("Tu n’es pas l’auteur");
+    expect(updatePost).toHaveBeenCalledWith(17, { caption: null });
+    expect(deletePost).toHaveBeenCalledTimes(1);
+    authorHash.mockRestore();
+    updatePost.mockRestore();
+    deletePost.mockRestore();
   });
 
   it("détecte les insultes et les formats de spam évidents", () => {

@@ -396,7 +396,7 @@ export async function listPublishedCommunityPosts() {
   if (!db) return [];
   const posts = await db.select().from(communityPosts).where(eq(communityPosts.status, "published")).orderBy(desc(communityPosts.createdAt));
   return Promise.all(posts.map(async post => {
-    const { ipHash: _ipHash, ...publicPost } = post;
+    const { ipHash: _ipHash, authorTokenHash: _authorTokenHash, ...publicPost } = post;
     const reactions = await db.select({ emoji: communityReactions.emoji }).from(communityReactions).where(eq(communityReactions.postId, post.id));
     return { ...publicPost, reactions: reactions.reduce<Record<string, number>>((counts, reaction) => ({ ...counts, [reaction.emoji]: (counts[reaction.emoji] ?? 0) + 1 }), {}) };
   }));
@@ -406,7 +406,7 @@ export async function listAllCommunityPosts() {
   const db = await getDb();
   if (!db) return [];
   const posts = await db.select().from(communityPosts).orderBy(desc(communityPosts.createdAt));
-  return posts.map(({ ipHash: _ipHash, ...post }) => post);
+  return posts.map(({ ipHash: _ipHash, authorTokenHash: _authorTokenHash, ...post }) => post);
 }
 
 export async function createCommunityPost(post: InsertCommunityPost) {
@@ -414,6 +414,13 @@ export async function createCommunityPost(post: InsertCommunityPost) {
   if (!db) throw new Error("La base de données est indisponible.");
   const result = await db.insert(communityPosts).values(post);
   return Number(result[0].insertId);
+}
+
+export async function getCommunityPostAuthorTokenHash(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select({ authorTokenHash: communityPosts.authorTokenHash }).from(communityPosts).where(eq(communityPosts.id, id)).limit(1);
+  return result[0]?.authorTokenHash || null;
 }
 
 export async function updateCommunityPost(id: number, post: Partial<InsertCommunityPost>) {
