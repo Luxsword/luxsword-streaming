@@ -13,6 +13,7 @@ import { getRequestIp, hashCommunityIp } from "../communitySecurity";
 import { serveStatic, setupVite } from "./vite";
 import { registerTwitchRoutes } from "../twitch";
 import { isManusOwner } from "../adminAccess";
+import { getCanonicalRedirect } from "../canonicalDomain";
 
 const ACCEPTED_MEDIA_TYPES = new Set([
   "video/mp4",
@@ -57,6 +58,14 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 async function startServer() {
   const app = express();
   const server = createServer(app);
+  app.use((req, res, next) => {
+    const canonicalUrl = getCanonicalRedirect(req.hostname, req.originalUrl);
+    if (canonicalUrl) {
+      res.redirect(308, canonicalUrl);
+      return;
+    }
+    next();
+  });
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
