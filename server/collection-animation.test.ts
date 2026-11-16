@@ -74,8 +74,8 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('position: 2');
   });
 
-  it("limite les ouvertures à 50 packs par compte Twitch et se réinitialise à minuit local", () => {
-    expect(collectionSource).toContain('const dailyPackLimit = 50');
+  it("limite les ouvertures à 10 packs par compte Twitch et se réinitialise à minuit local", () => {
+    expect(collectionSource).toContain('const dailyPackLimit = 10');
     expect(collectionSource).toContain('now.getFullYear()');
     expect(collectionSource).toContain('now.getMonth() + 1');
     expect(collectionSource).toContain('now.getDate()');
@@ -83,7 +83,7 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('trpc.twitch.packStatus.useQuery');
     expect(collectionSource).toContain('claimPack.mutateAsync');
     expect(collectionSource).toContain('packsRemaining === 0');
-    expect(collectionSource).toContain("La limite de 50 packs pour aujourd’hui est atteinte.");
+    expect(collectionSource).toContain("La limite de 10 packs pour aujourd’hui est atteinte.");
   });
 
   it("adapte le bouton album au mobile et masque le sélecteur du pack unique", () => {
@@ -99,9 +99,10 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain("config.cards.map(card => (");
   });
 
-  it("révèle directement l’image sans habillage de la grille Collection", () => {
-    expect(collectionSource).toContain('h-[52vh] max-h-[520px] w-[min(78vw,360px)]');
-    expect(collectionSource).toContain('max-h-full max-w-full object-contain');
+  it("révèle cinq cartes dans l’interface du modèle", () => {
+    expect(collectionSource).toContain('Array.from({ length: 5 }');
+    expect(collectionSource).toContain('className={`template-cards ${burstClass}`}');
+    expect(collectionSource).toContain('template-card-inner');
     expect(collectionSource).toContain('relative text-center');
     expect(collectionSource).not.toContain('border-2 border-white bg-black shadow-[0_0_70px_rgba(255,255,255,.38)]');
     expect(collectionSource).not.toContain('absolute bottom-0 inset-x-0 bg-black/80 px-3 py-2 text-left');
@@ -322,13 +323,14 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('name: "Potion"');
     expect(collectionSource).toContain('name: "Haricot Senzu"');
     expect(collectionSource).toContain('name: "Énergie"');
-    expect(collectionSource).toContain('Rien · ${nothingItem?.name ?? "Objet"}');
-    expect(collectionSource).toContain("Objet bonus · non collectionnable");
-    expect(collectionSource).toContain('setNothingItem(drawn.result === "empty" ? pickNothingItem() : null)');
+    expect(collectionSource).toContain('Rien · non collectionnable');
+    expect(collectionSource).toContain("les objets Rien restent visuels uniquement");
+    expect(collectionSource).toContain("nothingItem:");
+    expect(collectionSource).toContain("pickNothingItem()");
   });
 
   it("ne sauvegarde jamais l’objet Rien dans l’inventaire", () => {
-    expect(collectionSource).toContain("if (drawnPack.card)");
+    expect(collectionSource).toContain('if (drawnCard.card && drawnCard.card.rank !== "unique")');
     expect(collectionSource).toContain("window.localStorage.setItem(inventoryKey, JSON.stringify(next))");
     expect(collectionSource).toContain("setNothingItem");
     expect(collectionSource).not.toContain('next[keyFor(nothingItem)]');

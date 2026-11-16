@@ -5,7 +5,7 @@ import { publicProcedure } from "../_core/trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 
-const dailyPackLimit = 50;
+const dailyPackLimit = 10;
 const localDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date locale invalide.");
 
 export const twitchRouter = router({

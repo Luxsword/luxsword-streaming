@@ -54,8 +54,8 @@ beforeEach(() => {
 async function expectDenied(ctx: TrpcContext) {
   const caller = twitchRouter.createCaller(ctx);
   expect(await caller.userStatus()).toEqual({ connected: false, login: null });
-  expect(await caller.packStatus({ localDate })).toEqual({ connected: false, date: localDate, count: 0, limit: 50 });
-  expect(await caller.claimPack({ localDate })).toEqual({ allowed: false, reason: "not_connected", date: localDate, count: 0, limit: 50 });
+  expect(await caller.packStatus({ localDate })).toEqual({ connected: false, date: localDate, count: 0, limit: 10 });
+  expect(await caller.claimPack({ localDate })).toEqual({ allowed: false, reason: "not_connected", date: localDate, count: 0, limit: 10 });
   expect(await caller.myCollection()).toEqual({ inventory: {} });
   expect(await caller.syncCollection({ inventory: { hero: 2 } })).toEqual({ success: false });
   await expect(caller.claimTomeReward()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
@@ -105,7 +105,7 @@ describe("Collection accessible uniquement via une session Twitch", () => {
     expect(await caller.claimTomeReward()).toEqual({ claimed: false, inventory: { hero: 2 } });
     expect(mocks.collection).toHaveBeenCalledWith("twitch-123");
     expect(mocks.save).toHaveBeenCalledWith({ twitchUserId: "twitch-123", twitchLogin: "twitch_viewer", inventory: { hero: 2 } });
-    expect(mocks.claimPack).toHaveBeenCalledWith({ twitchUserId: "twitch-123", twitchLogin: "twitch_viewer", localDate, limit: 50 });
+    expect(mocks.claimPack).toHaveBeenCalledWith({ twitchUserId: "twitch-123", twitchLogin: "twitch_viewer", localDate, limit: 10 });
     expect(mocks.reward).toHaveBeenCalledWith({ twitchUserId: "twitch-123", twitchLogin: "twitch_viewer" });
   });
 });

@@ -61,6 +61,11 @@ type Tome = {
 };
 type Drop = { rank: "empty" | Rank; label: string; rate: number };
 type Result = "empty" | Rank | "reward";
+type DrawnCard = {
+  result: Result;
+  card: DisplayCard | null;
+  nothingItem: NothingItem | null;
+};
 type NothingItem = {
   name: string;
   icon: string;
@@ -109,7 +114,7 @@ const watchKey = "luxsword:collection:dragon-ball-xenoverse-seconds";
 const inventoryKey = "luxsword:collection:inventory";
 const pendingRewardKey = "luxsword:collection:pending-reward";
 const cardRegistryKey = "luxsword:collection:card-registry";
-const dailyPackLimit = 50;
+const dailyPackLimit = 10;
 function getLocalDateKey() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -358,6 +363,7 @@ export default function CollectionPage() {
   );
   const [result, setResult] = useState<Result>("empty");
   const [wonCard, setWonCard] = useState<DisplayCard | null>(null);
+  const [wonCards, setWonCards] = useState<DrawnCard[]>([]);
   const [nothingItem, setNothingItem] = useState<NothingItem | null>(null);
   const [selectedCard, setSelectedCard] = useState<DisplayCard | null>(null);
   const [completionCelebration, setCompletionCelebration] = useState<{
@@ -557,16 +563,26 @@ export default function CollectionPage() {
       // The server checks the latest inventory, ignoring deleted references, and grants the reward once.
       const rewardClaim = await claimTomeReward.mutateAsync();
       let next = rewardClaim.inventory;
-      let drawn: { result: Result; card: DisplayCard | null };
+      let drawnCards: DrawnCard[];
       if (rewardClaim.claimed) {
-        drawn = {
-          result: "reward" as Result,
-          card: { ...rewardClaim.reward, rank: "unique" },
-        };
+        drawnCards = [
+          {
+            result: "reward" as Result,
+            card: { ...rewardClaim.reward, rank: "unique" },
+            nothingItem: null,
+          },
+        ];
+        while (drawnCards.length < 5) {
+          const extra = roll(config.drops, config.cards, selectedPack);
+          drawnCards.push({
+            ...extra,
+            nothingItem: extra.result === "empty" ? pickNothingItem() : null,
+          });
+        }
         window.localStorage.removeItem(pendingRewardKey);
       } else {
         if (dailyPackCount >= dailyPackLimit) {
-          toast.error("La limite de 50 packs pour aujourd’hui est atteinte.");
+          toast.error("La limite de 10 packs pour aujourd’hui est atteinte.");
           return;
         }
         const claim = await claimPack.mutateAsync({ localDate });
@@ -575,36 +591,42 @@ export default function CollectionPage() {
           toast.error(
             claim.reason === "not_connected"
               ? "Reconnecte ton compte Twitch."
-              : "La limite de 50 packs pour aujourd’hui est atteinte."
+              : "La limite de 10 packs pour aujourd’hui est atteinte."
           );
           return;
         }
         trpcUtils.twitch.packStatus.setData({ localDate }, cached =>
           cached ? { ...cached, count: claim.count } : cached
         );
-        const drawnPack = roll(config.drops, config.cards, selectedPack);
-        drawn = drawnPack;
-        if (drawnPack.card) {
+        drawnCards = Array.from({ length: 5 }, () => {
+          const drawnPack = roll(config.drops, config.cards, selectedPack);
+          return {
+            ...drawnPack,
+            nothingItem:
+              drawnPack.result === "empty" ? pickNothingItem() : null,
+          };
+        });
+      }
+      for (const drawnCard of drawnCards) {
+        if (drawnCard.card && drawnCard.card.rank !== "unique") {
           next = {
             ...next,
-            [keyFor(drawnPack.card)]:
-              getInventoryCount(next, drawnPack.card) + 1,
+            [keyFor(drawnCard.card as Card)]:
+              getInventoryCount(next, drawnCard.card as Card) + 1,
           };
-          window.localStorage.setItem(inventoryKey, JSON.stringify(next));
-          const saved = await syncCollection.mutateAsync({ inventory: next });
-          if (!saved.success)
-            throw new Error(
-              "La sauvegarde de la carte a échoué. Reconnecte Twitch."
-            );
-          next = saved.inventory;
         }
       }
+      const saved = await syncCollection.mutateAsync({ inventory: next });
+      if (!saved.success)
+        throw new Error("La sauvegarde des cartes a échoué. Reconnecte Twitch.");
+      next = saved.inventory;
       window.localStorage.setItem(inventoryKey, JSON.stringify(next));
       setInventory(next);
       trpcUtils.twitch.myCollection.setData(undefined, { inventory: next });
-      setResult(drawn.result);
-      setWonCard(drawn.card);
-      setNothingItem(drawn.result === "empty" ? pickNothingItem() : null);
+      setResult(drawnCards[0].result);
+      setWonCard(drawnCards[0].card);
+      setWonCards(drawnCards);
+      setNothingItem(drawnCards[0].nothingItem);
       setStage("logo");
       setOpening(true);
       // Skip can reveal immediately; this timer must never send the user back to the pack.
@@ -647,8 +669,8 @@ export default function CollectionPage() {
                   Ta collection
                 </h1>
                 <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-300">
-                  Les cartes sont affichées avec leur image originale. Un même
-                  pack peut donner plusieurs fois la même carte.
+                  Chaque ouverture révèle cinq cartes avec leur image originale.
+                  Les doublons sont autorisés.
                 </p>
               </header>
               <div className="mt-5 flex justify-end">
@@ -729,8 +751,8 @@ export default function CollectionPage() {
                         <p className="font-mono text-[10px] uppercase tracking-[.12em] text-muted-foreground">
                           Contenu possible
                         </p>
-                        <p className="mt-1 text-sm font-bold">
-                          {config.cards.length} carte
+                      <p className="mt-1 text-sm font-bold">
+                          5 cartes par pack · {config.cards.length} carte
                           {config.cards.length > 1 ? "s" : ""} configurée
                           {config.cards.length > 1 ? "s" : ""}
                         </p>
@@ -769,7 +791,7 @@ export default function CollectionPage() {
                     >
                       {packsRemaining} pack{packsRemaining > 1 ? "s" : ""}{" "}
                       restant{packsRemaining > 1 ? "s" : ""} aujourd’hui ·
-                      limite 50
+                      limite 10
                     </p>
                   </div>
                 </aside>
@@ -906,6 +928,7 @@ export default function CollectionPage() {
           stage={stage}
           result={result}
           card={wonCard}
+          cards={wonCards}
           nothingItem={nothingItem}
           onReveal={() => {
             playRevealSound(result);
@@ -1367,6 +1390,7 @@ export function PackOpening({
   stage,
   result,
   card,
+  cards,
   nothingItem,
   onReveal,
   onSkip,
@@ -1375,13 +1399,18 @@ export function PackOpening({
   stage: "logo" | "pack" | "charge" | "burst";
   result: Result;
   card: DisplayCard | null;
+  cards?: DrawnCard[];
   nothingItem: NothingItem | null;
   onReveal: () => void;
   onSkip: () => void;
   onCollection: () => void;
 }) {
   const [pull, setPull] = useState(0);
-  const [fullscreen, setFullscreen] = useState(false);
+  const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set());
+  const [zoomIndex, setZoomIndex] = useState<number | null>(null);
+  const revealCards = cards?.length
+    ? cards
+    : [{ result, card, nothingItem } satisfies DrawnCard];
   const rank = card
     ? rankLabel(card.rank)
     : result === "reward"
@@ -1426,6 +1455,15 @@ export function PackOpening({
     onReveal();
   };
   const showResult = stage === "burst";
+  const flipAll = () =>
+    setFlippedCards(new Set(revealCards.map((_, index) => index)));
+  const toggleCard = (index: number) => {
+    if (!flippedCards.has(index)) {
+      setFlippedCards(previous => new Set(previous).add(index));
+      return;
+    }
+    setZoomIndex(index);
+  };
   return (
     <div
       className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden px-5 pack-screen ${stage === "logo" || stage === "pack" ? "pack-screen-neutral" : screenTone}`}
@@ -1548,62 +1586,80 @@ export function PackOpening({
         )}
         {showResult && (
           <div className="relative text-center">
-            <div
-              className={`mx-auto flex h-[52vh] max-h-[520px] w-[min(78vw,360px)] max-w-full items-center justify-center ${burstClass}`}
-            >
-              {card ? (
-                <img
-                  src={card.imageUrl}
-                  alt={card.name}
-                  className="block max-h-full max-w-full object-contain"
-                />
-              ) : (
-                <div className="nothing-item-card" style={itemStyle}>
-                  <span
-                    className="nothing-item-icon"
-                    style={{ color: nothingItem?.accent }}
+            <div className={`template-cards ${burstClass}`}>
+              {revealCards.map((entry, index) => {
+                const revealed = flippedCards.has(index);
+                const entryCard = entry.card;
+                const entryNothing = entry.nothingItem;
+                const tone = entryCard?.rank ?? entry.result;
+                return (
+                  <button
+                    type="button"
+                    key={`${entryCard?.id ?? entryNothing?.name ?? "empty"}-${index}`}
+                    className={`template-card ${revealed ? "flipped" : ""} ${entry.result === "S" ? "legendary" : entry.result === "A" ? "epic" : ""}`}
+                    style={{
+                      ["--x" as string]: `calc(var(--card-width) * ${((index - 2) * 0.62).toFixed(2)})`,
+                      ["--y" as string]: `${Math.abs(index - 2) * 9}px`,
+                      ["--r" as string]: `${(index - 2) * 8}deg`,
+                      ["--c" as string]: entryNothing?.accent ?? rankTone[tone] ?? "#5ad1ff",
+                    }}
+                    onClick={() => toggleCard(index)}
+                    aria-label={`${revealed ? "Agrandir" : "Retourner"} la carte ${index + 1}`}
                   >
-                    {nothingItem?.icon ?? "—"}
-                  </span>
-                  <strong>{nothingItem?.name ?? "Rien"}</strong>
-                  <small>Rien</small>
-                </div>
-              )}
+                    <span className="template-card-inner">
+                      <span className="template-card-face template-card-back">
+                        <b>LX</b>
+                        <span>CARTE {index + 1}</span>
+                      </span>
+                      <span className="template-card-face template-card-front">
+                        {entryCard ? (
+                          <img src={entryCard.imageUrl} alt={entryCard.name} />
+                        ) : (
+                          <span className="nothing-item-icon" style={{ color: entryNothing?.accent }}>
+                            {entryNothing?.icon ?? "—"}
+                          </span>
+                        )}
+                        <strong>{entryCard?.name ?? entryNothing?.name ?? "Rien"}</strong>
+                        <small>
+                          {entry.result === "empty"
+                            ? "Rien · non collectionnable"
+                            : `Rang ${entryCard ? rankLabel(entryCard.rank) : entry.result === "reward" ? "Unique" : entry.result}`}
+                        </small>
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
             <p className="mt-8 font-mono text-[11px] uppercase tracking-[.28em] text-white">
-              {result === "empty"
-                ? `Rien · ${nothingItem?.name ?? "Objet"}`
-                : result === "reward"
-                  ? `Récompense du tome obtenue · Rang ${rank}`
-                  : `Rang ${rank} obtenu`}
+              {flippedCards.size === revealCards.length
+                ? "Toutes les cartes sont révélées"
+                : "Touche une carte pour la retourner, puis encore pour l’agrandir"}
             </p>
             <p className="mt-3 text-sm text-zinc-400">
-              {result === "empty"
-                ? `${nothingItem?.description ?? "Objet bonus"}. Il ne sera pas ajouté à ta collection.`
-                : result === "reward"
-                  ? "Tu as complété le tome : la récompense surprise est à toi !"
-                  : "La carte a été ajoutée à ta collection."}
+              {revealCards.filter(entry => entry.card).length} carte
+              {revealCards.filter(entry => entry.card).length > 1 ? "s" : ""} ajoutée
+              {revealCards.filter(entry => entry.card).length > 1 ? "s" : ""} · les objets Rien restent visuels uniquement.
             </p>
-            {card && (
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {flippedCards.size < revealCards.length && (
                 <button
                   type="button"
-                  onClick={() => setFullscreen(true)}
-                  className="inline-flex h-10 items-center gap-2 border border-white/30 px-3 font-mono text-[9px] uppercase tracking-[.12em] text-white hover:border-white"
+                  onClick={flipAll}
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-cyan-500 to-violet-600 px-4 font-mono text-[9px] uppercase tracking-[.12em] text-white shadow-[0_0_18px_rgba(0,229,255,.35)]"
                 >
-                  <Maximize2 className="h-3.5 w-3.5" />
-                  Plein écran
+                  Tout révéler
                 </button>
-                <a
-                  href={card.imageUrl}
-                  download={`${card.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-rang-${card.rank}.png`}
-                  className="inline-flex h-10 items-center gap-2 border border-white/30 px-3 font-mono text-[9px] uppercase tracking-[.12em] text-white hover:border-white"
-                >
-                  <Download className="h-4 w-4" />
-                  Télécharger
-                </a>
-              </div>
-            )}
+              )}
+              <button
+                type="button"
+                onClick={() => setZoomIndex(revealCards.findIndex(entry => entry.card) >= 0 ? revealCards.findIndex(entry => entry.card) : 0)}
+                className="inline-flex h-10 items-center gap-2 border border-white/30 px-3 font-mono text-[9px] uppercase tracking-[.12em] text-white hover:border-white"
+              >
+                <Maximize2 className="h-3.5 w-3.5" />
+                Voir une carte
+              </button>
+            </div>
             <button
               type="button"
               onClick={onCollection}
@@ -1615,7 +1671,7 @@ export function PackOpening({
             </button>
           </div>
         )}
-        {fullscreen && card && (
+        {zoomIndex !== null && revealCards[zoomIndex] && (
           <div
             className="fixed inset-0 z-[120] flex items-center justify-center bg-black/95 p-5"
             role="dialog"
@@ -1624,30 +1680,42 @@ export function PackOpening({
           >
             <button
               type="button"
-              onClick={() => setFullscreen(false)}
+              onClick={() => setZoomIndex(null)}
               className="absolute right-5 top-5 grid h-11 w-11 place-items-center border border-white/30 text-white"
               aria-label="Fermer le plein écran"
             >
               <X className="h-5 w-5" />
             </button>
             <div className="flex flex-col items-center">
-              <img
-                src={card.imageUrl}
-                alt={card.name}
-                className="max-h-[78vh] max-w-[92vw] object-contain"
-              />
+              {revealCards[zoomIndex].card ? (
+                <img
+                  src={revealCards[zoomIndex].card.imageUrl}
+                  alt={revealCards[zoomIndex].card.name}
+                  className="max-h-[78vh] max-w-[92vw] object-contain"
+                />
+              ) : (
+                <div className="nothing-item-card" style={{ borderColor: revealCards[zoomIndex].nothingItem?.accent }}>
+                  <span className="nothing-item-icon" style={{ color: revealCards[zoomIndex].nothingItem?.accent }}>
+                    {revealCards[zoomIndex].nothingItem?.icon ?? "—"}
+                  </span>
+                  <strong>{revealCards[zoomIndex].nothingItem?.name ?? "Rien"}</strong>
+                  <small>Non collectionnable</small>
+                </div>
+              )}
               <p className="mt-4 text-center text-sm font-bold text-white">
-                {card.name} · Rang {rankLabel(card.rank)}
+                {revealCards[zoomIndex].card?.name ?? revealCards[zoomIndex].nothingItem?.name ?? "Rien"}
               </p>
             </div>
-            <a
-              href={card.imageUrl}
-              download={`${card.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-rang-${card.rank}.png`}
-              className="absolute bottom-6 inline-flex h-11 items-center gap-2 border border-white bg-white px-5 font-mono text-[10px] uppercase tracking-[.14em] text-black"
-            >
-              <Download className="h-4 w-4" />
-              Télécharger l’image
-            </a>
+            {revealCards[zoomIndex].card && (
+              <a
+                href={revealCards[zoomIndex].card.imageUrl}
+                download={`${revealCards[zoomIndex].card.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-rang-${revealCards[zoomIndex].card.rank}.png`}
+                className="absolute bottom-6 inline-flex h-11 items-center gap-2 border border-white bg-white px-5 font-mono text-[10px] uppercase tracking-[.14em] text-black"
+              >
+                <Download className="h-4 w-4" />
+                Télécharger l’image
+              </a>
+            )}
           </div>
         )}
       </div>
