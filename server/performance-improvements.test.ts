@@ -18,6 +18,15 @@ describe("optimisations PageSpeed et navigation", () => {
     expect(html).toContain("media=\"print\" onload=\"this.media='all'\"");
   });
 
+  it("déclare les recherches et variantes de marque Luxsword pour le référencement", () => {
+    expect(html).toContain('name="keywords"');
+    for (const keyword of ["Luxsword", "luxsword", "Luxsword streaming", "luxsword streaming", "luxsword stream"]) {
+      expect(html).toContain(keyword);
+    }
+    expect(html).toContain('property="og:title"');
+    expect(html).toContain('name="twitter:card"');
+  });
+
   it("diffère les images hors écran de l’accueil", () => {
     expect(home).toContain('fetchPriority="high" decoding="async"');
     expect(home).toContain('loading="lazy" decoding="async"');
