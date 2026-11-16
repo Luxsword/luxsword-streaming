@@ -27,6 +27,11 @@ describe("optimisations PageSpeed et navigation", () => {
     expect(html).toContain('name="twitter:card"');
   });
 
+  it("inclut la vérification Google Search Console", () => {
+    expect(html).toContain('name="google-site-verification"');
+    expect(html).toContain("iQzVdw-v3y19XAhp602CwI5DVwWfjMC27IQtcBHw-_s");
+  });
+
   it("diffère les images hors écran de l’accueil", () => {
     expect(home).toContain('fetchPriority="high" decoding="async"');
     expect(home).toContain('loading="lazy" decoding="async"');
