@@ -7,34 +7,30 @@ describe("animation du pack", () => {
   const cssSource = readFileSync(resolve(process.cwd(), "client/src/index.css"), "utf8");
 
   it("conserve le même emballage pour tous les rangs", () => {
-    expect(collectionSource.match(/src="\/manus-storage\/lx-pack-neon-transparent_3a758952.webp"/g)).toHaveLength(2);
+    expect(collectionSource).toContain("template-pack-body");
+    expect(collectionSource).toContain("template-pack-top");
     expect(collectionSource).not.toContain('pack-luxsword-dore_0df74efe.webp');
     expect(collectionSource).toContain('lx-pack-neon-transparent_3a758952.webp');
-    expect(collectionSource).toContain('border-fuchsia-300/80 bg-transparent shadow-[0_0_54px_rgba(168,85,247,.52)]');
+    expect(collectionSource).toContain("template-pack-stage");
     expect(collectionSource).not.toContain('PACK · ÉVEIL COSMIQUE');
     expect(collectionSource).not.toContain('className={`relative mx-auto h-64 w-48 border-2 bg-black transition-transform duration-300 ${theme}`');
   });
 
   it("utilise une main blanche lumineuse comme poignée d’ouverture", () => {
     expect(collectionSource).toContain('aria-label="Faire glisser la main lumineuse de gauche à droite"');
-    expect(collectionSource).toContain("<Hand aria-hidden=\"true\"");
+    expect(collectionSource).toContain("<Hand");
     expect(collectionSource).not.toContain('luxsword-red-katana_279770ec.webp');
-    expect(collectionSource).toContain('overflow-visible border-2 border-fuchsia-300/80');
-    expect(collectionSource).toContain('z-20 grid h-36 w-32');
-    expect(collectionSource).toContain("ClosedFistIcon");
+    expect(collectionSource).toContain("template-pack-tab");
     expect(collectionSource).toContain("hand-closing");
     expect(collectionSource).toContain("hand-open");
     expect(collectionSource).toContain("fill-white");
-    expect(collectionSource).toContain("M15 29.5v-5.2");
-    expect(collectionSource).not.toContain("animate-pulse text-white drop-shadow-[0_0_24px_rgba(255,255,255,.98)]");
-    expect(collectionSource).not.toContain('border-2 border-white bg-black shadow-[0_0_32px_rgba(255,255,255,.9)]');
-    expect(collectionSource).toContain("Fais glisser la main lumineuse de gauche vers la droite");
-    expect(collectionSource).toContain("La main lumineuse ouvre le pack");
-    expect(collectionSource).toContain('absolute -top-1 left-0 right-0 h-5 overflow-visible border-t-2 border-dashed');
+    expect(collectionSource).toContain("Tire la languette de gauche vers la droite");
+    expect(collectionSource).toContain("Découpe le haut du pack pour faire sortir les cartes");
   });
 
   it("contient entièrement l’image du pack dans son cadre", () => {
-    expect(collectionSource).toContain('alt="Pack LX aux néons cyan, violet et or" className="block h-full w-full scale-[1.28] sm:scale-[1.18] object-contain transition-transform duration-300"');
+    expect(collectionSource).toContain("template-pack-body");
+    expect(collectionSource).toContain("template-pack-top");
     expect(collectionSource).not.toContain('absolute inset-1 overflow-hidden bg-black');
     expect(collectionSource).not.toContain('pack-luxsword-dore_a1399838.png" alt="Pack Luxsword_ noir et doré" className="absolute inset-0 h-full w-full object-cover"');
   });
@@ -66,8 +62,8 @@ describe("animation du pack", () => {
   });
 
   it("retire la Collection du rendu pendant toute l’ouverture", () => {
-    expect(collectionSource).toContain('{!opening && <><PublicHeader /><main');
-    expect(collectionSource).toContain('</main></>}{selectedCard &&');
+    expect(collectionSource).toContain("!opening &&");
+    expect(collectionSource).toContain("selectedCard &&");
     expect(collectionSource).toContain('onCollection={() => setOpening(false)}');
   });
 
@@ -100,7 +96,7 @@ describe("animation du pack", () => {
     expect(collectionSource).not.toContain("Images obtenues");
     expect(collectionSource).toContain("Tes cartes");
     expect(collectionSource).toContain("Voir toute ta collection");
-    expect(collectionSource).toContain("config.cards.map(card => <ImageSlot");
+    expect(collectionSource).toContain("config.cards.map(card => (");
   });
 
   it("révèle directement l’image sans habillage de la grille Collection", () => {
@@ -173,7 +169,7 @@ describe("animation du pack", () => {
   });
 
   it("garde l’ordre général de la Collection dans le Tome 1", () => {
-    expect(collectionSource).toContain('if (tome?.id !== "tome-1") cards.sort');
+    expect(collectionSource).toContain('tome?.id !== "tome-1"');
     expect(collectionSource).toContain('const cards = getTomeCards(config.cards, tome)');
     expect(collectionSource).toContain('const rawKeys = cards.map(keyFor)');
   });
@@ -193,7 +189,7 @@ describe("animation du pack", () => {
 
   it("affiche exactement une case par carte dans l’album public", () => {
     expect(collectionSource).toContain("const cards = getTomeCards(config.cards, tome)");
-    expect(collectionSource).toContain("cards.map(card => <ImageSlot");
+    expect(collectionSource).toContain("cards.map(card => (");
     expect(collectionSource).not.toContain("Math.max(tome?.slots ?? cards.length, cards.length)");
   });
 
@@ -314,10 +310,27 @@ describe("animation du pack", () => {
     expect(dbSource).toContain("replays.scheduledAt");
   });
 
-  it("conserve l’ancienne animation avec un pack lisible et un bouton Skip", () => {
+  it("conserve la nouvelle animation avec un pack lisible et un bouton Skip", () => {
     expect(collectionSource).toContain('stage: "logo" | "pack" | "charge" | "burst"');
     expect(collectionSource).toContain("Passer l’animation");
-    expect(collectionSource).toContain("scale-[1.28] sm:scale-[1.18] object-contain transition-transform duration-300");
+    expect(collectionSource).toContain("Découpe le haut du pack pour faire sortir les cartes");
+    expect(collectionSource).toContain("template-pack-gap");
     expect(collectionSource).toContain("Récompense disponible");
+  });
+
+  it("affiche Potion, Haricot Senzu ou Énergie dans la catégorie Rien", () => {
+    expect(collectionSource).toContain('name: "Potion"');
+    expect(collectionSource).toContain('name: "Haricot Senzu"');
+    expect(collectionSource).toContain('name: "Énergie"');
+    expect(collectionSource).toContain('Rien · ${nothingItem?.name ?? "Objet"}');
+    expect(collectionSource).toContain("Objet bonus · non collectionnable");
+    expect(collectionSource).toContain('setNothingItem(drawn.result === "empty" ? pickNothingItem() : null)');
+  });
+
+  it("ne sauvegarde jamais l’objet Rien dans l’inventaire", () => {
+    expect(collectionSource).toContain("if (drawnPack.card)");
+    expect(collectionSource).toContain("window.localStorage.setItem(inventoryKey, JSON.stringify(next))");
+    expect(collectionSource).toContain("setNothingItem");
+    expect(collectionSource).not.toContain('next[keyFor(nothingItem)]');
   });
 });

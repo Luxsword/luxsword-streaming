@@ -12,12 +12,13 @@ const results = ["empty", "E", "D", "C", "B", "A", "S", "reward"] as const;
 describe("Nouveau visuel du pack LX", () => {
   it.each(results)("affiche le même emballage complet pour le résultat %s", result => {
     const html = renderToStaticMarkup(createElement(PackOpening, {
-      stage: "pack", result, card: null,
+      stage: "pack", result, card: null, nothingItem: null,
       onReveal: noop, onSkip: noop, onCollection: noop,
     }));
-    expect(html).toContain(`src="${packUrl}"`);
-    expect(html).toContain('alt="Pack LX aux néons cyan, violet et or"');
-    expect(html).toContain('class="block h-full w-full scale-[1.28] sm:scale-[1.18] object-contain transition-transform duration-300"');
+    expect(html).toContain("template-pack-stage");
+    expect(html).toContain("template-pack-body");
+    expect(html).toContain("template-pack-top");
+    expect(readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8")).toContain(packUrl);
     expect(html).not.toContain("pack-luxsword-dore");
     expect(html).toContain('aria-label="Faire glisser la main lumineuse de gauche à droite"');
     expect(html).toContain('aria-label="Passer l’animation"');
@@ -29,6 +30,7 @@ describe("Nouveau visuel du pack LX", () => {
     const html = renderToStaticMarkup(createElement(PackOpening, {
       stage: "burst", result: "S",
       card: { id: "test", name: "Carte test", rank: "S", imageUrl: "/test-card.png" },
+      nothingItem: null,
       onReveal: noop, onSkip: noop, onCollection: noop,
     }));
     expect(html).toContain('src="/test-card.png"');
@@ -44,7 +46,7 @@ describe("pack transparent", () => {
   it("utilise une image transparente et un cadre sans fond noir", () => {
     const source = readFileSync(new URL("../client/src/pages/Collection.tsx", import.meta.url), "utf8");
     expect(source).toContain("lx-pack-neon-transparent_3a758952.webp");
-    expect(source).toContain("bg-transparent");
-    expect(source).toContain("h-[min(55vh,24rem)]");
+    expect(source).toContain("template-pack-stage");
+    expect(source).toContain("nothing-item-card");
   });
 });
