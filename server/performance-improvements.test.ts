@@ -32,6 +32,13 @@ describe("optimisations PageSpeed et navigation", () => {
     expect(html).toContain("iQzVdw-v3y19XAhp602CwI5DVwWfjMC27IQtcBHw-_s");
   });
 
+  it("déclare Luxsword Streaming comme nom officiel du site", () => {
+    expect(html).toContain("<title>Luxsword Streaming</title>");
+    expect(html).toContain('property="og:site_name" content="Luxsword Streaming"');
+    expect(html).toContain('"@type":"WebSite"');
+    expect(html).toContain('"name":"Luxsword Streaming"');
+  });
+
   it("diffère les images hors écran de l’accueil", () => {
     expect(home).toContain('fetchPriority="high" decoding="async"');
     expect(home).toContain('loading="lazy" decoding="async"');
