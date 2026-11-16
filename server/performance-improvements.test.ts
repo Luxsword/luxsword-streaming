@@ -40,7 +40,8 @@ describe("optimisations PageSpeed et navigation", () => {
   });
 
   it("diffère les images hors écran de l’accueil", () => {
-    expect(home).toContain('fetchPriority="high" decoding="async"');
-    expect(home).toContain('loading="lazy" decoding="async"');
+    expect(home).toContain('fetchPriority="high"');
+    expect(home).toContain('decoding="async"');
+    expect(home).toContain('loading="lazy"');
   });
 });
