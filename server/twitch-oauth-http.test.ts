@@ -28,7 +28,7 @@ import { createContext } from "./_core/context";
 import { ENV } from "./_core/env";
 import { twitchRouter } from "./routers/twitch";
 
-const CANONICAL = "https://redifsstream-kybswqud.manus.space";
+const CANONICAL = "https://luxsword-streaming.com";
 const ALIAS = "https://luxsword-streaming.manus.space";
 const CALLBACK = `${CANONICAL}/api/twitch/callback`;
 const STATE_COOKIE = "luxsword_twitch_oauth_state";

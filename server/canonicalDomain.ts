@@ -1,7 +1,9 @@
-export const OFFICIAL_SITE_HOST = "luxsword-streaming.manus.space";
+export const OFFICIAL_SITE_HOST = "luxsword-streaming.com";
 
 const LEGACY_SITE_HOSTS = new Set([
   "redifsstream-kybswqud.manus.space",
+  "luxsword-streaming.manus.space",
+  "www.luxsword-streaming.com",
 ]);
 
 export function getCanonicalRedirect(host: string, originalUrl: string) {

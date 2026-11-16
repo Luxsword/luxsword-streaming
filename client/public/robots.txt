@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://luxsword-streaming.manus.space/sitemap.xml
+Sitemap: https://luxsword-streaming.com/sitemap.xml

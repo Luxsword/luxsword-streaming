@@ -15,7 +15,7 @@ function clientId() {
 }
 
 function redirectUri() {
-  return process.env.TWITCH_REDIRECT_URI ?? "https://redifsstream-kybswqud.manus.space/api/twitch/callback";
+  return process.env.TWITCH_REDIRECT_URI ?? "https://luxsword-streaming.com/api/twitch/callback";
 }
 
 function requestProtocol(req: Request) {
