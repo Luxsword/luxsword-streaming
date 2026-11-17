@@ -102,7 +102,7 @@ const watchKey = "luxsword:collection:dragon-ball-xenoverse-seconds";
 const inventoryKey = "luxsword:collection:inventory";
 const pendingRewardKey = "luxsword:collection:pending-reward";
 const cardRegistryKey = "luxsword:collection:card-registry";
-const dailyPackLimit = 10;
+const dailyPackLimit = 50;
 function getLocalDateKey() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -570,7 +570,7 @@ export default function CollectionPage() {
         window.localStorage.removeItem(pendingRewardKey);
       } else {
         if (dailyPackCount >= dailyPackLimit) {
-          toast.error("La limite de 10 packs pour aujourd’hui est atteinte.");
+          toast.error("La limite de 50 packs pour aujourd’hui est atteinte.");
           return;
         }
         const claim = await claimPack.mutateAsync({ localDate });
@@ -579,7 +579,7 @@ export default function CollectionPage() {
           toast.error(
             claim.reason === "not_connected"
               ? "Reconnecte ton compte Twitch."
-              : "La limite de 10 packs pour aujourd’hui est atteinte."
+              : "La limite de 50 packs pour aujourd’hui est atteinte."
           );
           return;
         }
@@ -779,7 +779,7 @@ export default function CollectionPage() {
                     >
                       {packsRemaining} pack{packsRemaining > 1 ? "s" : ""}{" "}
                       restant{packsRemaining > 1 ? "s" : ""} aujourd’hui ·
-                      limite 10
+                      limite 50
                     </p>
                   </div>
                 </aside>

@@ -17,7 +17,7 @@ describe("HTML original de l’ouverture du pack LX", () => {
     expect(source).toContain('id="skip"');
     expect(source).toContain('id="all"');
     expect(source).toContain('Tire la languette en haut à gauche vers la droite');
-    expect(source).toContain('Tout révéler');
+    expect(source).toContain('Rejouer');
   });
 
   it.each(["empty", "E", "D", "C", "B", "A", "S", "reward"])("porte les cartes du tirage %s dans l’HTML natif", result => {
