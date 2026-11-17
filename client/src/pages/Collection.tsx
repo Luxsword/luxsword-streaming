@@ -1467,7 +1467,7 @@ export function PackOpening({
         icon: entry.nothingItem?.icon ?? "—",
       }))
     );
-    return `${packTemplateHtml}<style>html,body{overflow:hidden!important}body{height:100vh!important}:root{--pw:min(70vw,340px)}.front{padding:0!important;background:#050309!important}.front img{width:100%!important;height:100%!important;object-fit:contain!important}.front i{font-size:clamp(42px,10vw,72px)}</style><script>(()=>{const d=${payload};const s=document.getElementById('stage');function r(){document.querySelectorAll('.card').forEach((c,i)=>{const x=d[i]||d[0],f=c.querySelector('.front');if(!f||!x)return;if(x.image){f.innerHTML='<img src="'+x.image+'" alt="">'}else{f.innerHTML='<i>'+x.icon+'</i>';const n=document.createElement('span');n.textContent=x.name;f.appendChild(n)}})}new MutationObserver(()=>{if(s&&s.classList.contains('fan'))parent.postMessage({type:'pack-template-ready'},'*')}).observe(s,{attributes:true,attributeFilter:['class']});parent.postMessage({type:'pack-template-loaded'},'*');setTimeout(r,0)})()</script>`;
+    return `${packTemplateHtml}<style>html,body{overflow:hidden!important}body{height:100vh!important}:root{--pw:min(58vw,360px)}.stage{width:100vw!important;max-width:none!important}.front{padding:0!important;background:#050309!important}.front img{width:100%!important;height:100%!important;object-fit:contain!important}.front i{font-size:clamp(42px,10vw,72px)}@media(max-width:600px){:root{--pw:min(62vw,250px)}.stage{width:100vw!important}.card{--mobile-gap:0.48}}@media(min-width:601px){.card{--mobile-gap:0.72}}</style><script>(()=>{const d=${payload};const s=document.getElementById('stage');function r(){document.querySelectorAll('.card').forEach((c,i)=>{const x=d[i]||d[0],f=c.querySelector('.front');if(!f||!x)return;if(x.image){f.innerHTML='<img src="'+x.image+'" alt="">'}else{f.innerHTML='<i>'+x.icon+'</i>';const n=document.createElement('span');n.textContent=x.name;f.appendChild(n)}c.style.setProperty('--x','calc(var(--cw) * '+((i-2)*0.72).toFixed(2)+')');if(innerWidth<=600)c.style.setProperty('--x','calc(var(--cw) * '+((i-2)*0.48).toFixed(2)+')')})}new MutationObserver(()=>{if(s&&s.classList.contains('fan'))parent.postMessage({type:'pack-template-ready'},'*')}).observe(s,{attributes:true,attributeFilter:['class']});parent.postMessage({type:'pack-template-loaded'},'*');setTimeout(r,0)})()</script>`;
   }, [revealCards]);
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -1509,7 +1509,7 @@ export function PackOpening({
           </div>
         )}
         {stage === "pack" && (
-          <div className="relative w-full">
+          <div className="relative w-full pb-14">
             <iframe
               ref={packFrame}
               title="Ouverture du pack LX"
@@ -1521,7 +1521,7 @@ export function PackOpening({
               <button
                 type="button"
                 onClick={onCollection}
-                className="absolute bottom-1 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-white bg-white px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em] text-black shadow-[0_0_24px_rgba(255,255,255,.35)]"
+                className="absolute bottom-1 left-1/2 z-10 translate-y-12 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-white bg-white px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em] text-black shadow-[0_0_24px_rgba(255,255,255,.35)]"
               >
                 Voir ma collection
                 <ChevronRight className="h-4 w-4" />
