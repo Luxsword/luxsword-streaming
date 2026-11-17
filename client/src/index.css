@@ -236,16 +236,20 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 .pack-screen-reward { background: radial-gradient(circle at center, rgba(255,190,35,.8), rgba(128,42,0,.55) 38%, #090300 78%, #050505 100%); }
 
 .template-pack-stage { perspective: 900px; filter: drop-shadow(0 0 22px rgba(0,229,255,.55)) drop-shadow(0 0 30px rgba(160,32,240,.4)); }
-.template-pack { position: absolute; inset: 0; background: url('/manus-storage/lx-pack-neon-transparent_3a758952.webp') center/100% 100% no-repeat; transition: transform .9s cubic-bezier(.3,.7,.3,1), opacity .9s; }
+.template-pack { position: absolute; inset: 0; background: url('/manus-storage/pack-template-pack_4aa19b17.webp') center/100% 100% no-repeat; transition: transform .9s cubic-bezier(.3,.7,.3,1), opacity .9s; }
 .template-pack-body { clip-path: polygon(0% 8.5%,5% 10.2%,10% 8.5%,15% 10.2%,20% 8.5%,25% 10.2%,30% 8.5%,35% 10.2%,40% 8.5%,45% 10.2%,50% 8.5%,55% 10.2%,60% 8.5%,65% 10.2%,70% 8.5%,75% 10.2%,80% 8.5%,85% 10.2%,90% 8.5%,95% 10.2%,100% 8.5%,100% 100%,0 100%); }
 .template-pack-top { clip-path: polygon(0 0,100% 0,100% 8.5%,95% 10.2%,90% 8.5%,85% 10.2%,80% 8.5%,75% 10.2%,70% 8.5%,65% 10.2%,60% 8.5%,55% 10.2%,50% 8.5%,45% 10.2%,40% 8.5%,35% 10.2%,30% 8.5%,25% 10.2%,20% 8.5%,15% 10.2%,10% 8.5%,5% 10.2%,0 8.5%); transform-origin: 100% 8.5%; }
 .template-pack-gap { position: absolute; left: 3%; right: 3%; top: 8.5%; height: 2.5%; background: linear-gradient(90deg, transparent, #ffd24a, #fff, #ffd24a, transparent); filter: blur(5px); pointer-events: none; }
 .template-pack-tab { position: absolute; left: 0; top: 0; z-index: 6; width: 36%; height: 13%; cursor: grab; touch-action: none; }
+.template-pack-tab::after { content: ''; position: absolute; left: 8px; top: 8px; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff 0, #bff4ff 30%, #38c6ff 62%, transparent 74%); box-shadow: 0 0 14px 6px #7fdcff, 0 0 34px 14px rgba(42,123,255,.55); animation: template-orb 1.1s ease-in-out infinite; }
+.template-pack-tab::before { content: ''; position: absolute; left: -3px; top: -3px; width: 56px; height: 56px; border-radius: 50%; border: 2px dashed rgba(174,234,255,.67); animation: template-spin 3s linear infinite; }
 .nothing-item-card { display: flex; height: min(52vh, 360px); width: min(58vw, 230px); flex-direction: column; align-items: center; justify-content: space-between; border: 2px solid; border-radius: 10px; background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.16), #0a0612 75%); padding: 18px 12px; box-shadow: inset 0 0 40px rgba(255,255,255,.06); }
 .nothing-item-icon { font-size: clamp(4rem, 13vw, 6rem); filter: drop-shadow(0 0 15px currentColor); }
 .nothing-item-card strong { font-size: clamp(1.1rem, 5vw, 1.65rem); letter-spacing: .08em; text-transform: uppercase; }
 .nothing-item-card small { color: rgba(255,255,255,.68); font: 10px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; }
-@media (prefers-reduced-motion: reduce) { .template-pack { animation: none; transition: none; } }
+@keyframes template-orb { 50% { transform: scale(1.25); filter: brightness(1.3); } }
+@keyframes template-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .template-pack, .template-pack-tab::after, .template-pack-tab::before { animation: none; transition: none; } }
 
 /* Interface du modèle Ouverture_du_pack_LX : éventail, retournement et zoom des cinq cartes. */
 .template-cards { position: relative; width: min(100vw, 420px); height: calc(var(--card-width) * 1.5 + 40px); margin: 0 auto; perspective: 900px; --card-width: min(18vw, 92px); }
@@ -255,7 +259,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 .template-card-inner { position: absolute; inset: 0; display: block; transform-style: preserve-3d; transition: transform .7s; }
 .template-card.flipped .template-card-inner { transform: rotateY(180deg); }
 .template-card-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; overflow: hidden; border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 0 14px #000a; }
-.template-card-back { justify-content: center; gap: 14px; border: 2px solid #00e5ff; background: radial-gradient(circle at 50% 35%, #0d3a52, #0a0612 75%); }
+.template-card-back { justify-content: center; gap: 14px; border: 2px solid #00e5ff; background: url('/manus-storage/pack-template-img_664eb5e9.webp') 50% 52% / 230% auto, #0a0612; }
 .template-card-back::before { content: ''; position: absolute; inset: 8px; border: 1px solid rgba(255,255,255,.55); border-radius: 6px; background: repeating-linear-gradient(135deg, transparent 0 8px, rgba(0,229,255,.18) 9px 10px); }
 .template-card-back b, .template-card-back span { position: relative; z-index: 1; letter-spacing: .12em; }
 .template-card-back b { color: #5ad1ff; font-size: 18px; }

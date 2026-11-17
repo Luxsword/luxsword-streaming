@@ -696,7 +696,7 @@ export default function CollectionPage() {
                   >
                     <div className="absolute -inset-6 bg-[radial-gradient(ellipse_at_center,rgba(139,92,246,.24),transparent_68%)]" />
                     <img
-                      src="/manus-storage/lx-pack-neon-transparent_3a758952.webp"
+                      src="/manus-storage/pack-template-pack_4aa19b17.webp"
                       alt=""
                       className="relative h-full w-full object-contain opacity-35"
                     />
@@ -1393,6 +1393,7 @@ export function PackOpening({
   onCollection: () => void;
 }) {
   const [pull, setPull] = useState(0);
+  const revealScheduled = useRef(false);
   const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set());
   const [zoomIndex, setZoomIndex] = useState<number | null>(null);
   const revealCards = cards?.length
@@ -1438,8 +1439,11 @@ export function PackOpening({
               ? "db-reveal-empty"
               : "db-reveal-standard";
   const reveal = () => {
+    if (revealScheduled.current) return;
+    revealScheduled.current = true;
     setPull(100);
-    onReveal();
+    // Keep the exact pack visible while its top piece performs the template animation.
+    window.setTimeout(onReveal, 1400);
   };
   const showResult = stage === "burst";
   const flipAll = () =>

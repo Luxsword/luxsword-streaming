@@ -10,7 +10,7 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain("template-pack-body");
     expect(collectionSource).toContain("template-pack-top");
     expect(collectionSource).not.toContain('pack-luxsword-dore_0df74efe.webp');
-    expect(collectionSource).toContain('lx-pack-neon-transparent_3a758952.webp');
+    expect(collectionSource).toContain('pack-template-pack_4aa19b17.webp');
     expect(collectionSource).toContain("template-pack-stage");
     expect(collectionSource).not.toContain('PACK · ÉVEIL COSMIQUE');
     expect(collectionSource).not.toContain('className={`relative mx-auto h-64 w-48 border-2 bg-black transition-transform duration-300 ${theme}`');

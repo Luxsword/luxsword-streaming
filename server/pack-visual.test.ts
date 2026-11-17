@@ -6,7 +6,7 @@ vi.mock("@/components/PublicHeader", () => ({ default: () => null }));
 import { PackOpening } from "../client/src/pages/Collection";
 
 const noop = () => {};
-const packUrl = "/manus-storage/lx-pack-neon-transparent_3a758952.webp";
+const packUrl = "/manus-storage/pack-template-pack_4aa19b17.webp";
 const results = ["empty", "E", "D", "C", "B", "A", "S", "reward"] as const;
 
 describe("Nouveau visuel du pack LX", () => {
@@ -46,7 +46,7 @@ describe("Nouveau visuel du pack LX", () => {
 describe("pack transparent", () => {
   it("utilise une image transparente et un cadre sans fond noir", () => {
     const source = readFileSync(new URL("../client/src/pages/Collection.tsx", import.meta.url), "utf8");
-    expect(source).toContain("lx-pack-neon-transparent_3a758952.webp");
+    expect(source).toContain("pack-template-pack_4aa19b17.webp");
     expect(source).toContain("template-pack-stage");
     expect(source).toContain("nothing-item-card");
   });
