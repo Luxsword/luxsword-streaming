@@ -6,31 +6,26 @@ describe("animation du pack", () => {
   const collectionSource = readFileSync(resolve(process.cwd(), "client/src/pages/Collection.tsx"), "utf8");
   const cssSource = readFileSync(resolve(process.cwd(), "client/src/index.css"), "utf8");
 
-  it("conserve le même emballage pour tous les rangs", () => {
-    expect(collectionSource).toContain("template-pack-body");
-    expect(collectionSource).toContain("template-pack-top");
-    expect(collectionSource).not.toContain('pack-luxsword-dore_0df74efe.webp');
+  it("utilise directement le fichier HTML original pour tous les rangs", () => {
+    expect(collectionSource).toContain('Ouverture_du_pack_LX.html?raw');
+    expect(collectionSource).toContain('srcDoc={exactPackHtml}');
     expect(collectionSource).toContain('pack-template-pack_4aa19b17.webp');
-    expect(collectionSource).toContain("template-pack-stage");
-    expect(collectionSource).not.toContain('PACK · ÉVEIL COSMIQUE');
-    expect(collectionSource).not.toContain('className={`relative mx-auto h-64 w-48 border-2 bg-black transition-transform duration-300 ${theme}`');
+    expect(collectionSource).not.toContain('pack-luxsword-dore_0df74efe.webp');
   });
 
-  it("utilise la languette native du modèle sans main superposée", () => {
-    expect(collectionSource).toContain('aria-label="Tirer la languette du pack de gauche à droite"');
-    expect(collectionSource).not.toContain("<Hand");
-    expect(collectionSource).not.toContain('luxsword-red-katana_279770ec.webp');
-    expect(collectionSource).toContain("template-pack-tab");
-    expect(collectionSource).not.toContain("hand-closing");
-    expect(collectionSource).not.toContain("hand-open");
-    expect(collectionSource).toContain("Tire la languette en haut à gauche vers la droite");
+  it("conserve la languette native du modèle sans main superposée", () => {
+    expect(collectionSource).toContain('pack-template-ready');
+    expect(collectionSource).toContain('sandbox="allow-scripts"');
+    expect(collectionSource).toContain('packFrame');
+    expect(collectionSource).not.toContain('<Hand');
+    expect(collectionSource).not.toContain('hand-closing');
+    expect(collectionSource).not.toContain('hand-open');
   });
 
-  it("contient entièrement l’image du pack dans son cadre", () => {
-    expect(collectionSource).toContain("template-pack-body");
-    expect(collectionSource).toContain("template-pack-top");
+  it("affiche l’emballage original dans un cadre isolé", () => {
+    expect(collectionSource).toContain('iframe');
+    expect(collectionSource).toContain('packTemplateHtml');
     expect(collectionSource).not.toContain('absolute inset-1 overflow-hidden bg-black');
-    expect(collectionSource).not.toContain('pack-luxsword-dore_a1399838.png" alt="Pack Luxsword_ noir et doré" className="absolute inset-0 h-full w-full object-cover"');
   });
 
   it("garde des effets de révélation distincts selon la rareté", () => {
@@ -312,9 +307,9 @@ describe("animation du pack", () => {
   it("conserve la nouvelle animation avec un pack lisible et un bouton Skip", () => {
     expect(collectionSource).toContain('stage: "logo" | "pack" | "charge" | "burst"');
     expect(collectionSource).toContain("Passer l’animation");
-    expect(collectionSource).toContain("Tire la languette en haut à gauche vers la droite");
-    expect(collectionSource).toContain("template-pack-gap");
-    expect(collectionSource).toContain("Récompense disponible");
+    expect(collectionSource).toContain("pack-template-ready");
+    expect(collectionSource).toContain("exactPackHtml");
+    expect(collectionSource).toContain("srcDoc={exactPackHtml}");
   });
 
   it("affiche Potion, Haricot Senzu ou Énergie dans la catégorie Rien", () => {

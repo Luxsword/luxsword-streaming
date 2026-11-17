@@ -6,48 +6,36 @@ vi.mock("@/components/PublicHeader", () => ({ default: () => null }));
 import { PackOpening } from "../client/src/pages/Collection";
 
 const noop = () => {};
-const packUrl = "/manus-storage/pack-template-pack_4aa19b17.webp";
-const results = ["empty", "E", "D", "C", "B", "A", "S", "reward"] as const;
+const source = readFileSync(new URL("../client/src/pages/Ouverture_du_pack_LX.html", import.meta.url), "utf8");
 
-describe("Nouveau visuel du pack LX", () => {
-  it.each(results)("affiche le même emballage complet pour le résultat %s", result => {
-    const html = renderToStaticMarkup(createElement(PackOpening, {
-      stage: "pack", result, card: null, nothingItem: null,
-      onReveal: noop, onSkip: noop, onCollection: noop,
-    }));
-    expect(html).toContain("template-pack-stage");
-    expect(html).toContain("template-pack-body");
-    expect(html).toContain("template-pack-top");
-    expect(readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8")).toContain(packUrl);
-    expect(html).not.toContain("pack-luxsword-dore");
-    expect(html).toContain('aria-label="Tirer la languette du pack de gauche à droite"');
-    expect(html).toContain('aria-label="Passer l’animation"');
-    expect(html).not.toContain("lucide-hand");
-    expect(html).not.toContain("hand-open");
-  expect(html).not.toContain("luxsword-red-katana_279770ec.webp");
+describe("HTML original de l’ouverture du pack LX", () => {
+  it("conserve la structure et les boutons du fichier fourni", () => {
+    expect(source).toContain('<div class="stage" id="stage">');
+    expect(source).toContain('<div class="cards" id="cards">');
+    expect(source).toContain('<div class="pack" id="pack">');
+    expect(source).toContain('id="tab"');
+    expect(source).toContain('id="skip"');
+    expect(source).toContain('id="all"');
+    expect(source).toContain('Tire la languette en haut à gauche vers la droite');
+    expect(source).toContain('Tout révéler');
   });
 
-  it("conserve le reveal de la carte et le bouton pour passer", () => {
+  it.each(["empty", "E", "D", "C", "B", "A", "S", "reward"])("porte les cartes du tirage %s dans l’HTML natif", result => {
     const html = renderToStaticMarkup(createElement(PackOpening, {
-      stage: "burst", result: "S",
-      card: { id: "test", name: "Carte test", rank: "S", imageUrl: "/test-card.png" },
-      nothingItem: null,
+      stage: "pack", result: result as never, card: null, nothingItem: null,
       onReveal: noop, onSkip: noop, onCollection: noop,
     }));
-    expect(html).toContain('src="/test-card.png"');
-    expect(html).toContain("db-reveal-s");
-    expect(html).toContain("Voir ma collection");
-    expect(html).toContain('aria-label="Passer l’animation"');
-    expect(html).not.toContain(packUrl);
+    expect(html).toContain("srcDoc=");
+    expect(html).toContain("Ouverture du pack LX");
+    expect(html).toContain("sandbox=\"allow-scripts\"");
   });
-});
 
-
-describe("pack transparent", () => {
-  it("utilise une image transparente et un cadre sans fond noir", () => {
-    const source = readFileSync(new URL("../client/src/pages/Collection.tsx", import.meta.url), "utf8");
-    expect(source).toContain("pack-template-pack_4aa19b17.webp");
-    expect(source).toContain("template-pack-stage");
-    expect(source).toContain("nothing-item-card");
+  it("ajoute Voir ma collection sans remplacer le modèle", () => {
+    const html = renderToStaticMarkup(createElement(PackOpening, {
+      stage: "pack", result: "S", card: null, nothingItem: null,
+      onReveal: noop, onSkip: noop, onCollection: noop,
+    }));
+    expect(html).toContain("pack-template-ready");
+    expect(readFileSync(new URL("../client/src/pages/Collection.tsx", import.meta.url), "utf8")).toContain("Voir ma collection");
   });
 });

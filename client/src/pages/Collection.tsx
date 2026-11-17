@@ -22,6 +22,7 @@ import { trpc } from "@/lib/trpc";
 import { siTwitch } from "simple-icons";
 import { formatReplayTimestamp } from "@shared/replayProgress";
 import LoadingLogo from "@/components/LoadingLogo";
+import packTemplateHtml from "./Ouverture_du_pack_LX.html?raw";
 import {
   findPendingTomeReward,
   getTomeCards,
@@ -1395,6 +1396,8 @@ export function PackOpening({
   const [pull, setPull] = useState(0);
   const revealScheduled = useRef(false);
   const dragStartX = useRef<number | null>(null);
+  const packFrame = useRef<HTMLIFrameElement>(null);
+  const [packTemplateReady, setPackTemplateReady] = useState(false);
   const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set());
   const [zoomIndex, setZoomIndex] = useState<number | null>(null);
   const revealCards = cards?.length
@@ -1456,6 +1459,23 @@ export function PackOpening({
     }
     setZoomIndex(index);
   };
+  const exactPackHtml = useMemo(() => {
+    const payload = JSON.stringify(
+      revealCards.map(entry => ({
+        name: entry.card?.name ?? entry.nothingItem?.name ?? "Rien",
+        image: entry.card?.imageUrl ?? "",
+        icon: entry.nothingItem?.icon ?? "—",
+      }))
+    );
+    return `${packTemplateHtml}<script>(()=>{const d=${payload};const s=document.getElementById('stage');function r(){document.querySelectorAll('.card').forEach((c,i)=>{const x=d[i]||d[0],f=c.querySelector('.front');if(!f||!x)return;f.innerHTML=x.image?'<img src="'+x.image+'" style="width:100%;height:72%;object-fit:contain" alt="">':'<i>'+x.icon+'</i>';const n=document.createElement('span');n.textContent=x.name;f.appendChild(n)})}new MutationObserver(()=>{if(s&&s.classList.contains('fan'))parent.postMessage({type:'pack-template-ready'},'*')}).observe(s,{attributes:true,attributeFilter:['class']});parent.postMessage({type:'pack-template-loaded'},'*');setTimeout(r,0)})()</script>`;
+  }, [revealCards]);
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.source === packFrame.current?.contentWindow && event.data?.type === "pack-template-ready") setPackTemplateReady(true);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
   return (
     <div
       className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden px-5 pack-screen ${stage === "logo" || stage === "pack" ? "pack-screen-neutral" : screenTone}`}
@@ -1463,7 +1483,7 @@ export function PackOpening({
       aria-modal="true"
       aria-label="Ouverture manuelle du pack"
     >
-      <button
+      {stage !== "pack" && <button
         type="button"
         onClick={onSkip}
         className="absolute right-5 top-5 z-30 inline-flex h-10 items-center gap-2 border border-white/35 bg-black/40 px-3 font-mono text-[9px] uppercase tracking-[.14em] text-white transition hover:border-white hover:bg-white hover:text-black"
@@ -1471,7 +1491,7 @@ export function PackOpening({
       >
         <SkipForward className="h-3.5 w-3.5" />
         Passer l’animation · Skip ⏭
-      </button>
+      </button>}
       <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)] [background-size:42px_42px]" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,.1),transparent_30%,#050505_78%)]" />
       <div className="relative w-full max-w-md text-center">
@@ -1489,62 +1509,24 @@ export function PackOpening({
           </div>
         )}
         {stage === "pack" && (
-          <div>
-            <div
-              className="template-pack-stage relative mx-auto h-[min(62vh,27rem)] w-[min(41.3vh,18rem)] max-w-[84vw] sm:h-[min(72vh,32rem)] sm:w-[min(48vh,21rem)]"
-              style={{
-                transform: `translateX(${pull * 0.08}px) rotate(${pull * 0.015}deg)`,
-              }}
-            >
-              <div className="template-pack template-pack-body" />
-              <div
-                className="template-pack template-pack-top"
-                style={{
-                  transform: `translate(${pull * 4}%,${-pull * 6}%) rotate(${-pull * 32}deg)`,
-                }}
-              />
-              <div
-                className="template-pack-gap"
-                style={{ opacity: pull / 100 }}
-              />
-              <div
-                className="template-pack-tab"
-                style={{ left: `${pull * 1.55}%`, touchAction: "none" }}
-                onPointerDown={event => {
-                  dragStartX.current = event.clientX;
-                  event.currentTarget.setPointerCapture(event.pointerId);
-                }}
-                onPointerMove={event => {
-                  if (event.buttons && dragStartX.current !== null) {
-                    const parent =
-                      event.currentTarget.parentElement!.getBoundingClientRect();
-                    const next = Math.max(
-                      0,
-                      Math.min(
-                        100,
-                        ((event.clientX - dragStartX.current) / (parent.width * 0.75)) * 100
-                      )
-                    );
-                    setPull(next);
-                    if (next >= 65) reveal();
-                  }
-                }}
-                onPointerUp={() => {
-                  if (pull >= 65) reveal();
-                  dragStartX.current = null;
-                }}
-                onPointerCancel={() => {
-                  dragStartX.current = null;
-                }}
-                aria-label="Tirer la languette du pack de gauche à droite"
+          <div className="relative w-full">
+            <iframe
+              ref={packFrame}
+              title="Ouverture du pack LX"
+              srcDoc={exactPackHtml}
+              className="mx-auto h-[min(82vh,700px)] w-full max-w-[560px] border-0 bg-transparent"
+              sandbox="allow-scripts"
+            />
+            {packTemplateReady && (
+              <button
+                type="button"
+                onClick={onCollection}
+                className="absolute bottom-1 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-white bg-white px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em] text-black shadow-[0_0_24px_rgba(255,255,255,.35)]"
               >
-              </div>
-            </div>
-            <p className="mt-7 font-mono text-[11px] uppercase tracking-[.24em] text-white">
-              {pull >= 65
-                ? "Ouverture…"
-                : "Tire la languette en haut à gauche vers la droite"}
-            </p>
+                Voir ma collection
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            )}
           </div>
         )}
         {stage === "charge" && (
