@@ -29,4 +29,10 @@ describe("mise en page de l’accueil", () => {
     expect(source).toContain('compact');
     expect(source).toContain('Voir toutes les annonces ({announcements.length})');
   });
+
+  it("permet de faire défiler le début puis le contenu complet de l’annonce", () => {
+    expect(source).toContain("max-h-[30rem] overflow-y-auto");
+    expect(source).toContain("h-auto aspect-auto object-contain");
+    expect(source).toContain("whitespace-pre-wrap text-sm leading-6");
+  });
 });

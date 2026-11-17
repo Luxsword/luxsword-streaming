@@ -430,7 +430,7 @@ function AnnouncementCard({
   const videos = getAnnouncementVideos(announcement.videoUrls);
   return (
     <article
-      className={`home-announcement-card overflow-hidden border ${compact ? "home-announcement-card-compact" : ""} ${announcement.isPinned ? "border-white/35 bg-white/[.06]" : "border-white/10 bg-black/20"}`}
+      className={`home-announcement-card overflow-hidden border ${compact ? "home-announcement-card-compact max-h-[30rem] overflow-y-auto" : ""} ${announcement.isPinned ? "border-white/35 bg-white/[.06]" : "border-white/10 bg-black/20"}`}
     >
       {images.length > 0 && (
         <div
@@ -443,7 +443,7 @@ function AnnouncementCard({
               alt=""
               loading="lazy"
               decoding="async"
-              className={`${images.length === 1 ? "aspect-[16/7]" : "aspect-square"} w-full object-cover filter-none transition duration-500`}
+              className={`${compact ? "h-auto aspect-auto object-contain" : images.length === 1 ? "aspect-[16/7] object-cover" : "aspect-square object-cover"} w-full filter-none transition duration-500`}
             />
           ))}
         </div>
@@ -492,7 +492,7 @@ function AnnouncementCard({
         <h2 className="mt-2 text-xl font-bold tracking-[-.04em]">
           {announcement.title}
         </h2>
-        <p className={`${compact ? "line-clamp-2" : ""} mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-400`}>
+        <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-400">
           {announcement.content}
         </p>
       </div>

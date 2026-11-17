@@ -271,15 +271,18 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 @media (prefers-reduced-motion: reduce) { .template-card, .template-card-inner, .template-card.legendary .template-card-front, .template-card.epic .template-card-front { animation: none; transition: none; } }
 
 /* Aperçu compact des annonces : le détail reste disponible via le bouton dédié. */
-.home-announcement-card-compact .home-announcement-card-compact,
-.home-announcement-card-compact img { max-height: 11rem; }
+.home-announcement-card-compact img { max-height: none; }
 .home-announcement-card-compact .relative.p-5 { padding: .85rem 1rem; }
 .announcement-page-grid .announcement-page-card img,
 .announcement-page-grid .announcement-page-card video,
 .announcement-page-grid .announcement-page-card iframe { max-height: 18rem; }
 @media (max-width: 639px) {
-  .home-announcement-card-compact img { max-height: 9.5rem; }
+  .home-announcement-card-compact img { max-height: none; }
   .announcement-page-grid .announcement-page-card img,
   .announcement-page-grid .announcement-page-card video,
   .announcement-page-grid .announcement-page-card iframe { max-height: 13rem; }
 }
+
+.home-announcement-card-compact { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .38) transparent; }
+.home-announcement-card-compact::-webkit-scrollbar { width: 6px; }
+.home-announcement-card-compact::-webkit-scrollbar-thumb { background: rgb(255 255 255 / .38); border-radius: 999px; }
