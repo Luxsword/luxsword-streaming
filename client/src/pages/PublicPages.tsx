@@ -300,7 +300,7 @@ export function AnnouncementsPage() {
       title="Annonces"
       description="Toutes les nouvelles, informations et publications de Luxsword_."
     >
-      <section className="mt-9 grid gap-5 lg:grid-cols-2">
+      <section className="announcement-page-grid mt-7 grid gap-3 lg:grid-cols-2">
         {announcements.length ? (
           announcements.map(announcement => {
             const images = getAnnouncementImages(
@@ -311,7 +311,7 @@ export function AnnouncementsPage() {
             return (
               <article
                 key={announcement.id}
-                className={`overflow-hidden border ${announcement.isPinned ? "border-white/35 bg-white/[.06]" : "border-white/10 bg-black/20"}`}
+                className={`announcement-page-card overflow-hidden border ${announcement.isPinned ? "border-white/35 bg-white/[.06]" : "border-white/10 bg-black/20"}`}
               >
                 {images.length ? (
                   <div
@@ -322,7 +322,7 @@ export function AnnouncementsPage() {
                         key={`${image.url}-${index}`}
                         src={image.url}
                         alt=""
-                        className={`${images.length === 1 ? "aspect-[16/7]" : "aspect-square"} w-full object-cover filter-none`}
+                        className={`${images.length === 1 ? "aspect-[16/7]" : "aspect-square"} announcement-page-image w-full object-cover filter-none`}
                       />
                     ))}
                   </div>
@@ -357,7 +357,7 @@ export function AnnouncementsPage() {
                     })}
                   </div>
                 ) : null}
-                <div className="relative p-6">
+                <div className="relative p-4 sm:p-5">
                   <span
                     className={`absolute bottom-0 left-0 top-0 w-0.5 ${announcement.isPinned ? "bg-white" : "bg-white/25"}`}
                   />

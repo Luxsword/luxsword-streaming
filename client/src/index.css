@@ -273,3 +273,17 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 @keyframes template-card-pulse { 50% { box-shadow: 0 0 22px var(--c); } }
 @media (max-width: 520px) { .template-cards { --card-width: min(17vw, 68px); height: calc(var(--card-width) * 1.5 + 34px); } .template-card-front strong { font-size: 6px; } .template-card-front small { font-size: 5px; } }
 @media (prefers-reduced-motion: reduce) { .template-card, .template-card-inner, .template-card.legendary .template-card-front, .template-card.epic .template-card-front { animation: none; transition: none; } }
+
+/* Aperçu compact des annonces : le détail reste disponible via le bouton dédié. */
+.home-announcement-card-compact .home-announcement-card-compact,
+.home-announcement-card-compact img { max-height: 11rem; }
+.home-announcement-card-compact .relative.p-5 { padding: .85rem 1rem; }
+.announcement-page-grid .announcement-page-card img,
+.announcement-page-grid .announcement-page-card video,
+.announcement-page-grid .announcement-page-card iframe { max-height: 18rem; }
+@media (max-width: 639px) {
+  .home-announcement-card-compact img { max-height: 9.5rem; }
+  .announcement-page-grid .announcement-page-card img,
+  .announcement-page-grid .announcement-page-card video,
+  .announcement-page-grid .announcement-page-card iframe { max-height: 13rem; }
+}

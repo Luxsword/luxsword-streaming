@@ -23,4 +23,10 @@ describe("mise en page de l’accueil", () => {
     expect(source).toContain('latestReplays.slice(0, 6)');
     expect(source).toContain('home-channel-grid');
   });
+
+  it("garde un aperçu compact de deux annonces avec un accès à toutes", () => {
+    expect(source).toContain('announcements.slice(0, 2)');
+    expect(source).toContain('compact');
+    expect(source).toContain('Voir toutes les annonces ({announcements.length})');
+  });
 });

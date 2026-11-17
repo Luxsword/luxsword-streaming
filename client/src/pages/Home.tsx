@@ -221,19 +221,20 @@ export default function Home() {
                 <Bell className="h-3.5 w-3.5 text-white" />
                 Annonces
               </div>
-              {announcements.length > 3 && (
+              {announcements.length > 2 && (
                 <span className="font-mono text-[9px] uppercase tracking-[.13em] text-muted-foreground">
-                  Les 3 plus récentes
+                  Les 2 plus récentes
                 </span>
               )}
             </div>
             {announcements.length ? (
               <>
-                <div className="grid gap-4 md:grid-cols-2">
-                  {announcements.slice(0, 3).map(announcement => (
+                <div className="grid gap-3 md:grid-cols-2">
+                  {announcements.slice(0, 2).map(announcement => (
                     <AnnouncementCard
                       key={announcement.id}
                       announcement={announcement}
+                      compact
                     />
                   ))}
                 </div>
@@ -242,7 +243,7 @@ export default function Home() {
                     href="/annonces"
                     className="inline-flex items-center gap-2 border border-white/25 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[.14em] text-white transition hover:border-white hover:bg-white hover:text-black"
                   >
-                    Voir toutes les annonces
+                    Voir toutes les annonces ({announcements.length})
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
@@ -408,6 +409,7 @@ export default function Home() {
 
 function AnnouncementCard({
   announcement,
+  compact = false,
 }: {
   announcement: {
     id: number;
@@ -419,6 +421,7 @@ function AnnouncementCard({
     isPinned: number;
     isFeatured: number;
   };
+  compact?: boolean;
 }) {
   const images = getAnnouncementImages(
     announcement.imageUrl,
@@ -427,7 +430,7 @@ function AnnouncementCard({
   const videos = getAnnouncementVideos(announcement.videoUrls);
   return (
     <article
-      className={`overflow-hidden border ${announcement.isPinned ? "border-white/35 bg-white/[.06]" : "border-white/10 bg-black/20"}`}
+      className={`home-announcement-card overflow-hidden border ${compact ? "home-announcement-card-compact" : ""} ${announcement.isPinned ? "border-white/35 bg-white/[.06]" : "border-white/10 bg-black/20"}`}
     >
       {images.length > 0 && (
         <div
@@ -489,7 +492,7 @@ function AnnouncementCard({
         <h2 className="mt-2 text-xl font-bold tracking-[-.04em]">
           {announcement.title}
         </h2>
-        <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-400">
+        <p className={`${compact ? "line-clamp-2" : ""} mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-400`}>
           {announcement.content}
         </p>
       </div>
