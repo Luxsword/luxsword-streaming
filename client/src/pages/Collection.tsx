@@ -1478,14 +1478,14 @@ export function PackOpening({
               ref={packFrame}
               title="Ouverture du pack LX"
               srcDoc={exactPackHtml}
-              className="absolute inset-0 h-full w-full max-w-none border-0 bg-transparent"
+              className="fixed inset-0 z-[101] block h-screen w-screen max-w-none border-0 bg-transparent"
               sandbox="allow-scripts"
             />
             {packTemplateReady && (
               <button
                 type="button"
                 onClick={onCollection}
-                className="absolute bottom-5 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-white bg-white px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em] text-black shadow-[0_0_24px_rgba(255,255,255,.35)]"
+                className="absolute bottom-5 left-1/2 z-[102] inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-white bg-white px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em] text-black shadow-[0_0_24px_rgba(255,255,255,.35)]"
               >
                 Voir ma collection
                 <ChevronRight className="h-4 w-4" />
