@@ -20,9 +20,10 @@ describe("Nouveau visuel du pack LX", () => {
     expect(html).toContain("template-pack-top");
     expect(readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8")).toContain(packUrl);
     expect(html).not.toContain("pack-luxsword-dore");
-    expect(html).toContain('aria-label="Faire glisser la main lumineuse de gauche à droite"');
+    expect(html).toContain('aria-label="Tirer la languette du pack de gauche à droite"');
     expect(html).toContain('aria-label="Passer l’animation"');
-    expect(html).toContain("lucide-hand");
+    expect(html).not.toContain("lucide-hand");
+    expect(html).not.toContain("hand-open");
   expect(html).not.toContain("luxsword-red-katana_279770ec.webp");
   });
 

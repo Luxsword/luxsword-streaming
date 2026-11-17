@@ -16,16 +16,14 @@ describe("animation du pack", () => {
     expect(collectionSource).not.toContain('className={`relative mx-auto h-64 w-48 border-2 bg-black transition-transform duration-300 ${theme}`');
   });
 
-  it("utilise une main blanche lumineuse comme poignée d’ouverture", () => {
-    expect(collectionSource).toContain('aria-label="Faire glisser la main lumineuse de gauche à droite"');
-    expect(collectionSource).toContain("<Hand");
+  it("utilise la languette native du modèle sans main superposée", () => {
+    expect(collectionSource).toContain('aria-label="Tirer la languette du pack de gauche à droite"');
+    expect(collectionSource).not.toContain("<Hand");
     expect(collectionSource).not.toContain('luxsword-red-katana_279770ec.webp');
     expect(collectionSource).toContain("template-pack-tab");
-    expect(collectionSource).toContain("hand-closing");
-    expect(collectionSource).toContain("hand-open");
-    expect(collectionSource).toContain("fill-white");
-    expect(collectionSource).toContain("Tire la languette de gauche vers la droite");
-    expect(collectionSource).toContain("Découpe le haut du pack pour faire sortir les cartes");
+    expect(collectionSource).not.toContain("hand-closing");
+    expect(collectionSource).not.toContain("hand-open");
+    expect(collectionSource).toContain("Tire la languette en haut à gauche vers la droite");
   });
 
   it("contient entièrement l’image du pack dans son cadre", () => {
@@ -314,7 +312,7 @@ describe("animation du pack", () => {
   it("conserve la nouvelle animation avec un pack lisible et un bouton Skip", () => {
     expect(collectionSource).toContain('stage: "logo" | "pack" | "charge" | "burst"');
     expect(collectionSource).toContain("Passer l’animation");
-    expect(collectionSource).toContain("Découpe le haut du pack pour faire sortir les cartes");
+    expect(collectionSource).toContain("Tire la languette en haut à gauche vers la droite");
     expect(collectionSource).toContain("template-pack-gap");
     expect(collectionSource).toContain("Récompense disponible");
   });

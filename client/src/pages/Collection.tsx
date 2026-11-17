@@ -5,7 +5,6 @@ import {
   Crown,
   Download,
   Gem,
-  Hand,
   Lock,
   Maximize2,
   Package,
@@ -97,18 +96,6 @@ function pickNothingItem() {
   return nothingItems[Math.floor(Math.random() * nothingItems.length)];
 }
 
-function ClosedFistIcon({ className }: { className: string }) {
-  return (
-    <svg
-      viewBox="0 0 64 64"
-      aria-hidden="true"
-      className={className}
-      fill="currentColor"
-    >
-      <path d="M15 29.5v-5.2c0-2.7 2.1-4.8 4.8-4.8 1.2 0 2.3.4 3.2 1.2v-3.5c0-2.7 2.1-4.8 4.8-4.8 1.5 0 2.8.7 3.7 1.8.8-1.1 2.1-1.8 3.7-1.8 2.7 0 4.8 2.1 4.8 4.8v1.3c.9-.8 2-1.3 3.3-1.3 2.7 0 4.8 2.1 4.8 4.8v15.5c0 9.2-6.9 16.7-16.1 17.3l-6.2.4c-4.6.3-8.9-2.1-11.1-6.2l-5.4-10c-1.2-2.2-.4-5 1.8-6.2 1.5-.8 3.3-.7 4.7.2l1.7 1.1V29.5Zm4.8-5.2c-.7 0-1.3.6-1.3 1.3v13.4l5.2 3.3c1 .6 1.3 1.9.7 2.9-.6 1-1.9 1.3-2.9.7l-6.2-3.9c-.4-.3-.9-.3-1.3 0-.4.2-.5.8-.3 1.2l5.4 10c1.5 2.8 4.4 4.4 7.5 4.2l6.2-.4c7-.5 12.3-6.3 12.3-13.3V22c0-.7-.6-1.3-1.3-1.3s-1.3.6-1.3 1.3v8.1c0 1.2-1 2.2-2.2 2.2s-2.2-1-2.2-2.2V17.2c0-.7-.6-1.3-1.3-1.3s-1.3.6-1.3 1.3v12.9c0 1.2-1 2.2-2.2 2.2s-2.2-1-2.2-2.2V17.2c0-.7-.6-1.3-1.3-1.3s-1.3.6-1.3 1.3v12.9c0 1.2-1 2.2-2.2 2.2s-2.2-1-2.2-2.2v-5.8c0-.7-.6-1.3-1.3-1.3Z" />
-    </svg>
-  );
-}
 
 const watchKey = "luxsword:collection:dragon-ball-xenoverse-seconds";
 const inventoryKey = "luxsword:collection:inventory";
@@ -1539,28 +1526,14 @@ export function PackOpening({
                 onPointerUp={() => {
                   if (pull >= 92) reveal();
                 }}
-                aria-label="Faire glisser la main lumineuse de gauche à droite"
+                aria-label="Tirer la languette du pack de gauche à droite"
               >
-                <Hand
-                  aria-hidden="true"
-                  strokeWidth={1.5}
-                  className={`${pull > 0 ? "hand-closing" : "hand-open"} h-24 w-24 -rotate-12 fill-white text-white drop-shadow-[0_0_30px_rgba(255,255,255,1)]`}
-                />
               </div>
             </div>
             <p className="mt-7 font-mono text-[11px] uppercase tracking-[.24em] text-white">
               {pull >= 92
                 ? "Ouverture…"
-                : "Tire la languette de gauche vers la droite"}
-            </p>
-            <div className="mx-auto mt-4 h-1.5 w-64 overflow-hidden bg-white/10">
-              <div
-                className="h-full bg-white transition-all"
-                style={{ width: `${pull}%` }}
-              />
-            </div>
-            <p className="mt-2 text-xs text-zinc-500">
-              Découpe le haut du pack pour faire sortir les cartes
+                : "Tire la languette en haut à gauche vers la droite"}
             </p>
           </div>
         )}
