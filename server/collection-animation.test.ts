@@ -92,8 +92,8 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain("config.cards.map(card => (");
   });
 
-  it("révèle cinq cartes dans l’interface du modèle", () => {
-    expect(collectionSource).toContain('Array.from({ length: 5 }');
+  it("révèle une seule carte dans l’interface du modèle", () => {
+    expect(collectionSource).toContain('drawnCards = [{ ...drawnPack, nothingItem: null }]');
     expect(collectionSource).toContain('className={`template-cards ${burstClass}`}');
     expect(collectionSource).toContain('template-card-inner');
     expect(collectionSource).toContain('relative text-center');
@@ -312,14 +312,12 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain("srcDoc={exactPackHtml}");
   });
 
-  it("affiche Potion, Haricot Senzu ou Énergie dans la catégorie Rien", () => {
-    expect(collectionSource).toContain('name: "Potion"');
-    expect(collectionSource).toContain('name: "Haricot Senzu"');
-    expect(collectionSource).toContain('name: "Énergie"');
-    expect(collectionSource).toContain('Rien · non collectionnable');
-    expect(collectionSource).toContain("les objets Rien restent visuels uniquement");
-    expect(collectionSource).toContain("nothingItem:");
-    expect(collectionSource).toContain("pickNothingItem()");
+  it("affiche simplement Aucune carte quand le tirage est vide", () => {
+    expect(collectionSource).not.toContain('name: "Potion"');
+    expect(collectionSource).not.toContain('name: "Haricot Senzu"');
+    expect(collectionSource).not.toContain('name: "Énergie"');
+    expect(collectionSource).toContain("Aucune carte");
+    expect(collectionSource).toContain("nothingItem: null");
   });
 
   it("ne sauvegarde jamais l’objet Rien dans l’inventaire", () => {

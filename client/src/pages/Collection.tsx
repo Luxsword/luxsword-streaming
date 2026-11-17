@@ -73,30 +73,6 @@ type NothingItem = {
   description: string;
 };
 
-const nothingItems: NothingItem[] = [
-  {
-    name: "Potion",
-    icon: "✦",
-    accent: "#72d7ff",
-    description: "Objet bonus · non collectionnable",
-  },
-  {
-    name: "Haricot Senzu",
-    icon: "✚",
-    accent: "#9ee36f",
-    description: "Objet bonus · non collectionnable",
-  },
-  {
-    name: "Énergie",
-    icon: "⚡",
-    accent: "#ffd24a",
-    description: "Objet bonus · non collectionnable",
-  },
-];
-function pickNothingItem() {
-  return nothingItems[Math.floor(Math.random() * nothingItems.length)];
-}
-
 
 const watchKey = "luxsword:collection:dragon-ball-xenoverse-seconds";
 const inventoryKey = "luxsword:collection:inventory";
@@ -560,13 +536,6 @@ export default function CollectionPage() {
             nothingItem: null,
           },
         ];
-        while (drawnCards.length < 5) {
-          const extra = roll(config.drops, config.cards, selectedPack);
-          drawnCards.push({
-            ...extra,
-            nothingItem: extra.result === "empty" ? pickNothingItem() : null,
-          });
-        }
         window.localStorage.removeItem(pendingRewardKey);
       } else {
         if (dailyPackCount >= dailyPackLimit) {
@@ -586,14 +555,8 @@ export default function CollectionPage() {
         trpcUtils.twitch.packStatus.setData({ localDate }, cached =>
           cached ? { ...cached, count: claim.count } : cached
         );
-        drawnCards = Array.from({ length: 5 }, () => {
-          const drawnPack = roll(config.drops, config.cards, selectedPack);
-          return {
-            ...drawnPack,
-            nothingItem:
-              drawnPack.result === "empty" ? pickNothingItem() : null,
-          };
-        });
+        const drawnPack = roll(config.drops, config.cards, selectedPack);
+        drawnCards = [{ ...drawnPack, nothingItem: null }];
       }
       for (const drawnCard of drawnCards) {
         if (drawnCard.card && drawnCard.card.rank !== "unique") {
@@ -1465,9 +1428,10 @@ export function PackOpening({
         name: entry.card?.name ?? entry.nothingItem?.name ?? "Rien",
         image: entry.card?.imageUrl ?? "",
         icon: entry.nothingItem?.icon ?? "—",
+        rank: entry.result,
       }))
     );
-    return `${packTemplateHtml}<style>html,body{overflow:hidden!important}body{height:100vh!important}:root{--pw:min(58vw,360px)}.stage{width:100vw!important;max-width:none!important}.front{padding:0!important;background:#050309!important}.front img{width:100%!important;height:100%!important;object-fit:contain!important}.front i{font-size:clamp(42px,10vw,72px)}@media(max-width:600px){:root{--pw:min(62vw,250px)}.stage{width:100vw!important}.card{--mobile-gap:0.48}}@media(min-width:601px){.card{--mobile-gap:0.72}}</style><script>(()=>{const d=${payload};const s=document.getElementById('stage');function r(){document.querySelectorAll('.card').forEach((c,i)=>{const x=d[i]||d[0],f=c.querySelector('.front');if(!f||!x)return;if(x.image){f.innerHTML='<img src="'+x.image+'" alt="">'}else{f.innerHTML='<i>'+x.icon+'</i>';const n=document.createElement('span');n.textContent=x.name;f.appendChild(n)}c.style.setProperty('--x','calc(var(--cw) * '+((i-2)*0.72).toFixed(2)+')');if(innerWidth<=600)c.style.setProperty('--x','calc(var(--cw) * '+((i-2)*0.48).toFixed(2)+')')})}new MutationObserver(()=>{if(s&&s.classList.contains('fan'))parent.postMessage({type:'pack-template-ready'},'*')}).observe(s,{attributes:true,attributeFilter:['class']});parent.postMessage({type:'pack-template-loaded'},'*');setTimeout(r,0)})()</script>`;
+    return `${packTemplateHtml}<style>html,body{overflow:hidden!important;width:100vw!important;height:100vh!important}body{gap:0!important}.stage{width:100vw!important;height:100vh!important;max-width:none!important}.front{padding:0!important;background:#050309!important}.front img{width:100%!important;height:100%!important;object-fit:contain!important}.front i{font-size:clamp(42px,10vw,72px)}@media(max-width:600px){:root{--pw:min(62vw,250px)}}@media(min-width:601px){:root{--pw:min(32vw,390px)}}</style><script>(()=>{const d=${payload};const s=document.getElementById('stage');function r(){const cards=document.getElementById('cards'),first=cards&&cards.querySelector('.card');if(!cards||!first)return;while(cards.querySelectorAll('.card').length<d.length)cards.appendChild(first.cloneNode(true));cards.querySelectorAll('.card').forEach((c,i)=>{const x=d[i]||d[0],f=c.querySelector('.front');if(!f||!x)return;c.className='card '+(x.rank&&x.rank!=='empty'&&x.rank!=='reward'?'r-'+String(x.rank).toLowerCase():'');c.style.setProperty('--x','calc(var(--cw) * '+((i-(d.length-1)/2)*0.72).toFixed(2)+')');c.style.setProperty('--y',Math.abs(i-(d.length-1)/2)*9+'px');c.style.setProperty('--r',(i-(d.length-1)/2)*8+'deg');if(x.image){f.innerHTML='<img src="'+x.image+'" alt="">'}else{f.innerHTML='<i>Aucune<br>carte</i>'}})}new MutationObserver(()=>{if(s&&s.classList.contains('fan'))parent.postMessage({type:'pack-template-ready'},'*')}).observe(s,{attributes:true,attributeFilter:['class']});parent.postMessage({type:'pack-template-loaded'},'*');setTimeout(r,0)})()</script>`;
   }, [revealCards]);
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -1509,19 +1473,19 @@ export function PackOpening({
           </div>
         )}
         {stage === "pack" && (
-          <div className="relative w-full pb-14">
+          <div className="absolute inset-0 w-full">
             <iframe
               ref={packFrame}
               title="Ouverture du pack LX"
               srcDoc={exactPackHtml}
-              className="mx-auto h-[min(82vh,700px)] w-full max-w-[560px] border-0 bg-transparent"
+              className="absolute inset-0 h-full w-full max-w-none border-0 bg-transparent"
               sandbox="allow-scripts"
             />
             {packTemplateReady && (
               <button
                 type="button"
                 onClick={onCollection}
-                className="absolute bottom-1 left-1/2 z-10 translate-y-12 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-white bg-white px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em] text-black shadow-[0_0_24px_rgba(255,255,255,.35)]"
+                className="absolute bottom-5 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-white bg-white px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em] text-black shadow-[0_0_24px_rgba(255,255,255,.35)]"
               >
                 Voir ma collection
                 <ChevronRight className="h-4 w-4" />
@@ -1542,8 +1506,8 @@ export function PackOpening({
                 {result === "reward"
                   ? "Récompense ultime"
                   : result === "empty"
-                    ? "Objet trouvé"
-                    : "Énergie détectée"}
+                    ? "Aucune carte"
+                    : "Carte obtenue"}
               </p>
               <p className="mt-2 text-sm text-zinc-400">Le reveal arrive…</p>
             </div>
