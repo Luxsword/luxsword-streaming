@@ -252,7 +252,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 @media (prefers-reduced-motion: reduce) { .template-pack, .template-pack-tab::after, .template-pack-tab::before { animation: none; transition: none; } }
 
 /* Interface du modèle Ouverture_du_pack_LX : éventail, retournement et zoom des cinq cartes. */
-.template-cards { position: relative; width: min(100vw, 420px); height: calc(var(--card-width) * 1.5 + 40px); margin: 0 auto; perspective: 900px; --card-width: min(18vw, 92px); }
+.template-cards { position: relative; width: min(100vw, 420px); height: calc(var(--card-width) * 1.5 + 40px); margin: 0 auto; perspective: 900px; --card-width: min(30vw, 138px); }
 .template-card { position: absolute; left: 50%; top: 50%; width: var(--card-width); height: calc(var(--card-width) * 1.5); margin: calc(var(--card-width) * -.75) 0 0 calc(var(--card-width) / -2); padding: 0; border: 0; border-radius: 10px; background: transparent; box-shadow: none; color: white; opacity: 0; transform: translateY(25%) scale(.8); transition: transform .9s cubic-bezier(.2,.8,.2,1), opacity .5s; transform-style: preserve-3d; cursor: pointer; pointer-events: auto; }
 .template-cards .template-card { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1.12); }
 .template-card:hover { z-index: 9; transform: translate(var(--x), calc(var(--y) - 14px)) rotate(var(--r)) scale(1.18) !important; }
@@ -271,7 +271,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 .template-card-front .nothing-item-icon { flex: 1; display: grid; place-items: center; font-size: clamp(2rem, 7vw, 4rem); }
 .template-card.legendary .template-card-front, .template-card.epic .template-card-front { animation: template-card-pulse 1.6s infinite; }
 @keyframes template-card-pulse { 50% { box-shadow: 0 0 22px var(--c); } }
-@media (max-width: 520px) { .template-cards { --card-width: min(17vw, 68px); height: calc(var(--card-width) * 1.5 + 34px); } .template-card-front strong { font-size: 6px; } .template-card-front small { font-size: 5px; } }
+@media (max-width: 520px) { .template-cards { --card-width: min(27vw, 112px); height: calc(var(--card-width) * 1.5 + 34px); } .template-card-front strong { font-size: 7px; } .template-card-front small { font-size: 6px; } }
 @media (prefers-reduced-motion: reduce) { .template-card, .template-card-inner, .template-card.legendary .template-card-front, .template-card.epic .template-card-front { animation: none; transition: none; } }
 
 /* Aperçu compact des annonces : le détail reste disponible via le bouton dédié. */

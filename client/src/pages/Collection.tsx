@@ -1394,6 +1394,7 @@ export function PackOpening({
 }) {
   const [pull, setPull] = useState(0);
   const revealScheduled = useRef(false);
+  const dragStartX = useRef<number | null>(null);
   const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set());
   const [zoomIndex, setZoomIndex] = useState<number | null>(null);
   const revealCards = cards?.length
@@ -1469,7 +1470,7 @@ export function PackOpening({
         aria-label="Passer l’animation"
       >
         <SkipForward className="h-3.5 w-3.5" />
-        Passer l’animation
+        Passer l’animation · Skip ⏭
       </button>
       <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)] [background-size:42px_42px]" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,.1),transparent_30%,#050505_78%)]" />
@@ -1510,32 +1511,37 @@ export function PackOpening({
                 className="template-pack-tab"
                 style={{ left: `${pull * 1.55}%`, touchAction: "none" }}
                 onPointerDown={event => {
+                  dragStartX.current = event.clientX;
                   event.currentTarget.setPointerCapture(event.pointerId);
                 }}
                 onPointerMove={event => {
-                  if (event.buttons) {
+                  if (event.buttons && dragStartX.current !== null) {
                     const parent =
                       event.currentTarget.parentElement!.getBoundingClientRect();
                     const next = Math.max(
                       0,
                       Math.min(
                         100,
-                        ((event.clientX - parent.left) / parent.width) * 100
+                        ((event.clientX - dragStartX.current) / (parent.width * 0.75)) * 100
                       )
                     );
                     setPull(next);
-                    if (next >= 92) reveal();
+                    if (next >= 65) reveal();
                   }
                 }}
                 onPointerUp={() => {
-                  if (pull >= 92) reveal();
+                  if (pull >= 65) reveal();
+                  dragStartX.current = null;
+                }}
+                onPointerCancel={() => {
+                  dragStartX.current = null;
                 }}
                 aria-label="Tirer la languette du pack de gauche à droite"
               >
               </div>
             </div>
             <p className="mt-7 font-mono text-[11px] uppercase tracking-[.24em] text-white">
-              {pull >= 92
+              {pull >= 65
                 ? "Ouverture…"
                 : "Tire la languette en haut à gauche vers la droite"}
             </p>
