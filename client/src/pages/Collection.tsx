@@ -1631,7 +1631,7 @@ export function PackOpening({
         {stage === "logo" && (
           <div className="animate-[pulse_900ms_ease-in-out_infinite]">
             <img
-              src="/manus-storage/lx-official-transparent_61ce594e_4f995add.webp"
+              src="/manus-storage/lx-official-transparent_61ce594e.webp"
               alt="Luxsword Streaming"
               className="mx-auto h-28 w-28 object-contain drop-shadow-[0_0_42px_rgba(255,255,255,.45)]"
             />
