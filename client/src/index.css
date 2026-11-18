@@ -290,19 +290,3 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 .home-announcement-card-compact { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .38) transparent; }
 .home-announcement-card-compact::-webkit-scrollbar { width: 6px; }
 .home-announcement-card-compact::-webkit-scrollbar-thumb { background: rgb(255 255 255 / .38); border-radius: 999px; }
-
-/* Composition dédiée aux écrans ultrawide : le contenu reste lisible et l’image conserve son cadrage. */
-@media (min-width: 1920px) {
-  .home-hero > .container {
-    max-width: 1800px;
-    min-height: 680px;
-    grid-template-columns: minmax(0, 1.35fr) minmax(260px, .65fr);
-    padding-inline: 4rem;
-  }
-  .home-hero-wordmark { max-width: 860px; }
-  .home-hero > img { object-position: center 18%; }
-}
-@media (min-width: 2560px) {
-  .home-hero > .container { min-height: 760px; padding-inline: 6rem; }
-  .home-hero-wordmark { max-width: 980px; }
-}

@@ -60,7 +60,7 @@ export default function Home() {
     <div className="mobile-home min-h-screen overflow-x-clip bg-background text-foreground">
       <PublicHeader />
       <main>
-        <section className="home-hero relative isolate overflow-hidden border-b border-white/10">
+        <section className="relative isolate overflow-hidden border-b border-white/10">
           <img
             src="/manus-storage/trois-guerriers-accueil_8bcd2785.webp"
             alt=""
@@ -73,7 +73,7 @@ export default function Home() {
           <div className="pointer-events-none absolute inset-0 -z-10 grid-fade opacity-40" />
           <div className="container relative grid min-h-[440px] items-end gap-10 pb-12 pt-20 md:min-h-[560px] md:grid-cols-[1.2fr_.8fr] md:pb-16 md:pt-28">
             <div>
-              <div className="home-hero-wordmark max-w-[min(100%,720px)]">
+              <div className="max-w-[min(100%,720px)]">
                 <img
                   src="/manus-storage/luxsword-home-wordmark-transparent_3875c7df.webp"
                   alt="Luxsword Streaming"

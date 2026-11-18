@@ -18,7 +18,7 @@ describe("Bouton Accueil", () => {
   it("est le premier onglet de la navigation commune, sans doublon", () => {
     expect(publicNavigation[0]).toEqual({ id: "home", label: "Accueil", href: "/" });
     expect(publicNavigation.filter(item => item.id === "home")).toHaveLength(1);
-    expect(publicNavigation).toHaveLength(9);
+    expect(publicNavigation).toHaveLength(8);
   });
   it("est rendu avec le lien de retour à l’accueil dans l’en-tête", () => {
     expect(homeLink("/rediffusions")).toContain('href="/"');
@@ -30,13 +30,13 @@ describe("Bouton Accueil", () => {
   });
   it("rend tous les onglets en blanc, y compris les onglets non actifs", () => {
     const links = Array.from(nav("/mes-chaines").matchAll(/<a\b[^>]*class="([^"]*)"/g), item => item[1]);
-    expect(links).toHaveLength(9);
+    expect(links).toHaveLength(8);
     expect(links.every(classes => classes.split(" ").includes("text-white"))).toBe(true);
     expect(links.some(classes => classes.includes("text-muted-foreground"))).toBe(false);
   });
   it("rend tous les onglets avec une taille lisible et la graisse Bold", () => {
     const classes = Array.from(nav("/").matchAll(/<a\b[^>]*class="([^"]*)"/g), item => item[1].split(" "));
-    expect(classes).toHaveLength(9);
+    expect(classes).toHaveLength(8);
     expect(classes.every(tokens => tokens.includes("text-sm") && tokens.includes("font-bold"))).toBe(true);
     expect(classes.some(tokens => tokens.includes("text-[10px]"))).toBe(false);
   });
@@ -54,7 +54,7 @@ describe("Bouton Accueil", () => {
   });
   it("garde les onglets sur la même rangée que le logo et la recherche sur ordinateur", () => {
     const css = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
-    const desktop = css.slice(css.indexOf(".public-header-inner {"), css.indexOf(".public-site-header nav a {"));
+    const desktop = css.slice(css.indexOf("@media (min-width: 1024px) {\n  .public-header-inner"), css.indexOf(".public-site-header nav a {"));
     expect(desktop).toContain("minmax(0, max-content)");
     expect(desktop).toContain("grid-column: 2; grid-row: 1");
     expect(desktop).not.toContain("grid-row: 2");

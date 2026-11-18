@@ -6,18 +6,18 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "any",
+  "orientation": "portrait",
   "background_color": "#070707",
   "theme_color": "#070707",
   "icons": [
     {
-      "src": "/manus-storage/luxsword-site-logo-pwa-192_896933b2.png",
+      "src": "/manus-storage/luxsword-logo-inverse_82f1b3b2.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/manus-storage/luxsword-site-logo-pwa-512_18fa2974.png",
+      "src": "/manus-storage/luxsword-logo-inverse_82f1b3b2.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ArrowLeft, Search, Settings2 } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -10,21 +10,7 @@ export default function PublicHeader() {
   const { user } = useAuth();
   const [location, setLocation] = useLocation();
   const [query, setQuery] = useState("");
-  const compactSearchRef = useRef<HTMLInputElement>(null);
-  const desktopSearchRef = useRef<HTMLInputElement>(null);
   const currentPath = location.split("?")[0];
-  useEffect(() => {
-    const focusSearch = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        const target = [desktopSearchRef.current, compactSearchRef.current].find(input => input?.offsetParent !== null);
-        target?.focus();
-        target?.select();
-      }
-    };
-    window.addEventListener("keydown", focusSearch);
-    return () => window.removeEventListener("keydown", focusSearch);
-  }, []);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const term = query.trim();
@@ -80,8 +66,6 @@ export default function PublicHeader() {
               <Search className="mr-2 h-4 w-4 shrink-0 text-zinc-300" />
               <input
                 aria-label="Rechercher sur le site"
-                aria-keyshortcuts="Control+K Meta+K"
-                ref={compactSearchRef}
                 value={query}
                 onChange={event => setQuery(event.target.value)}
                 placeholder="Rechercher"
@@ -130,8 +114,6 @@ export default function PublicHeader() {
               <Search className="mr-2 h-5 w-5 text-zinc-200" />
               <input
                 aria-label="Rechercher sur le site"
-                aria-keyshortcuts="Control+K Meta+K"
-                ref={desktopSearchRef}
                 value={query}
                 onChange={event => setQuery(event.target.value)}
                 placeholder="Rechercher"

@@ -3,14 +3,12 @@ import { Link, useLocation, useSearch } from "wouter";
 import {
   ArrowUpRight,
   Bell,
-  Download,
   CirclePlay,
   Clock3,
   ListVideo,
   Radio,
   Search,
   Sparkles,
-  Smartphone,
 } from "lucide-react";
 import PublicHeader from "@/components/PublicHeader";
 import { SocialChannels } from "@/components/SocialChannels";
@@ -18,7 +16,6 @@ import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
 import { matchesSearch } from "@shared/search";
 import { officialChannels } from "@shared/socialChannels";
-import { ReplayNotificationSettings } from "@/components/ReplayNotifications";
 import {
   formatReplayDate,
   getAnnouncementImages,
@@ -470,61 +467,6 @@ export function ChannelsPage() {
         <p className="mt-8 text-center font-mono text-[10px] uppercase leading-5 tracking-[.12em] text-muted-foreground">
           Lives, vidéos, moments & communauté · Liens officiels
         </p>
-      </section>
-    </PublicPage>
-  );
-}
-
-export function HelpPage() {
-  return (
-    <PublicPage
-      eyebrow="Application"
-      title="Installer Luxsword Streaming"
-      description="Ajoute Luxsword Streaming à ton écran d’accueil pour l’ouvrir comme une application, sans passer par un store."
-    >
-      <section className="mt-9 grid gap-4 md:grid-cols-2">
-        <article className="border border-white/15 bg-white/[.03] p-6">
-          <div className="flex items-center gap-3"><Smartphone className="h-6 w-6" /><h2 className="text-2xl font-bold">iPhone et iPad</h2></div>
-          <ol className="mt-6 space-y-4 text-sm leading-6 text-zinc-300">
-            <li><strong className="text-white">1.</strong> Ouvre luxsword-streaming.com dans Safari.</li>
-            <li><strong className="text-white">2.</strong> Appuie sur le bouton <strong className="text-white">Partager</strong> de Safari.</li>
-            <li><strong className="text-white">3.</strong> Choisis <strong className="text-white">Sur l’écran d’accueil</strong>, puis ajoute l’application.</li>
-          </ol>
-          <p className="mt-5 border-l-2 border-white/40 pl-3 text-xs leading-5 text-zinc-400">L’installation PWA sur iPhone se fait depuis Safari. La première ouverture doit être effectuée avec une connexion internet.</p>
-        </article>
-        <article className="border border-white/15 bg-white/[.03] p-6">
-          <div className="flex items-center gap-3"><Download className="h-6 w-6" /><h2 className="text-2xl font-bold">Android et ordinateur</h2></div>
-          <ol className="mt-6 space-y-4 text-sm leading-6 text-zinc-300">
-            <li><strong className="text-white">1.</strong> Pour installer l’application complète sur PC, ouvre le site dans Chrome ou Edge.</li>
-            <li><strong className="text-white">2.</strong> Appuie sur <strong className="text-white">Installer</strong> dans le bandeau qui apparaît en bas.</li>
-            <li><strong className="text-white">3.</strong> Confirme l’installation. L’icône Luxsword Streaming sera ajoutée à tes applications.</li>
-          </ol>
-          <p className="mt-5 border-l-2 border-white/40 pl-3 text-xs leading-5 text-zinc-400">Si le bandeau n’apparaît pas, ouvre le menu du navigateur puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p>
-          <p className="mt-4 border-l-2 border-fuchsia-300/50 pl-3 text-xs leading-5 text-zinc-300"><strong className="text-white">Ouvrir au démarrage :</strong> dans Chrome ou Edge, ouvre les réglages de l’application installée, puis active l’option d’ouverture au démarrage si elle est proposée. Sur Windows, tu peux aussi placer le raccourci dans les applications de démarrage.</p>
-        </article>
-      </section>
-      <section className="mt-4 border border-fuchsia-300/20 bg-fuchsia-950/15 p-6">
-        <div className="flex items-center gap-3"><Bell className="h-5 w-5 text-fuchsia-200" /><h2 className="text-xl font-bold">Nouvelles rediffusions</h2></div>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-300">Active les notifications pour recevoir une alerte quand une nouvelle rediffusion est publiée. Tu peux les désactiver à tout moment.</p>
-        <div className="mt-5"><ReplayNotificationSettings /></div>
-      </section>
-      <section className="mt-4 border border-white/15 bg-white/[.03] p-6">
-        <div className="flex items-center gap-3"><Smartphone className="h-5 w-5" /><h2 className="text-xl font-bold">Navigateurs compatibles</h2></div>
-        <p className="mt-3 text-sm leading-6 text-zinc-300">Luxsword Streaming fonctionne sur toutes les plateformes avec les navigateurs récents. Le bouton d’installation peut avoir un nom différent selon le navigateur : « Installer », « Ajouter à l’écran d’accueil » ou « Ajouter au Dock ».</p>
-        <div className="mt-5 grid gap-3 text-sm md:grid-cols-3">
-          <div className="border border-white/10 p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[.14em] text-white">PC, Mac et Chromebook</p>
-            <p className="mt-3 leading-6 text-zinc-300"><strong className="text-white">Chrome (Google)</strong> et <strong className="text-white">Edge</strong> proposent l’installation PWA complète. Sur <strong className="text-white">Opera GX</strong>, comme sur Opera et Firefox desktop, le bouton d’installation autonome peut ne pas exister : utilise alors un favori ou un raccourci du site. Sur <strong className="text-white">Safari macOS Sonoma ou plus récent</strong>, utilise « Fichier &gt; Ajouter au Dock ».</p>
-          </div>
-          <div className="border border-white/10 p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[.14em] text-white">Android</p>
-            <p className="mt-3 leading-6 text-zinc-300"><strong className="text-white">Chrome (Google)</strong>, <strong className="text-white">Edge</strong>, <strong className="text-white">Opera</strong>, <strong className="text-white">Opera GX</strong> et <strong className="text-white">Firefox</strong> permettent d’ouvrir le site sur Android ; selon le navigateur, le menu propose « Installer » ou « Ajouter à l’écran d’accueil ».</p>
-          </div>
-          <div className="border border-white/10 p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[.14em] text-white">iPhone et iPad · Safari ou Chrome</p>
-            <p className="mt-3 leading-6 text-zinc-300"><strong className="text-white">Safari</strong> : ouvre le menu Partager, choisis « Sur l’écran d’accueil », puis active « Ouvrir comme une app » si l’option apparaît. Avec <strong className="text-white">Chrome pour iPhone/iPad</strong> : ouvre le menu Partager à droite de la barre d’adresse, choisis « Ajouter à l’écran d’accueil », modifie le nom si besoin, puis appuie sur « Ajouter ».</p>
-          </div>
-        </div>
       </section>
     </PublicPage>
   );

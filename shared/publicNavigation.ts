@@ -7,7 +7,6 @@ export const publicNavigation = [
   { id: "collection", label: "Collection", href: "/collection" },
   { id: "channels", label: "Mes chaînes", href: "/mes-chaines" },
   { id: "community", label: "Communauté", href: "/communaute" },
-  { id: "help", label: "Aide", href: "/aide" },
 ] as const;
 
 export type PublicNavigationItem = (typeof publicNavigation)[number];
