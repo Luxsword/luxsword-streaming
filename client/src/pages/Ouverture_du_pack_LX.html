@@ -33,6 +33,16 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 #veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:20}
 #fx{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:25}
 #fl{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:45}
+/* ===== Chargement (invocation) entre l'ouverture du pack et le reveal ===== */
+.ld{position:fixed;z-index:35;width:170px;height:170px;margin:-85px 0 0 -85px;opacity:0;transition:opacity .4s;pointer-events:none;display:grid;place-items:center;--lc:#38c6ff}
+.ld.on{opacity:1}
+.ld svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ldt{fill:none;stroke:#ffffff22;stroke-width:4}
+.ldp{fill:none;stroke:var(--lc);stroke-width:5;stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:440;filter:drop-shadow(0 0 6px var(--lc))}
+.ldo{position:absolute;width:56px;height:56px;border-radius:50%;scale:var(--s,1);background:radial-gradient(circle at 40% 35%,#fff,#fff 22%,var(--lc) 68%,transparent 72%);box-shadow:0 0 30px 10px var(--lc);animation:orb .5s ease-in-out infinite}
+.ld b{position:absolute;left:50%;top:calc(100% + 16px);transform:translateX(-50%);white-space:nowrap;font-size:13px;letter-spacing:.45em;text-indent:.45em;color:#fff;text-shadow:0 0 10px var(--lc)}
+.ld i{position:absolute;left:50%;top:calc(100% + 40px);transform:translateX(-50%);font-style:normal;font-size:12px;opacity:.75}
+.fan .card:not(.flipped) .back{animation:wait 1.4s ease-in-out infinite}
 .rk{position:fixed;z-index:35;font-weight:900;font-style:italic;line-height:1;pointer-events:none;opacity:0;transform:translate(-50%,-100%);color:var(--c);text-shadow:0 0 18px var(--c),0 0 40px var(--c),0 4px 0 #0008;white-space:nowrap}
 .rk-s{background:linear-gradient(90deg,#ff3d3d,#ffd24a,#4aff7a,#38c6ff,#c46bff,#ff3d3d);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 16px #fff) drop-shadow(0 0 30px #c46bff);animation:rbw 1.6s linear infinite}
 /* ===== Ambiance permanente de la carte une fois révélée ===== */
@@ -80,6 +90,7 @@ p{margin:0;font-size:13px;opacity:.7;min-height:1.2em;text-align:center}
 @keyframes flash{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
 @keyframes pulse{50%{box-shadow:0 0 22px var(--c)}}
 @keyframes sp{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes wait{50%{box-shadow:0 0 28px 4px #00e5ffcc}}
 @keyframes gE{50%{box-shadow:0 0 8px var(--c)}}
 @keyframes gD{50%{box-shadow:0 0 16px var(--c)}}
 @keyframes gB{50%{box-shadow:0 0 26px 2px var(--c)}}
@@ -95,6 +106,7 @@ p{margin:0;font-size:13px;opacity:.7;min-height:1.2em;text-align:center}
 @media (prefers-reduced-motion:reduce){.pack{animation:none}.front,.front::before,.front::after,.front s,.front i{animation:none!important}}
 </style></head><body>
 <div id="veil"></div><canvas id="fx"></canvas><div id="fl"></div><div class="rk" id="rk"></div>
+<div class="ld" id="ld"><svg viewBox="0 0 160 160"><circle class="ldt" cx="80" cy="80" r="70"/><circle class="ldp" id="ldp" cx="80" cy="80" r="70"/></svg><div class="ldo"></div><b>INVOCATION</b><i id="ldn">0%</i></div>
 <div class="stage" id="stage">
 <div class="cards" id="cards"></div>
 <div class="pack" id="pack"><div class="piece body"></div><div class="piece top"></div><div class="gap"></div><div class="tab" id="tab"></div></div>
@@ -140,11 +152,11 @@ let tm=[];
 function finish(q){done=true;st.classList.add("done");topP.style.transform="";st.classList.add("open");
 if(q){st.classList.add("rise","gone","fan");msg.textContent="";startReveal(500);return}
 boom();pack.classList.add("glow");st.classList.add("go");sparks();msg.textContent="Ouverture !";
-tm.push(setTimeout(()=>st.classList.add("rise"),300));
-tm.push(setTimeout(()=>{st.classList.add("gone","fan");msg.textContent="";startReveal(800)},1400))}
+tm.push(setTimeout(()=>{st.classList.add("gone");startLoad()},1100))}
 $("skip").onclick=()=>{if(!done){drag=false;try{A()}catch(e){}finish(true)}
+else if(ldOn){endLoad(true)}
 else if(!st.classList.contains("fan")){tm.forEach(clearTimeout);tm=[];st.classList.remove("go");st.classList.add("rise","gone","fan");pack.classList.remove("glow");startReveal(500)}
-else if(fxBusy){skipFx()}else{$("skip").hidden=true}};
+else if(fxBusy){skipFx()}else if(!cs.firstChild.classList.contains("flipped")){revealCard(cs.firstChild)}else{$("skip").hidden=true}};
 function reset(){stopFx();tm.forEach(clearTimeout);tm=[];$("skip").hidden=false;st.className="stage";pack.classList.remove("glow","dragging");done=false;setP(0);build();$("all").hidden=true;msg.textContent="Tire la languette en haut à gauche vers la droite"}
 
 $("all").onclick=reset;
@@ -202,11 +214,11 @@ function frame(now){if(!fxLive)return;const dt=Math.max(.2,Math.min(3,(now-last)
   else{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.985,dt);p.vy=p.vy*Math.pow(.985,dt)+.03*dt;p.life-=p.dec*dt;cx.fillStyle=col(Math.max(0,p.life),p.i);cx.beginPath();cx.arc(p.x,p.y,Math.max(.1,p.s*p.life),0,6.283);cx.fill()}});
  ps=ps.filter(p=>p.life>0);
  raf=requestAnimationFrame(frame)}
-function final(){fxBusy=false;const c=cs.firstChild;if(c)c.classList.add("fin");veil.style.transition="opacity 1.2s";veil.style.opacity=0;msg.textContent=(cfg?cfg.lab+" · ":"")+"touche la carte pour l’agrandir";$("all").hidden=true;$("skip").hidden=false}
-function stopFx(){fxLive=false;burst=false;fxBusy=false;cancelAnimationFrame(raf);cx.clearRect(0,0,W,H);ps=[];rg=[];bt=[];veil.style.transition="opacity .3s";veil.style.opacity=0;rk.getAnimations().forEach(a=>a.cancel());rk.style.opacity=0;document.body.getAnimations().forEach(a=>a.cancel());fl.getAnimations().forEach(a=>a.cancel())}
+function final(){fxBusy=false;const c=cs.firstChild;if(c)c.classList.add("fin");veil.style.transition="opacity 1.2s";veil.style.opacity=0;msg.textContent=(cfg?cfg.lab+" · ":"")+"touche la carte pour l’agrandir";$("all").hidden=true;$("skip").hidden=true;parent.postMessage({type:"pack-template-revealed"},"*")}
+function stopFx(){ldOn=false;ld.classList.remove("on");fxLive=false;burst=false;fxBusy=false;cancelAnimationFrame(raf);cx.clearRect(0,0,W,H);ps=[];rg=[];bt=[];veil.style.transition="opacity .3s";veil.style.opacity=0;rk.getAnimations().forEach(a=>a.cancel());rk.style.opacity=0;document.body.getAnimations().forEach(a=>a.cancel());fl.getAnimations().forEach(a=>a.cancel())}
 function skipFx(){tm.forEach(clearTimeout);tm=[];stopFx();if(cfg)showLetter(false);final()}
-function revealCard(c){if(fxBusy)return;c.classList.add("flipped");try{noise(.15,2500,900,.2)}catch(e){}tm.push(setTimeout(()=>summon(c),850))}
-function startReveal(d){tm.push(setTimeout(()=>revealCard(cs.firstChild),d))}
+function revealCard(c){if(fxBusy)return;fxBusy=true;c.classList.add("flipped");try{noise(.15,2500,900,.2)}catch(e){}tm.push(setTimeout(()=>summon(c),850))}
+function startReveal(){msg.textContent="Touche la carte pour la retourner"}
 function summon(c){const k=[...c.classList].find(x=>/^r-[a-z]$/.test(x));if(!k){cfg=null;final();return}
  rkey=k.slice(2);cfg=R[rkey];rgb=hex(T.find(t=>t.k===k).c);
  const r=c.getBoundingClientRect();ox=r.left+r.width/2;oy=r.top+r.height/2;cwd=r.width;chd=r.height;
@@ -214,6 +226,31 @@ function summon(c){const k=[...c.classList].find(x=>/^r-[a-z]$/.test(x));if(!k){
  veil.style.transition="opacity .5s";veil.style.opacity=cfg.dim;
  if(cfg.ch){try{tone(110,1300,cfg.ch/1000,.1,"sawtooth");if(rkey==="s")tone(55,700,cfg.ch/1000,.25,"sine")}catch(e){}}
  t0=performance.now();last=t0;raf=requestAnimationFrame(frame)}
+
+/* ================= CHARGEMENT / INVOCATION (style DB Legends) ================= */
+const ld=$("ld"),ldp=$("ldp"),ldn=$("ldn");let ldOn=false,lt0=0,ldk="",ldh=0,sh1=0,sh2=0;const LD=3200;
+const prog=k=>k<.55?k/.55*.6:k<.7?.6+(k-.55)*.1:.615+(k-.7)/.3*.385;
+function startLoad(){ldOn=true;ldh=sh1=sh2=0;msg.textContent="";const r=st.getBoundingClientRect();ox=r.left+r.width/2;oy=r.top+r.height/2;cwd=140;chd=210;rkey="";rgb=[56,198,255];ps=[];rg=[];bt=[];
+ const c=cs.firstChild,k=c&&[...c.classList].find(x=>/^r-[a-z]$/.test(x));ldk=k?k.slice(2):"";
+ ld.style.left=ox+"px";ld.style.top=oy+"px";ld.style.setProperty("--lc","#38c6ff");ld.style.setProperty("--s",1);ldp.style.strokeDashoffset=440;ld.classList.add("on");
+ veil.style.transition="opacity .6s";veil.style.opacity=.55;
+ try{tone(80,1500,LD/1000,.11,"sawtooth");tone(40,300,LD/1000,.2,"sine")}catch(e){}
+ lt0=performance.now();last=lt0;raf=requestAnimationFrame(lframe)}
+function lframe(now){if(!ldOn)return;const t=Math.max(0,now-lt0),k=Math.min(1,t/LD),e=prog(k),dt=Math.max(.2,Math.min(3,(now-last)/16.67));last=now;
+ cx.clearRect(0,0,W,H);cx.globalCompositeOperation="lighter";
+ for(let j=0;j<1+Math.floor(e*4);j++)if(Math.random()<.8)spawnIn();
+ const fk=k>.55&&k<.7?(.5+Math.random()*.5):1;
+ glow((40+e*130+Math.sin(t/90)*8*e)*fk,.2+e*.55);
+ ps.forEach(p=>{p.x+=(ox-p.x)*.06*dt;p.y+=(oy-p.y)*.06*dt;p.life-=.012*dt;if(Math.hypot(ox-p.x,oy-p.y)<12)p.life=0;cx.fillStyle=col(.9,p.i);cx.beginPath();cx.arc(p.x,p.y,p.s,0,6.283);cx.fill()});ps=ps.filter(p=>p.life>0);
+ for(let a=0;a<3;a++){const o=t/400*(a%2?-1:1)+a*2;cx.strokeStyle=col(.1+.5*e,a);cx.lineWidth=2+e*2;cx.beginPath();cx.arc(ox,oy,95+a*18,o,o+1.2);cx.stroke()}
+ ldp.style.strokeDashoffset=440*(1-e);ldn.textContent=Math.round(e*100)+"%";ld.style.setProperty("--s",1+e*1.8);
+ if(k>.72&&!ldh){ldh=1;if(ldk==="s"){rkey="s";ld.style.setProperty("--lc","#ff4df0")}else if(ldk==="b"||ldk==="a"){const tc=T.find(x=>x.k==="r-"+ldk).c;rgb=hex(tc);ld.style.setProperty("--lc",tc)}}
+ if(k>.6&&!sh1){sh1=1;shake(3,500)}if(k>.85&&!sh2){sh2=1;shake(7,700)}
+ if(k>=1){endLoad();return}
+ raf=requestAnimationFrame(lframe)}
+function endLoad(quick){ldOn=false;cancelAnimationFrame(raf);cx.clearRect(0,0,W,H);ps=[];ld.classList.remove("on");rkey="";
+ if(!quick){fl.style.background="#fff";fl.animate([{opacity:.9},{opacity:0}],{duration:700,easing:"ease-out"});try{noise(.4,1000,6000,.3)}catch(e){}}
+ st.classList.add("rise","fan");startReveal(quick?200:450)}
 
 build();
 </script></body></html>

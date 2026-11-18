@@ -1361,6 +1361,7 @@ export function PackOpening({
   const dragStartX = useRef<number | null>(null);
   const packFrame = useRef<HTMLIFrameElement>(null);
   const [packTemplateReady, setPackTemplateReady] = useState(false);
+  const [packRevealed, setPackRevealed] = useState(false);
   const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set());
   const [zoomIndex, setZoomIndex] = useState<number | null>(null);
   const revealCards = cards?.length
@@ -1431,11 +1432,20 @@ export function PackOpening({
         rank: entry.result,
       }))
     );
-    return `${packTemplateHtml}<style>html,body{overflow:hidden!important;width:100vw!important;height:100vh!important}body{gap:0!important}.stage{width:100vw!important;height:100vh!important;max-width:none!important}.front{padding:0!important;background:#050309!important}.front img{width:100%!important;height:100%!important;object-fit:contain!important}.front i{font-size:clamp(42px,10vw,72px)}@media(max-width:600px){:root{--pw:min(62vw,250px)}}@media(min-width:601px){:root{--pw:min(32vw,390px)}}</style><script>(()=>{const d=${payload};const s=document.getElementById('stage');function r(){const cards=document.getElementById('cards'),first=cards&&cards.querySelector('.card');if(!cards||!first)return;while(cards.querySelectorAll('.card').length<d.length)cards.appendChild(first.cloneNode(true));cards.querySelectorAll('.card').forEach((c,i)=>{const x=d[i]||d[0],f=c.querySelector('.front');if(!f||!x)return;c.className='card '+(x.rank&&x.rank!=='empty'&&x.rank!=='reward'?'r-'+String(x.rank).toLowerCase():'');c.style.setProperty('--x','calc(var(--cw) * '+((i-(d.length-1)/2)*0.72).toFixed(2)+')');c.style.setProperty('--y',Math.abs(i-(d.length-1)/2)*9+'px');c.style.setProperty('--r',(i-(d.length-1)/2)*8+'deg');if(x.image){f.innerHTML='<img src="'+x.image+'" alt="">'}else{f.innerHTML='<i>Aucune<br>carte</i>'}})}new MutationObserver(()=>{if(s&&s.classList.contains('fan'))parent.postMessage({type:'pack-template-ready'},'*')}).observe(s,{attributes:true,attributeFilter:['class']});parent.postMessage({type:'pack-template-loaded'},'*');setTimeout(r,0)})()</script>`;
+    return `${packTemplateHtml}<style>html,body{overflow:hidden!important;width:100vw!important;height:100vh!important}body{gap:0!important}.stage{width:100vw!important;height:100vh!important;max-width:none!important}.front{padding:0!important;background:#050309!important}.front img{width:100%!important;height:100%!important;object-fit:contain!important}.front i{font-size:clamp(42px,10vw,72px)}@media(max-width:600px){:root{--pw:min(62vw,250px)}}@media(min-width:601px){:root{--pw:min(32vw,390px)}}</style><script>(()=>{const d=${payload};const s=document.getElementById('stage');function r(){const cards=document.getElementById('cards'),first=cards&&cards.querySelector('.card');if(!cards||!first)return;while(cards.querySelectorAll('.card').length<d.length)cards.appendChild(first.cloneNode(true));cards.querySelectorAll('.card').forEach((c,i)=>{const x=d[i]||d[0],f=c.querySelector('.front');if(!f||!x)return;c.className='card '+(x.rank&&x.rank!=='empty'&&x.rank!=='reward'?'r-'+String(x.rank).toLowerCase():'');c.style.setProperty('--x','calc(var(--cw) * '+((i-(d.length-1)/2)*0.72).toFixed(2)+')');c.style.setProperty('--y',Math.abs(i-(d.length-1)/2)*9+'px');c.style.setProperty('--r',(i-(d.length-1)/2)*8+'deg');if(x.image){f.innerHTML='<s></s><b>LX</b><img src="'+x.image+'" alt="">'}else{f.innerHTML='<s></s><b>LX</b><i style="font-size:17px;font-weight:700;line-height:1.25;filter:none;color:#9ca3af">Aucune<br>carte</i><span></span>'}})}new MutationObserver(()=>{if(s&&s.classList.contains('fan'))parent.postMessage({type:'pack-template-ready'},'*')}).observe(s,{attributes:true,attributeFilter:['class']});parent.postMessage({type:'pack-template-loaded'},'*');setTimeout(r,0)})()</script>`;
   }, [revealCards]);
   useEffect(() => {
+    setPackTemplateReady(false);
+    setPackRevealed(false);
+  }, [exactPackHtml]);
+  useEffect(() => {
     const onMessage = (event: MessageEvent) => {
-      if (event.source === packFrame.current?.contentWindow && event.data?.type === "pack-template-ready") setPackTemplateReady(true);
+      if (event.source !== packFrame.current?.contentWindow) return;
+      if (event.data?.type === "pack-template-ready") setPackTemplateReady(true);
+      if (event.data?.type === "pack-template-revealed") {
+        setPackRevealed(true);
+        setPackTemplateReady(true);
+      }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -1481,7 +1491,7 @@ export function PackOpening({
               className="fixed inset-0 z-[101] block h-screen w-screen max-w-none border-0 bg-transparent"
               sandbox="allow-scripts"
             />
-            {packTemplateReady && (
+            {packTemplateReady && packRevealed && (
               <button
                 type="button"
                 onClick={onCollection}
