@@ -94,6 +94,14 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain("config.cards.map(card => (");
   });
 
+  it("permet de choisir entre cartes authentiques et affichage par rang", () => {
+    expect(collectionSource).toContain('type CardDisplayMode = "authentic" | "rank"');
+    expect(collectionSource).toContain("Cartes authentiques");
+    expect(collectionSource).toContain("Afficher par rang");
+    expect(collectionSource).toContain('luxsword:collection:card-display-mode');
+    expect(collectionSource).toContain("rankBorderTone[card.rank]");
+  });
+
   it("révèle une seule carte dans l’interface du modèle", () => {
     expect(collectionSource).toContain('drawnCards = [{ ...drawnPack, nothingItem: null }]');
     expect(collectionSource).toContain('className={`template-cards ${burstClass}`}');

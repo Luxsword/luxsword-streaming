@@ -174,6 +174,16 @@ const rankTone: Record<string, string> = {
   S: "text-fuchsia-200",
   unique: "text-amber-200",
 };
+const rankBorderTone: Record<string, string> = {
+  E: "border-zinc-300/80 shadow-[0_0_18px_rgba(212,212,216,.22)]",
+  D: "border-sky-300/80 shadow-[0_0_18px_rgba(125,211,252,.28)]",
+  C: "border-emerald-300/80 shadow-[0_0_18px_rgba(110,231,183,.26)]",
+  B: "border-amber-200/90 shadow-[0_0_18px_rgba(253,230,138,.3)]",
+  A: "border-orange-300/90 shadow-[0_0_18px_rgba(253,186,116,.32)]",
+  S: "border-fuchsia-200/90 shadow-[0_0_18px_rgba(245,208,254,.38)]",
+  unique: "border-amber-200/90 shadow-[0_0_22px_rgba(253,230,138,.38)]",
+};
+type CardDisplayMode = "authentic" | "rank";
 function rankLabel(rank: DisplayCard["rank"]) {
   return rank === "unique" ? "Unique" : rank;
 }
@@ -1042,6 +1052,7 @@ export function CollectionAlbum({
   onClose: () => void;
   onOpenCard: (card: DisplayCard) => void;
 }) {
+  const [displayMode, setDisplayMode] = useState<CardDisplayMode>("authentic");
   const [tomeId, setTomeId] = useState(config.tomes[0]?.id ?? "");
   const tome = config.tomes.find(item => item.id === tomeId) ?? config.tomes[0];
   const cards = useMemo(() => {
@@ -1064,12 +1075,29 @@ export function CollectionAlbum({
   const rewardCard = reward && rewardCount > 0 ? reward : null;
 
   useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("luxsword:collection:card-display-mode");
+      if (saved === "authentic" || saved === "rank") setDisplayMode(saved);
+    } catch {
+      /* Le choix visuel reste disponible même si le stockage est bloqué. */
+    }
+  }, []);
+  useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = previousOverflow;
     };
   }, []);
+
+  const selectDisplayMode = (mode: CardDisplayMode) => {
+    setDisplayMode(mode);
+    try {
+      window.localStorage.setItem("luxsword:collection:card-display-mode", mode);
+    } catch {
+      /* Le choix visuel reste valable pour la session courante. */
+    }
+  };
 
   return (
     <div
@@ -1159,6 +1187,25 @@ export function CollectionAlbum({
                   style={{ width: `${progress.percent}%` }}
                 />
               </div>
+              <div className="mt-4 flex flex-wrap items-center gap-2" aria-label="Style d’affichage des cartes">
+                <span className="font-mono text-[9px] uppercase tracking-[.12em] text-zinc-400">Affichage</span>
+                <button
+                  type="button"
+                  onClick={() => selectDisplayMode("authentic")}
+                  aria-pressed={displayMode === "authentic"}
+                  className={`min-h-9 border px-3 py-2 font-mono text-[9px] uppercase tracking-[.1em] transition ${displayMode === "authentic" ? "border-white bg-white text-black" : "border-white/25 bg-black/30 text-white hover:border-white/60"}`}
+                >
+                  Cartes authentiques
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectDisplayMode("rank")}
+                  aria-pressed={displayMode === "rank"}
+                  className={`min-h-9 border px-3 py-2 font-mono text-[9px] uppercase tracking-[.1em] transition ${displayMode === "rank" ? "border-white bg-white text-black" : "border-white/25 bg-black/30 text-white hover:border-white/60"}`}
+                >
+                  Afficher par rang
+                </button>
+              </div>
               {reward && !rewardCard && (
                 <p className="mt-3 text-xs leading-5 text-amber-100/80">
                   {tomeComplete
@@ -1180,6 +1227,7 @@ export function CollectionAlbum({
                   key={rewardCard.id}
                   card={rewardCard}
                   count={rewardCount}
+                  displayMode={displayMode}
                   onOpen={() => onOpenCard(rewardCard)}
                 />
               )}
@@ -1188,6 +1236,7 @@ export function CollectionAlbum({
                   key={keyFor(card)}
                   card={card}
                   count={getInventoryCount(inventory, card) ?? 0}
+                  displayMode={displayMode}
                   onOpen={() => onOpenCard(card)}
                 />
               ))}
@@ -1209,12 +1258,15 @@ export function CollectionAlbum({
 function ImageSlot({
   card,
   count,
+  displayMode,
   onOpen,
 }: {
   card: DisplayCard;
   count: number;
+  displayMode?: CardDisplayMode;
   onOpen: () => void;
 }) {
+  const activeDisplayMode = displayMode ?? "authentic";
   if (!count)
     return (
       <div className="grid aspect-[2/3] w-full max-w-[220px] place-items-center border border-dashed border-white/25 bg-black/55 p-3 text-center sm:p-4">
@@ -1247,7 +1299,7 @@ function ImageSlot({
       type="button"
       onClick={onOpen}
       aria-label={`Ouvrir ${card.name}, rang ${rankLabel(card.rank)}, ${count} exemplaire${count > 1 ? "s" : ""}`}
-      className="group relative flex aspect-[2/3] w-full max-w-[220px] flex-col overflow-hidden border border-white/25 bg-black/70 text-left transition hover:border-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+      className={`group relative flex aspect-[2/3] w-full max-w-[220px] flex-col overflow-hidden bg-black/70 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${activeDisplayMode === "rank" ? rankBorderTone[card.rank] : "border border-white/25 hover:border-white/60"}`}
     >
       <div className="flex min-h-0 flex-1 items-center justify-center p-2">
         <img
@@ -1258,11 +1310,7 @@ function ImageSlot({
         />
       </div>
       <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/10 bg-black/75 px-2 py-2 sm:px-3">
-        <span
-          className={`font-mono text-[9px] uppercase tracking-[.1em] ${rankTone[card.rank]}`}
-        >
-          Rang {rankLabel(card.rank)}
-        </span>
+        {activeDisplayMode === "rank" ? <span className={`font-mono text-[9px] uppercase tracking-[.1em] ${rankTone[card.rank]}`}>Rang {rankLabel(card.rank)}</span> : <span className="font-mono text-[9px] uppercase tracking-[.1em] text-zinc-400">Authentique</span>}
         <span className="font-mono text-xs font-bold text-white">×{count}</span>
       </div>
       <span className="absolute right-2 top-2 inline-flex items-center gap-1 border border-white/50 bg-black/70 px-2 py-1 font-mono text-[8px] uppercase tracking-[.1em] text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
