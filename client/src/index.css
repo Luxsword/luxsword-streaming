@@ -112,13 +112,19 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   .public-header-actions { display: flex; grid-column: 3; grid-row: 1; align-items: center; justify-content: flex-end; gap: .75rem; }
 }
 @media (min-width: 1024px) and (max-width: 1439px) {
-  .public-site-header .public-header-nav > a { font-size: 1.08rem; }
-  .public-header-inner:has(.public-header-actions > a) .public-header-nav > a { font-size: 1rem; }
+  .public-header-inner { grid-template-columns: max-content minmax(0, 1fr) max-content; column-gap: .35rem; }
+  .public-header-nav { justify-content: center; gap: clamp(.08rem, .35vw, .35rem); overflow: visible; flex-wrap: wrap; row-gap: 0; }
+  .public-site-header .public-header-nav > a { min-height: 48px; padding-inline: .18rem; font-size: clamp(.7rem, .95vw, .86rem); letter-spacing: .01em; }
+  .public-header-inner:has(.public-header-actions > a) .public-site-header .public-header-nav > a { font-size: clamp(.67rem, .88vw, .8rem); }
+  .public-header-actions { gap: .3rem; }
+  .public-header-actions > form { max-width: 9rem; }
+  .public-header-actions > form input { width: 5.2rem; }
 }
 @media (min-width: 1024px) and (max-width: 1199px) {
-  .public-header-nav { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .4) transparent; }
-  .public-header-nav::-webkit-scrollbar { display: block; height: 3px; }
-  .public-header-nav::-webkit-scrollbar-thumb { background: rgb(255 255 255 / .4); }
+  .public-header-inner { min-height: 72px; }
+  .public-header-nav { gap: 0; }
+  .public-site-header .public-header-nav > a { min-height: 42px; font-size: clamp(.62rem, .82vw, .74rem); }
+  .public-header-inner:has(.public-header-actions > a) .public-site-header .public-header-nav > a { font-size: clamp(.59rem, .76vw, .7rem); }
 }
 @media (min-width: 1440px) {
   .public-header-inner { --public-header-side: 180px; column-gap: .75rem; }

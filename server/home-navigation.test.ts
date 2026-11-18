@@ -52,14 +52,17 @@ describe("Bouton Accueil", () => {
     expect(html).toContain('placeholder:text-zinc-300');
     expect(html).toContain('aria-label="Ouvrir les onglets"');
   });
-  it("garde les onglets sur la même rangée que le logo et la recherche sur ordinateur", () => {
+  it("garde les onglets visibles dans la barre sur ordinateur et fenêtre réduite", () => {
     const css = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
     const desktop = css.slice(css.indexOf("@media (min-width: 1024px) {\n  .public-header-inner"), css.indexOf(".public-site-header nav a {"));
+    const reduced = css.slice(css.indexOf("@media (min-width: 1024px) and (max-width: 1439px)"), css.indexOf("@media (min-width: 1024px) and (max-width: 1199px)"));
     expect(desktop).toContain("minmax(0, max-content)");
     expect(desktop).toContain("grid-column: 2; grid-row: 1");
     expect(desktop).not.toContain("grid-row: 2");
-    expect(desktop).toContain("overflow-x: auto");
-    expect(desktop).toContain("flex-wrap: nowrap");
+    expect(reduced).toContain("overflow: visible");
+    expect(reduced).toContain("flex-wrap: wrap");
+    expect(reduced).toContain("grid-template-columns: max-content minmax(0, 1fr) max-content");
+    expect(reduced).toContain("font-size: clamp(.7rem, .95vw, .86rem)");
     expect(css).toContain('font-family: "Dubai Medium"');
     expect(css).toContain("Dubai-Medium_90e3acfc.woff2");
   });
