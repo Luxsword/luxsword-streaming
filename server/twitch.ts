@@ -29,8 +29,18 @@ function redirectToOAuthOrigin(req: Request, res: Response, flow: "admin" | "use
   // réellement le host public via x-forwarded-host, on continue de le respecter.
   const requestHost = String(req.get("host") ?? "").split(",")[0].trim().toLowerCase();
   const forwardedHost = String(req.headers["x-forwarded-host"] ?? "").split(",")[0].trim().toLowerCase();
-  const host = requestHost === callback.host.toLowerCase() ? requestHost : forwardedHost || requestHost;
-  if (host === callback.host.toLowerCase() && requestProtocol(req) === callback.protocol.slice(0, -1)) return false;
+  const callbackHost = callback.host.toLowerCase();
+  const publicHosts = new Set([
+    "luxsword-streaming.com",
+    "www.luxsword-streaming.com",
+    "luxsword-streaming.manus.space",
+    "redifsstream-kybswqud.manus.space",
+  ]);
+  const publicHost = forwardedHost || requestHost;
+  if ((requestHost === callbackHost || forwardedHost === callbackHost) && requestProtocol(req) === callback.protocol.slice(0, -1)) return false;
+  // Un proxy peut fournir un host interne : il ne faut alors jamais le
+  // rediriger vers lui-même. Seuls les domaines publics connus sont déplacés.
+  if (!publicHosts.has(publicHost)) return false;
   // Keep the registered callback URI and host-only cookies. Mint the browser nonce
   // only after reaching its origin; never share cookies across *.manus.space or
   // take a return URL from the request. Admin authorization is checked again there.
