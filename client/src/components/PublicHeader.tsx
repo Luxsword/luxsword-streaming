@@ -117,7 +117,7 @@ export default function PublicHeader() {
                 value={query}
                 onChange={event => setQuery(event.target.value)}
                 placeholder="Rechercher"
-                className="w-32 bg-transparent font-mono text-[12px] uppercase tracking-[.08em] text-white outline-none placeholder:text-zinc-600 xl:w-32"
+                className="w-32 bg-transparent font-mono text-[12px] uppercase tracking-[.08em] text-white outline-none placeholder:text-zinc-300 xl:w-32"
               />
               <button
                 type="submit"

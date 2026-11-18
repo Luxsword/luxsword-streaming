@@ -49,7 +49,7 @@ describe("Bouton Accueil", () => {
     expect(html).toContain('border border-white/35 bg-white/[.055] px-3 pr-14');
     expect(html).toContain('border border-white/15 bg-black/30 px-2');
     expect(html).toContain('placeholder:text-zinc-400');
-    expect(html).toContain('placeholder:text-zinc-600');
+    expect(html).toContain('placeholder:text-zinc-300');
     expect(html).toContain('aria-label="Ouvrir les onglets"');
   });
   it("garde les onglets sur la même rangée que le logo et la recherche sur ordinateur", () => {
