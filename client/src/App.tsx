@@ -6,6 +6,7 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import LoadingLogo from "./components/LoadingLogo";
+import InstallAppPrompt from "./components/InstallAppPrompt";
 import Home from "./pages/Home";
 
 const Admin = lazy(() => import("./pages/Admin"));
@@ -69,6 +70,7 @@ function App() {
       <ThemeProvider defaultTheme="dark">
         <TooltipProvider>
           <Toaster />
+          <InstallAppPrompt />
           <Router />
         </TooltipProvider>
       </ThemeProvider>
