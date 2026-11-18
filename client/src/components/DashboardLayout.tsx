@@ -174,7 +174,7 @@ function DashboardLayoutContent({
               {!isCollapsed ? (
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="grid h-6 w-6 shrink-0 place-items-center bg-black p-0.5"><img src="/manus-storage/lx-official-transparent_61ce594e.webp" alt="" className="h-full w-full object-contain" /></span>
-                  <span className="font-semibold tracking-tight truncate">Luxsword_ Streaming</span>
+                  <span className="font-semibold tracking-tight truncate">Luxsword Streaming</span>
                 </div>
               ) : null}
             </div>

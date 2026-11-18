@@ -202,7 +202,7 @@ export function FeaturedPage() {
     <PublicPage
       eyebrow="Sélection"
       title="À la une"
-      description="Le contenu épinglé par Luxsword_ apparaît en premier, suivi de la sélection À la une."
+      description="Le contenu épinglé par Luxsword apparaît en premier, suivi de la sélection À la une."
     >
       <section className="pt-9">
         {highlights.length ? (
@@ -298,7 +298,7 @@ export function AnnouncementsPage() {
     <PublicPage
       eyebrow="Fil d’information"
       title="Annonces"
-      description="Toutes les nouvelles, informations et publications de Luxsword_."
+      description="Toutes les nouvelles, informations et publications de Luxsword."
     >
       <section className="announcement-page-grid mt-7 grid gap-3 lg:grid-cols-2">
         {announcements.length ? (
@@ -381,7 +381,7 @@ export function AnnouncementsPage() {
           })
         ) : (
           <div className="border border-dashed border-white/20 p-8 text-sm text-zinc-400">
-            Les prochaines annonces de Luxsword_ seront affichées ici.
+            Les prochaines annonces de Luxsword seront affichées ici.
           </div>
         )}
       </section>
@@ -396,14 +396,14 @@ export function PlaylistsPage() {
     <PublicPage
       eyebrow="Bibliothèque"
       title="Playlists"
-      description="Explore les rediffusions de Luxsword_ par collection et par aventure."
+      description="Explore les rediffusions de Luxsword par collection et par aventure."
     >
       <section className="mt-9">
         {playlists.length ? (
           <PlaylistGrid playlists={playlists} />
         ) : (
           <div className="col-span-full border border-dashed border-white/20 py-14 text-center font-mono text-xs uppercase tracking-[.16em] text-muted-foreground">
-            Les playlists de Luxsword_ arriveront ici.
+            Les playlists de Luxsword arriveront ici.
           </div>
         )}
       </section>
@@ -420,10 +420,10 @@ export function ChannelsPage() {
     <PublicPage
       eyebrow="Communauté"
       title="Mes chaînes"
-      description="Retrouve Luxsword_ sur les plateformes officielles. Choisis ta plateforme et rejoins la communauté."
+      description="Retrouve Luxsword sur les plateformes officielles. Choisis ta plateforme et rejoins la communauté."
     >
       <section
-        aria-label="Les quatre chaînes officielles de Luxsword_"
+        aria-label="Les quatre chaînes officielles de Luxsword"
         className="relative mx-auto mt-9 max-w-5xl pb-4 sm:mt-12"
       >
         <div className="grid grid-cols-2 items-stretch gap-x-3 gap-y-6 sm:gap-x-6 lg:grid-cols-[minmax(0,1fr)_224px_minmax(0,1fr)] lg:gap-x-8 lg:gap-y-8">
@@ -431,7 +431,7 @@ export function ChannelsPage() {
             <div
               key={channel.id}
               role="group"
-              aria-label={`${channel.label} de Luxsword_ — s’ouvre dans un nouvel onglet`}
+              aria-label={`${channel.label} de Luxsword — s’ouvre dans un nouvel onglet`}
               className={`${cardClasses} ${index === 0 ? "col-start-1 row-start-1" : "col-start-2 row-start-1 lg:col-start-3"}`}
             >
               <SocialChannels channels={[channel]} />
@@ -447,7 +447,7 @@ export function ChannelsPage() {
             <div className="relative grid h-36 w-36 shrink-0 place-items-center rounded-full border border-white/30 bg-background p-1.5 shadow-[0_0_40px_rgba(255,255,255,.08),inset_0_0_24px_rgba(255,255,255,.04)] ring-1 ring-white/10 ring-offset-8 ring-offset-background lg:h-52 lg:w-52">
               <img
                 src="/manus-storage/MOI_ameliore_c1231eeb.webp"
-                alt="Logo de la chaîne Luxsword_"
+                alt="Logo de la chaîne Luxsword"
                 className="h-full w-full rounded-full object-cover"
               />
             </div>
@@ -457,7 +457,7 @@ export function ChannelsPage() {
             <div
               key={channel.id}
               role="group"
-              aria-label={`${channel.label} de Luxsword_ — s’ouvre dans un nouvel onglet`}
+              aria-label={`${channel.label} de Luxsword — s’ouvre dans un nouvel onglet`}
               className={`${cardClasses} ${index === 0 ? "col-start-1 row-start-3 lg:row-start-2" : "col-start-2 row-start-3 lg:col-start-3 lg:row-start-2"}`}
             >
               <SocialChannels channels={[channel]} />

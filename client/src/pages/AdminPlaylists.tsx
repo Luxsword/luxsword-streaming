@@ -108,7 +108,7 @@ export default function AdminPlaylists() {
   const saving = create.isPending || update.isPending;
 
   return <DashboardLayout><div className="mx-auto max-w-6xl pb-16 text-foreground">
-    <header className="mb-8 border-b border-white/10 pb-7 pt-2"><p className="font-mono text-[11px] uppercase tracking-[.18em] text-muted-foreground">Luxsword_ Streaming</p><h1 className="mt-3 text-4xl font-extrabold tracking-[-.065em] sm:text-5xl">Playlists</h1></header>
+    <header className="mb-8 border-b border-white/10 pb-7 pt-2"><p className="font-mono text-[11px] uppercase tracking-[.18em] text-muted-foreground">Luxsword Streaming</p><h1 className="mt-3 text-4xl font-extrabold tracking-[-.065em] sm:text-5xl">Playlists</h1></header>
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
       <form onSubmit={submit} className="space-y-6 border border-white/10 bg-card p-5 sm:p-7">
         <div className="flex items-center justify-between"><div><p className="font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">{editingId ? "Édition" : "Nouvelle collection"}</p><h2 className="mt-1 text-xl font-bold tracking-[-.04em]">{editingId ? "Modifier la playlist" : "Créer une playlist"}</h2></div>{editingId && <button type="button" onClick={() => { setForm(emptyForm); setEditingId(null); }} className="text-muted-foreground hover:text-white"><X className="h-5 w-5" /></button>}</div>

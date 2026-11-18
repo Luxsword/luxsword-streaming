@@ -122,7 +122,7 @@ describe("Identité au centre de Mes chaînes", () => {
   it("utilise l’avatar de chaîne plutôt que le logo LX du site", () => {
     const html = renderToStaticMarkup(createElement(ChannelsPage));
     expect(images(html)).toEqual(["/manus-storage/MOI_ameliore_c1231eeb.webp"]);
-    expect(html).toContain('alt="Logo de la chaîne Luxsword_"');
+    expect(html).toContain('alt="Logo de la chaîne Luxsword"');
     expect(html).toContain("rounded-full object-cover");
     expect(html).not.toContain("lx-official-transparent");
     expect((html.match(/target="_blank"/g) ?? []).length).toBe(4);

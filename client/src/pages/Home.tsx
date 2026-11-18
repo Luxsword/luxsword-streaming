@@ -86,7 +86,7 @@ export default function Home() {
               </div>
               <p className="mt-7 max-w-md text-base leading-7 text-zinc-300">
                 Le point de rendez-vous pour les lives, rediffusions, playlists,
-                annonces et tous les liens officiels de Luxsword_.
+                annonces et tous les liens officiels de Luxsword.
               </p>
               <div className="mt-6 max-w-2xl">
                 <p className="mb-3 font-mono text-[10px] uppercase tracking-[.18em] text-zinc-400">
@@ -250,7 +250,7 @@ export default function Home() {
               </>
             ) : (
               <div className="border border-dashed border-white/20 p-5 text-sm text-zinc-400">
-                Les prochaines annonces de Luxsword_ seront affichées ici.
+                Les prochaines annonces de Luxsword seront affichées ici.
               </div>
             )}
           </div>
@@ -376,7 +376,7 @@ export default function Home() {
               <div className="border border-dashed border-white/20 py-14 text-center">
                 <ListVideo className="mx-auto h-7 w-7 text-zinc-500" />
                 <p className="mt-4 font-mono text-xs uppercase tracking-[.16em] text-muted-foreground">
-                  Les playlists de Luxsword_ arriveront ici.
+                  Les playlists de Luxsword arriveront ici.
                 </p>
               </div>
             )}
@@ -396,7 +396,7 @@ export default function Home() {
               alt=""
               className="h-5 w-5 rounded-full object-cover"
             />
-            Luxsword_ Streaming
+            Luxsword Streaming
           </span>
           <span className="inline-flex items-center gap-2">
             VOD accessible publiquement <Command className="h-3 w-3" />

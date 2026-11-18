@@ -44,17 +44,17 @@ export default function PublicHeader() {
               <span className="grid h-8 w-8 place-items-center bg-black p-1">
                 <img
                   src="/manus-storage/lx-official-transparent_61ce594e.webp"
-                  alt="Logo Luxsword_ Streaming"
+                  alt="Logo Luxsword Streaming"
                   className="h-full w-full object-contain"
                 />
               </span>
               <img
                 src="/manus-storage/MOI_ameliore_c1231eeb.webp"
-                alt="Photo de profil de Luxsword_"
+                alt="Photo de profil de Luxsword"
                 className="h-8 w-8 rounded-full border border-white/50 object-cover"
               />
               <span className="public-header-brand-name">
-                LUXSWORD_ STREAMING
+                LUXSWORD STREAMING
               </span>
             </Link>
           </div>
