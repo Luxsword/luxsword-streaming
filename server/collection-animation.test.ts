@@ -67,8 +67,10 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('position: 2');
   });
 
-  it("limite les ouvertures à 50 packs par compte Twitch et se réinitialise à minuit local", () => {
+  it("limite les ouvertures à 50 packs par compte Twitch et renouvelle le cycle à 20 h locale", () => {
     expect(collectionSource).toContain('const dailyPackLimit = 50');
+    expect(collectionSource).toContain('const packResetHour = 20');
+    expect(collectionSource).toContain('if (now.getHours() < packResetHour)');
     expect(collectionSource).toContain('now.getFullYear()');
     expect(collectionSource).toContain('now.getMonth() + 1');
     expect(collectionSource).toContain('now.getDate()');

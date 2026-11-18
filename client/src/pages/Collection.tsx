@@ -79,6 +79,7 @@ const inventoryKey = "luxsword:collection:inventory";
 const pendingRewardKey = "luxsword:collection:pending-reward";
 const cardRegistryKey = "luxsword:collection:card-registry";
 const dailyPackLimit = 50;
+const packResetHour = 20;
 
 function playMobilePackOpeningAudio() {
   if (typeof window === "undefined" || !window.matchMedia("(max-width: 768px)").matches) return;
@@ -116,8 +117,8 @@ function playMobilePackOpeningAudio() {
   }
 }
 
-function getLocalDateKey() {
-  const now = new Date();
+function getLocalDateKey(now = new Date()) {
+  if (now.getHours() < packResetHour) now.setDate(now.getDate() - 1);
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 const defaultConfig = {
@@ -779,8 +780,8 @@ export default function CollectionPage() {
                       className={`mt-2 text-center font-mono text-[10px] uppercase tracking-[.12em] ${packsRemaining === 0 ? "text-red-300" : "text-zinc-500"}`}
                     >
                       {packsRemaining} pack{packsRemaining > 1 ? "s" : ""}{" "}
-                      restant{packsRemaining > 1 ? "s" : ""} aujourd’hui ·
-                      limite 50
+                      restant{packsRemaining > 1 ? "s" : ""} dans le cycle ·
+                      limite 50 · renouvellement à 20 h
                     </p>
                   </div>
                 </aside>
