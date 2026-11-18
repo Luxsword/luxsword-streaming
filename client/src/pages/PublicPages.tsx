@@ -521,8 +521,8 @@ export function HelpPage() {
             <p className="mt-3 leading-6 text-zinc-300"><strong className="text-white">Chrome (Google)</strong>, <strong className="text-white">Edge</strong>, <strong className="text-white">Opera</strong>, <strong className="text-white">Opera GX</strong> et <strong className="text-white">Firefox</strong> permettent d’ouvrir le site sur Android ; selon le navigateur, le menu propose « Installer » ou « Ajouter à l’écran d’accueil ».</p>
           </div>
           <div className="border border-white/10 p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[.14em] text-white">iPhone et iPad</p>
-            <p className="mt-3 leading-6 text-zinc-300"><strong className="text-white">Safari</strong> est recommandé : ouvre le menu Partager, choisis « Sur l’écran d’accueil », puis active « Ouvrir comme une app » si l’option apparaît. Les autres navigateurs peuvent ouvrir le site, mais Safari offre la procédure web app la plus fiable sur iOS et iPadOS.</p>
+            <p className="font-mono text-[10px] uppercase tracking-[.14em] text-white">iPhone et iPad · Safari ou Chrome</p>
+            <p className="mt-3 leading-6 text-zinc-300"><strong className="text-white">Safari</strong> : ouvre le menu Partager, choisis « Sur l’écran d’accueil », puis active « Ouvrir comme une app » si l’option apparaît. Avec <strong className="text-white">Chrome pour iPhone/iPad</strong> : ouvre le menu Partager à droite de la barre d’adresse, choisis « Ajouter à l’écran d’accueil », modifie le nom si besoin, puis appuie sur « Ajouter ».</p>
           </div>
         </div>
       </section>
