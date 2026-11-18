@@ -1362,6 +1362,7 @@ export function PackOpening({
   const packFrame = useRef<HTMLIFrameElement>(null);
   const [packTemplateReady, setPackTemplateReady] = useState(false);
   const [packRevealed, setPackRevealed] = useState(false);
+  const [collectionButtonPosition, setCollectionButtonPosition] = useState<{ left: number; top: number } | null>(null);
   const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set());
   const [zoomIndex, setZoomIndex] = useState<number | null>(null);
   const revealCards = cards?.length
@@ -1437,6 +1438,7 @@ export function PackOpening({
   useEffect(() => {
     setPackTemplateReady(false);
     setPackRevealed(false);
+    setCollectionButtonPosition(null);
   }, [exactPackHtml]);
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -1445,6 +1447,9 @@ export function PackOpening({
       if (event.data?.type === "pack-template-revealed") {
         setPackRevealed(true);
         setPackTemplateReady(true);
+        if (typeof event.data.left === "number" && typeof event.data.top === "number") {
+          setCollectionButtonPosition({ left: event.data.left, top: event.data.top });
+        }
       }
     };
     window.addEventListener("message", onMessage);
@@ -1495,8 +1500,8 @@ export function PackOpening({
               <button
                 type="button"
                 onClick={onCollection}
-                className="absolute left-1/2 z-[102] inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-white bg-white px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em] text-black shadow-[0_0_24px_rgba(255,255,255,.35)]"
-                style={{ bottom: 24 }}
+                className="absolute z-[102] inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-white bg-white px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em] text-black shadow-[0_0_24px_rgba(255,255,255,.35)]"
+                style={{ left: collectionButtonPosition?.left ?? "50%", top: collectionButtonPosition?.top ?? "50%" }}
               >
                 Voir ma collection
                 <ChevronRight className="h-4 w-4" />
