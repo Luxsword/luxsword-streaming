@@ -9,6 +9,7 @@ describe("PWA Luxsword Streaming", () => {
     const manifest = JSON.parse(publicFile("manifest.webmanifest"));
     expect(manifest.name).toBe("Luxsword Streaming");
     expect(manifest.display).toBe("standalone");
+    expect(manifest.orientation).toBe("any");
     expect(manifest.start_url).toBe("/");
     expect(manifest.icons).toEqual(expect.arrayContaining([
       expect.objectContaining({ src: expect.stringContaining("luxsword-pwa-icon-black-192"), sizes: "192x192", type: "image/png" }),
