@@ -495,7 +495,7 @@ export function HelpPage() {
         <article className="border border-white/15 bg-white/[.03] p-6">
           <div className="flex items-center gap-3"><Download className="h-6 w-6" /><h2 className="text-2xl font-bold">Android et ordinateur</h2></div>
           <ol className="mt-6 space-y-4 text-sm leading-6 text-zinc-300">
-            <li><strong className="text-white">1.</strong> Ouvre le site dans Chrome ou un navigateur compatible.</li>
+            <li><strong className="text-white">1.</strong> Pour installer l’application complète sur PC, ouvre le site dans Chrome ou Edge.</li>
             <li><strong className="text-white">2.</strong> Appuie sur <strong className="text-white">Installer</strong> dans le bandeau qui apparaît en bas.</li>
             <li><strong className="text-white">3.</strong> Confirme l’installation. L’icône Luxsword Streaming sera ajoutée à tes applications.</li>
           </ol>
@@ -514,11 +514,11 @@ export function HelpPage() {
         <div className="mt-5 grid gap-3 text-sm md:grid-cols-3">
           <div className="border border-white/10 p-4">
             <p className="font-mono text-[10px] uppercase tracking-[.14em] text-white">PC, Mac et Chromebook</p>
-            <p className="mt-3 leading-6 text-zinc-300"><strong className="text-white">Chrome (Google)</strong> et <strong className="text-white">Edge</strong> proposent l’installation PWA complète. <strong className="text-white">Opera</strong> et <strong className="text-white">Opera GX</strong> peuvent proposer l’installation ou l’ajout comme application. <strong className="text-white">Firefox</strong> permet l’ouverture du site, mais l’installation autonome dépend de la plateforme. Sur <strong className="text-white">Safari macOS Sonoma ou plus récent</strong>, utilise « Fichier &gt; Ajouter au Dock ».</p>
+            <p className="mt-3 leading-6 text-zinc-300"><strong className="text-white">Chrome (Google)</strong> et <strong className="text-white">Edge</strong> proposent l’installation PWA complète. Sur <strong className="text-white">Opera GX</strong>, comme sur Opera et Firefox desktop, le bouton d’installation autonome peut ne pas exister : utilise alors un favori ou un raccourci du site. Sur <strong className="text-white">Safari macOS Sonoma ou plus récent</strong>, utilise « Fichier &gt; Ajouter au Dock ».</p>
           </div>
           <div className="border border-white/10 p-4">
             <p className="font-mono text-[10px] uppercase tracking-[.14em] text-white">Android</p>
-            <p className="mt-3 leading-6 text-zinc-300"><strong className="text-white">Chrome (Google)</strong>, <strong className="text-white">Edge</strong>, <strong className="text-white">Opera</strong>, <strong className="text-white">Opera GX</strong> et <strong className="text-white">Firefox</strong> permettent d’ajouter Luxsword Streaming à l’écran d’accueil. Ouvre le menu du navigateur et cherche « Installer » ou « Ajouter à l’écran d’accueil ».</p>
+            <p className="mt-3 leading-6 text-zinc-300"><strong className="text-white">Chrome (Google)</strong>, <strong className="text-white">Edge</strong>, <strong className="text-white">Opera</strong>, <strong className="text-white">Opera GX</strong> et <strong className="text-white">Firefox</strong> permettent d’ouvrir le site sur Android ; selon le navigateur, le menu propose « Installer » ou « Ajouter à l’écran d’accueil ».</p>
           </div>
           <div className="border border-white/10 p-4">
             <p className="font-mono text-[10px] uppercase tracking-[.14em] text-white">iPhone et iPad</p>
