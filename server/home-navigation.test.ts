@@ -54,7 +54,7 @@ describe("Bouton Accueil", () => {
   });
   it("garde les onglets sur la même rangée que le logo et la recherche sur ordinateur", () => {
     const css = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
-    const desktop = css.slice(css.indexOf("@media (min-width: 1024px) {\n  .public-header-inner"), css.indexOf(".public-site-header nav a {"));
+    const desktop = css.slice(css.indexOf(".public-header-inner {"), css.indexOf(".public-site-header nav a {"));
     expect(desktop).toContain("minmax(0, max-content)");
     expect(desktop).toContain("grid-column: 2; grid-row: 1");
     expect(desktop).not.toContain("grid-row: 2");

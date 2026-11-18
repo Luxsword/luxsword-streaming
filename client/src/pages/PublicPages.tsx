@@ -500,6 +500,7 @@ export function HelpPage() {
             <li><strong className="text-white">3.</strong> Confirme l’installation. L’icône Luxsword Streaming sera ajoutée à tes applications.</li>
           </ol>
           <p className="mt-5 border-l-2 border-white/40 pl-3 text-xs leading-5 text-zinc-400">Si le bandeau n’apparaît pas, ouvre le menu du navigateur puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p>
+          <p className="mt-4 border-l-2 border-fuchsia-300/50 pl-3 text-xs leading-5 text-zinc-300"><strong className="text-white">Ouvrir au démarrage :</strong> dans Chrome ou Edge, ouvre les réglages de l’application installée, puis active l’option d’ouverture au démarrage si elle est proposée. Sur Windows, tu peux aussi placer le raccourci dans les applications de démarrage.</p>
         </article>
       </section>
       <section className="mt-4 border border-fuchsia-300/20 bg-fuchsia-950/15 p-6">
