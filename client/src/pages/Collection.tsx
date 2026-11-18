@@ -1433,7 +1433,7 @@ export function PackOpening({
         rank: entry.result,
       }))
     );
-    return `${packTemplateHtml}<style>html,body{overflow:hidden!important;width:100vw!important;height:100vh!important}body{gap:0!important}.stage{width:100vw!important;height:100vh!important;max-width:none!important}.front{padding:0!important;background:#050309!important}.front img{width:100%!important;height:100%!important;object-fit:contain!important}.front i{font-size:clamp(42px,10vw,72px)}.front b{display:none!important}.btns{position:fixed!important;left:50%!important;bottom:24px!important;z-index:100!important;transform:translateX(-50%)!important}@media(max-width:600px){:root{--pw:min(62vw,250px)}}@media(min-width:601px){:root{--pw:min(32vw,390px)}}</style><script>(()=>{const d=${payload};const s=document.getElementById('stage');function r(){const cards=document.getElementById('cards'),first=cards&&cards.querySelector('.card');if(!cards||!first)return;while(cards.querySelectorAll('.card').length<d.length)cards.appendChild(first.cloneNode(true));cards.querySelectorAll('.card').forEach((c,i)=>{const x=d[i]||d[0],f=c.querySelector('.front');if(!f||!x)return;c.className='card '+(x.rank&&x.rank!=='empty'&&x.rank!=='reward'?'r-'+String(x.rank).toLowerCase():'');c.style.setProperty('--x','calc(var(--cw) * '+((i-(d.length-1)/2)*0.72).toFixed(2)+')');c.style.setProperty('--y',Math.abs(i-(d.length-1)/2)*9+'px');c.style.setProperty('--r',(i-(d.length-1)/2)*8+'deg');if(x.image){f.innerHTML='<s></s><img src="'+x.image+'" alt="">'}else{f.innerHTML='<s></s><i style="font-size:17px;font-weight:700;line-height:1.25;filter:none;color:#9ca3af">Aucune<br>carte</i><span></span>'}})}new MutationObserver(()=>{if(s&&s.classList.contains('fan'))parent.postMessage({type:'pack-template-ready'},'*')}).observe(s,{attributes:true,attributeFilter:['class']});parent.postMessage({type:'pack-template-loaded'},'*');setTimeout(r,0)})()</script>`;
+    return `${packTemplateHtml}<style>html,body{overflow:hidden!important;width:100vw!important;height:100vh!important}body{gap:0!important}.stage{width:100vw!important;height:100vh!important;max-width:none!important}.front{padding:0!important;background:#050309!important;justify-content:center!important}.front img{width:100%!important;height:100%!important;object-fit:contain!important}.front i{font-size:clamp(42px,10vw,72px)}.front b{display:none!important}.btns{position:fixed!important;left:50%!important;bottom:24px!important;z-index:100!important;transform:translateX(-50%)!important}@media(max-width:600px){:root{--pw:min(62vw,250px)}}@media(min-width:601px){:root{--pw:min(32vw,390px)}}</style><script>(()=>{const d=${payload};const s=document.getElementById('stage');function r(){const cards=document.getElementById('cards'),first=cards&&cards.querySelector('.card');if(!cards||!first)return;while(cards.querySelectorAll('.card').length<d.length)cards.appendChild(first.cloneNode(true));cards.querySelectorAll('.card').forEach((c,i)=>{const x=d[i]||d[0],f=c.querySelector('.front');if(!f||!x)return;c.className='card '+(x.rank&&x.rank!=='empty'&&x.rank!=='reward'?'r-'+String(x.rank).toLowerCase():'');c.style.setProperty('--x','calc(var(--cw) * '+((i-(d.length-1)/2)*0.72).toFixed(2)+')');c.style.setProperty('--y',Math.abs(i-(d.length-1)/2)*9+'px');c.style.setProperty('--r',(i-(d.length-1)/2)*8+'deg');if(x.image){f.innerHTML='<s></s><img src="'+x.image+'" alt="">'}else{f.innerHTML='<s></s><i style="font-size:17px;font-weight:700;line-height:1.25;filter:none;color:#9ca3af">Aucune<br>carte</i><span></span>'}})}new MutationObserver(()=>{if(s&&s.classList.contains('fan')){const q=cs.firstChild?.getBoundingClientRect();parent.postMessage({type:'pack-template-ready',left:q?q.left+q.width/2:innerWidth/2,top:q?q.bottom+16:innerHeight-72},'*')}}).observe(s,{attributes:true,attributeFilter:['class']});parent.postMessage({type:'pack-template-loaded'},'*');setTimeout(r,0)})()</script>`;
   }, [revealCards]);
   useEffect(() => {
     setPackTemplateReady(false);
@@ -1443,7 +1443,7 @@ export function PackOpening({
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== packFrame.current?.contentWindow) return;
-      if (event.data?.type === "pack-template-ready") setPackTemplateReady(true);
+      if (event.data?.type === "pack-template-ready") { setPackTemplateReady(true); if (typeof event.data.left === "number" && typeof event.data.top === "number") setCollectionButtonPosition({ left: event.data.left, top: event.data.top }); }
       if (event.data?.type === "pack-template-revealed") {
         setPackRevealed(true);
         setPackTemplateReady(true);
@@ -1496,7 +1496,7 @@ export function PackOpening({
               className="fixed inset-0 z-[101] block h-screen w-screen max-w-none border-0 bg-transparent"
               sandbox="allow-scripts"
             />
-            {packTemplateReady && packRevealed && (
+            {packTemplateReady && (
               <button
                 type="button"
                 onClick={onCollection}
