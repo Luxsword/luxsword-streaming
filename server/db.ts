@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gt, gte, isNull, lte, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { adminLoginEvents, adminPasskeys, adminSecurityState, announcements, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, packOpeningEvents, playlistReplays, playlists, replayViewEvents, replays, users, collectionSettings, twitchChannelAuth, twitchUserCollections, twitchUserConnections } from "../drizzle/schema";
+import { adminLoginEvents, adminPasskeys, adminSecurityState, announcements, announcementHistory, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, packOpeningEvents, playlistReplays, playlists, replayViewEvents, replays, users, collectionSettings, twitchChannelAuth, twitchUserCollections, twitchUserConnections } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 import { findPendingTomeReward, mergeCollectionInventories, type CollectionCard, type RewardTome } from "../shared/collectionProgress";
 
@@ -383,6 +383,18 @@ export async function updateAnnouncement(id: number, announcement: Partial<Inser
   const db = await getDb();
   if (!db) throw new Error("La base de données est indisponible.");
   await db.update(announcements).set(announcement).where(eq(announcements.id, id));
+}
+
+export async function recordAnnouncementHistory(input: { adminOpenId: string; title: string; content: string; imagesJson?: string | null; videosJson?: string | null; status: "draft" | "published"; isPinned: number; isFeatured: number; isActive: number; scheduledAt?: Date | null }) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(announcementHistory).values(input);
+}
+
+export async function listAnnouncementHistory(limit = 30) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(announcementHistory).orderBy(desc(announcementHistory.createdAt)).limit(Math.min(Math.max(limit, 1), 100));
 }
 
 export async function deleteAnnouncement(id: number) {

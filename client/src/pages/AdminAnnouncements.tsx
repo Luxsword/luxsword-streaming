@@ -32,8 +32,10 @@ async function uploadAnnouncementVideo(file: File): Promise<AnnouncementMedia> {
 export default function AdminAnnouncements() {
   const utils = trpc.useUtils();
   const announcementsQuery = trpc.announcements.listAdmin.useQuery();
+  const historyQuery = trpc.announcements.history.useQuery();
   const create = trpc.announcements.create.useMutation();
   const update = trpc.announcements.update.useMutation();
+  const recordHistory = trpc.announcements.recordHistory.useMutation();
   const remove = trpc.announcements.delete.useMutation();
   const [form, setForm] = useState<AnnouncementForm>(emptyForm);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -55,6 +57,20 @@ export default function AdminAnnouncements() {
   useEffect(() => {
     try { window.localStorage.setItem(announcementDraftKey, JSON.stringify(form)); } catch { /* stockage facultatif */ }
   }, [form]);
+  useEffect(() => {
+    if (!historyQuery.data?.length) return;
+    setHistory(historyQuery.data.map(item => ({
+      title: item.title,
+      content: item.content,
+      images: item.imagesJson ? JSON.parse(item.imagesJson) : [],
+      videos: item.videosJson ? JSON.parse(item.videosJson) : [],
+      status: item.status,
+      isPinned: item.isPinned === 1,
+      isFeatured: item.isFeatured === 1,
+      isActive: item.isActive !== 0,
+      scheduledAt: item.scheduledAt ? new Date(item.scheduledAt).toISOString().slice(0, 16) : "",
+    })));
+  }, [historyQuery.data]);
   useEffect(() => {
     const beforeLeave = (event: BeforeUnloadEvent) => {
       if (form.title.trim() || form.content.trim() || form.images.length || form.videos.length) { event.preventDefault(); event.returnValue = ""; }
@@ -83,7 +99,7 @@ export default function AdminAnnouncements() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    try { const payload = { ...form, scheduledAt: form.scheduledAt ? form.scheduledAt : null }; if (editingId) await update.mutateAsync({ id: editingId, announcement: payload }); else await create.mutateAsync(payload); const nextHistory = [form, ...history].slice(0, 5); setHistory(nextHistory); window.localStorage.setItem(announcementHistoryKey, JSON.stringify(nextHistory)); window.localStorage.removeItem(announcementDraftKey); setDraftRestored(false); setForm(emptyForm); setEditingId(null); await refresh(); toast.success(editingId ? "Annonce mise à jour." : "Annonce publiée."); }
+    try { const payload = { ...form, scheduledAt: form.scheduledAt ? form.scheduledAt : null }; if (editingId) await update.mutateAsync({ id: editingId, announcement: payload }); else await create.mutateAsync(payload); await recordHistory.mutateAsync(payload); const nextHistory = [form, ...history].slice(0, 5); setHistory(nextHistory); window.localStorage.setItem(announcementHistoryKey, JSON.stringify(nextHistory)); window.localStorage.removeItem(announcementDraftKey); setDraftRestored(false); setForm(emptyForm); setEditingId(null); await refresh(); await historyQuery.refetch(); toast.success(editingId ? "Annonce mise à jour." : "Annonce publiée."); }
     catch (error) { toast.error(error instanceof Error ? error.message : "Impossible d’enregistrer l’annonce."); }
   };
 

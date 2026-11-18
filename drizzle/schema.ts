@@ -112,6 +112,23 @@ export type InsertPlaylist = typeof playlists.$inferInsert;
 export type Announcement = typeof announcements.$inferSelect;
 export type InsertAnnouncement = typeof announcements.$inferInsert;
 
+export const announcementHistory = mysqlTable("announcementHistory", {
+  id: int("id").autoincrement().primaryKey(),
+  adminOpenId: varchar("adminOpenId", { length: 64 }).notNull(),
+  title: varchar("title", { length: 180 }).notNull(),
+  content: text("content").notNull(),
+  imagesJson: text("imagesJson"),
+  videosJson: text("videosJson"),
+  status: mysqlEnum("status", ["draft", "published"]).notNull(),
+  isPinned: int("isPinned").default(0).notNull(),
+  isFeatured: int("isFeatured").default(0).notNull(),
+  isActive: int("isActive").default(1).notNull(),
+  scheduledAt: timestamp("scheduledAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type AnnouncementHistory = typeof announcementHistory.$inferSelect;
+
 export const communityPosts = mysqlTable("communityPosts", {
   id: int("id").autoincrement().primaryKey(),
   authorId: int("authorId").notNull(),

@@ -66,6 +66,22 @@ export const playlistRouter = router({
 export const announcementRouter = router({
   listPublished: publicProcedure.query(() => db.listPublishedAnnouncements()),
   listAdmin: adminProcedure.query(() => db.listAllAnnouncements()),
+  history: adminProcedure.query(() => db.listAnnouncementHistory()),
+  recordHistory: adminProcedure.input(announcementInput).mutation(async ({ ctx, input }) => {
+    await db.recordAnnouncementHistory({
+      adminOpenId: ctx.user.openId,
+      title: input.title,
+      content: input.content,
+      imagesJson: input.images.length ? JSON.stringify(input.images) : null,
+      videosJson: input.videos.length ? JSON.stringify(input.videos) : null,
+      status: input.status,
+      isPinned: input.isPinned ? 1 : 0,
+      isFeatured: input.isFeatured ? 1 : 0,
+      isActive: input.isActive ? 1 : 0,
+      scheduledAt: input.scheduledAt ?? null,
+    });
+    return { success: true } as const;
+  }),
   create: adminProcedure.input(announcementInput).mutation(async ({ input }) => {
     const cover = input.images[0];
     const isPublicSelection = input.status === "published";
