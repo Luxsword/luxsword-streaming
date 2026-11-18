@@ -79,6 +79,43 @@ const inventoryKey = "luxsword:collection:inventory";
 const pendingRewardKey = "luxsword:collection:pending-reward";
 const cardRegistryKey = "luxsword:collection:card-registry";
 const dailyPackLimit = 50;
+
+function playMobilePackOpeningAudio() {
+  if (typeof window === "undefined" || !window.matchMedia("(max-width: 768px)").matches) return;
+  try {
+    const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextClass) return;
+    const audio = new AudioContextClass();
+    void audio.resume();
+    const now = audio.currentTime;
+    const rise = audio.createOscillator();
+    const riseGain = audio.createGain();
+    rise.type = "sawtooth";
+    rise.frequency.setValueAtTime(80, now);
+    rise.frequency.exponentialRampToValueAtTime(1500, now + 3.2);
+    riseGain.gain.setValueAtTime(0.0001, now);
+    riseGain.gain.exponentialRampToValueAtTime(0.11, now + 2.4);
+    riseGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+    rise.connect(riseGain).connect(audio.destination);
+    rise.start(now);
+    rise.stop(now + 3.25);
+    const sub = audio.createOscillator();
+    const subGain = audio.createGain();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(40, now);
+    sub.frequency.exponentialRampToValueAtTime(300, now + 3.2);
+    subGain.gain.setValueAtTime(0.0001, now);
+    subGain.gain.exponentialRampToValueAtTime(0.2, now + 2.5);
+    subGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+    sub.connect(subGain).connect(audio.destination);
+    sub.start(now);
+    sub.stop(now + 3.25);
+    window.setTimeout(() => void audio.close(), 3800);
+  } catch {
+    // Les navigateurs mobiles peuvent refuser Web Audio ; l’iframe réessaie au toucher.
+  }
+}
+
 function getLocalDateKey() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -505,6 +542,7 @@ export default function CollectionPage() {
   if (twitchStatus.data?.connected !== true || twitchStatus.isError)
     return <TwitchCollectionGate />;
   const openPack = async () => {
+    playMobilePackOpeningAudio();
     if (
       opening ||
       openingRequest.current ||
