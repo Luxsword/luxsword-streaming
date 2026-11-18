@@ -31,6 +31,11 @@ import {
   mergeCollectionInventories,
   type TomeRewardRank,
 } from "@shared/collectionProgress";
+import {
+  collectionRanks,
+  filterCollectionCards,
+  type CollectionFilters,
+} from "@shared/collectionFilters";
 
 type Rank = "E" | "D" | "C" | "B" | "A" | "S";
 type Card = {
@@ -1053,6 +1058,7 @@ export function CollectionAlbum({
   onOpenCard: (card: DisplayCard) => void;
 }) {
   const [displayMode, setDisplayMode] = useState<CardDisplayMode>("authentic");
+  const [filters, setFilters] = useState<CollectionFilters>({ status: "all", rank: "all", search: "" });
   const [tomeId, setTomeId] = useState(config.tomes[0]?.id ?? "");
   const tome = config.tomes.find(item => item.id === tomeId) ?? config.tomes[0];
   const cards = useMemo(() => {
@@ -1066,6 +1072,10 @@ export function CollectionAlbum({
       );
     return cards;
   }, [config.cards, tome]);
+  const filteredCards = useMemo(
+    () => filterCollectionCards(cards, inventory, filters),
+    [cards, inventory, filters]
+  );
 
   const progress = getTomeProgress(config.cards, tome, inventory);
   const tomeComplete = progress.complete;
@@ -1206,6 +1216,46 @@ export function CollectionAlbum({
                   Afficher par rang
                 </button>
               </div>
+              <div className="mt-4 border-t border-white/10 pt-4" aria-label="Filtres de toute la collection">
+                <p className="font-mono text-[9px] uppercase tracking-[.12em] text-zinc-400">Filtrer dans toute la collection</p>
+                <div className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
+                  <input
+                    value={filters.search ?? ""}
+                    onChange={event => setFilters(current => ({ ...current, search: event.target.value }))}
+                    placeholder="Rechercher une carte…"
+                    aria-label="Rechercher une carte dans toute la collection"
+                    className="h-10 min-w-0 border border-white/20 bg-black/40 px-3 text-sm text-white placeholder:text-zinc-500"
+                  />
+                  <select
+                    value={filters.status ?? "all"}
+                    onChange={event => setFilters(current => ({ ...current, status: event.target.value as CollectionFilters["status"] }))}
+                    aria-label="Filtrer par statut"
+                    className="h-10 border border-white/20 bg-black px-3 text-xs text-white"
+                  >
+                    <option value="all">Toutes</option>
+                    <option value="obtained">Obtenues</option>
+                    <option value="locked">Verrouillées</option>
+                    <option value="duplicates">Doublons</option>
+                  </select>
+                  <select
+                    value={filters.rank ?? "all"}
+                    onChange={event => setFilters(current => ({ ...current, rank: event.target.value }))}
+                    aria-label="Filtrer par rang"
+                    className="h-10 border border-white/20 bg-black px-3 text-xs text-white"
+                  >
+                    <option value="all">Tous les rangs</option>
+                    {collectionRanks.map(rank => <option key={rank} value={rank}>{rank === "unique" ? "Unique" : `Rang ${rank}`}</option>)}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => setFilters({ status: "all", rank: "all", search: "" })}
+                    className="h-10 border border-white/20 px-3 font-mono text-[9px] uppercase tracking-[.1em] text-white transition hover:border-white hover:bg-white hover:text-black"
+                  >
+                    Réinitialiser
+                  </button>
+                </div>
+                <p className="mt-2 font-mono text-[9px] uppercase tracking-[.1em] text-zinc-500">{filteredCards.length} carte{filteredCards.length > 1 ? "s" : ""} affichée{filteredCards.length > 1 ? "s" : ""}</p>
+              </div>
               {reward && !rewardCard && (
                 <p className="mt-3 text-xs leading-5 text-amber-100/80">
                   {tomeComplete
@@ -1220,7 +1270,7 @@ export function CollectionAlbum({
           className="border border-white/10 bg-black/20 p-3 sm:p-5"
           aria-label={`Cartes du ${tome?.title ?? "tome"}`}
         >
-          {cards.length > 0 || rewardCard ? (
+          {filteredCards.length > 0 || rewardCard ? (
             <div className="grid grid-cols-2 items-start justify-items-center gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-5">
               {rewardCard && (
                 <ImageSlot
@@ -1231,7 +1281,7 @@ export function CollectionAlbum({
                   onOpen={() => onOpenCard(rewardCard)}
                 />
               )}
-              {cards.map(card => (
+              {filteredCards.map(card => (
                 <ImageSlot
                   key={keyFor(card)}
                   card={card}
@@ -1245,8 +1295,9 @@ export function CollectionAlbum({
             <div className="border border-dashed border-white/20 bg-black/55 px-5 py-12 text-center">
               <Package className="mx-auto h-6 w-6 text-zinc-400" />
               <p className="mt-4 text-sm font-semibold text-white">
-                Aucune carte dans ce tome pour le moment.
+                Aucune carte ne correspond à ces filtres.
               </p>
+              <button type="button" onClick={() => setFilters({ status: "all", rank: "all", search: "" })} className="mt-4 border border-white/25 px-4 py-2 font-mono text-[9px] uppercase tracking-[.1em] text-white hover:border-white hover:bg-white hover:text-black">Réinitialiser les filtres</button>
             </div>
           )}
         </section>
@@ -1293,6 +1344,22 @@ function ImageSlot({
           </p>
         </div>
       </div>
+    );
+  if (activeDisplayMode === "authentic")
+    return (
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`Ouvrir ${card.name}`}
+        className="group relative aspect-[2/3] w-full max-w-[220px] overflow-hidden bg-transparent p-0 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+      >
+        <img
+          src={card.imageUrl}
+          alt={card.name}
+          loading="lazy"
+          className="h-full w-full object-contain"
+        />
+      </button>
     );
   return (
     <button

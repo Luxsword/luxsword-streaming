@@ -80,14 +80,13 @@ describe("Place de la récompense dans l’album", () => {
   });
 });
 
-describe("Album sans bloc de filtres", () => {
-  it("n’affiche plus les contrôles ni le panneau des filtres", () => {
+describe("Filtres de l’album", () => {
+  it("affiche les contrôles uniquement dans Toute ta collection", () => {
     const html = renderAlbum(complete);
-    expect(html).not.toMatch(/<(input|select)\b/);
-    expect(html).not.toMatch(
-      /Progression et filtres|Rechercher par nom|Filtrer par rang|Filtrer par statut|Tous les rangs|Réinitialiser les filtres/
-    );
-    expect(html.match(/<section\b/g) ?? []).toHaveLength(1);
+    expect(html).toContain("Filtrer dans toute la collection");
+    expect(html).toContain("Rechercher une carte dans toute la collection");
+    expect(html).toContain("Verrouillées");
+    expect(html).toContain("Doublons");
     expect(html).toContain('aria-label="Choisir un tome"');
     expect(html).toContain('role="progressbar"');
     expect(images(html)).toHaveLength(33);
@@ -96,10 +95,11 @@ describe("Album sans bloc de filtres", () => {
     const html = renderAlbum({ "card-1": 3 });
     expect(images(html)).toEqual(["/normal-1.png"]);
     expect(html.match(/Carte à débloquer/g) ?? []).toHaveLength(32);
-    expect(html).toContain("Ouvrir Carte 1, rang B, 3 exemplaires");
+    expect(html).toContain("Ouvrir Carte 1");
+    expect(html).not.toContain("Authentique");
     expect(html).toContain("1 cartes obtenues sur 33");
   });
-  it("affiche un état vide sans proposer de filtres inexistants", () => {
+  it("affiche un état vide tout en gardant les filtres de l’album", () => {
     const emptyConfig = {
       cards: [],
       packs: [],
@@ -113,8 +113,8 @@ describe("Album sans bloc de filtres", () => {
         onOpenCard: () => {},
       })
     );
-    expect(html).toContain("Aucune carte dans ce tome pour le moment.");
-    expect(html).not.toContain("filtres");
+    expect(html).toContain("Aucune carte ne correspond à ces filtres.");
+    expect(html).toContain("Filtrer dans toute la collection");
   });
 });
 
