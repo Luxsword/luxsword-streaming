@@ -508,6 +508,24 @@ export function HelpPage() {
         <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-300">Active les notifications pour recevoir une alerte quand une nouvelle rediffusion est publiée. Tu peux les désactiver à tout moment.</p>
         <div className="mt-5"><ReplayNotificationSettings /></div>
       </section>
+      <section className="mt-4 border border-white/15 bg-white/[.03] p-6">
+        <div className="flex items-center gap-3"><Smartphone className="h-5 w-5" /><h2 className="text-xl font-bold">Navigateurs compatibles</h2></div>
+        <p className="mt-3 text-sm leading-6 text-zinc-300">Luxsword Streaming fonctionne sur toutes les plateformes avec les navigateurs récents. Le bouton d’installation peut avoir un nom différent selon le navigateur : « Installer », « Ajouter à l’écran d’accueil » ou « Ajouter au Dock ».</p>
+        <div className="mt-5 grid gap-3 text-sm md:grid-cols-3">
+          <div className="border border-white/10 p-4">
+            <p className="font-mono text-[10px] uppercase tracking-[.14em] text-white">PC, Mac et Chromebook</p>
+            <p className="mt-3 leading-6 text-zinc-300"><strong className="text-white">Chrome (Google)</strong> et <strong className="text-white">Edge</strong> proposent l’installation PWA complète. <strong className="text-white">Opera</strong> et <strong className="text-white">Opera GX</strong> peuvent proposer l’installation ou l’ajout comme application. <strong className="text-white">Firefox</strong> permet l’ouverture du site, mais l’installation autonome dépend de la plateforme. Sur <strong className="text-white">Safari macOS Sonoma ou plus récent</strong>, utilise « Fichier &gt; Ajouter au Dock ».</p>
+          </div>
+          <div className="border border-white/10 p-4">
+            <p className="font-mono text-[10px] uppercase tracking-[.14em] text-white">Android</p>
+            <p className="mt-3 leading-6 text-zinc-300"><strong className="text-white">Chrome (Google)</strong>, <strong className="text-white">Edge</strong>, <strong className="text-white">Opera</strong>, <strong className="text-white">Opera GX</strong> et <strong className="text-white">Firefox</strong> permettent d’ajouter Luxsword Streaming à l’écran d’accueil. Ouvre le menu du navigateur et cherche « Installer » ou « Ajouter à l’écran d’accueil ».</p>
+          </div>
+          <div className="border border-white/10 p-4">
+            <p className="font-mono text-[10px] uppercase tracking-[.14em] text-white">iPhone et iPad</p>
+            <p className="mt-3 leading-6 text-zinc-300"><strong className="text-white">Safari</strong> est recommandé : ouvre le menu Partager, choisis « Sur l’écran d’accueil », puis active « Ouvrir comme une app » si l’option apparaît. Les autres navigateurs peuvent ouvrir le site, mais Safari offre la procédure web app la plus fiable sur iOS et iPadOS.</p>
+          </div>
+        </div>
+      </section>
     </PublicPage>
   );
 }
