@@ -792,11 +792,11 @@ export default function CollectionPage() {
                         : `${emptyRate}% de chance que le pack soit vide · doublons autorisés`}
                     </p>
                     <p
-                      className={`mt-2 text-center font-mono text-[10px] uppercase tracking-[.12em] ${packsRemaining === 0 ? "text-red-300" : "text-zinc-500"}`}
+                      aria-live="polite"
+                      className={`mt-3 border border-white/15 bg-black/60 px-3 py-2 text-center font-mono text-[11px] font-bold uppercase tracking-[.12em] ${packsRemaining === 0 ? "text-red-300" : "text-fuchsia-100"}`}
                     >
-                      {packsRemaining} pack{packsRemaining > 1 ? "s" : ""}{" "}
-                      restant{packsRemaining > 1 ? "s" : ""} dans le cycle ·
-                      limite 50 · renouvellement à 20 h
+                      {packsRemaining} pack{packsRemaining > 1 ? "s" : ""} restant{packsRemaining > 1 ? "s" : ""}
+                      <span className="ml-2 font-normal text-zinc-400">/ 50 · nouveau cycle à 20 h</span>
                     </p>
                   </div>
                 </aside>
@@ -916,6 +916,17 @@ export default function CollectionPage() {
             </div>
           </main>
         </>
+      )}
+      {!opening && (
+        <button
+          type="button"
+          onClick={openPack}
+          disabled={preparingPack || !inventoryReady || configQuery.isLoading || configQuery.isError || (!pendingReward && (!config.cards.length || packsRemaining === 0))}
+          className="fixed inset-x-4 bottom-4 z-40 flex min-h-14 items-center justify-center gap-3 border border-fuchsia-200/60 bg-fuchsia-300 px-5 font-mono text-[11px] font-bold uppercase tracking-[.14em] text-black shadow-[0_0_28px_rgba(232,121,249,.32)] transition active:scale-[.98] disabled:opacity-50 md:hidden"
+        >
+          <PackageOpen className="h-4 w-4" />
+          {pendingReward ? "Ouvrir la récompense" : `Ouvrir un pack · ${packsRemaining} restant${packsRemaining > 1 ? "s" : ""}`}
+        </button>
       )}
       {selectedCard && (
         <CardViewer card={selectedCard} onClose={() => setSelectedCard(null)} />

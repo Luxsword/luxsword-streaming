@@ -13,7 +13,7 @@ import { useReplayProgress } from "@/hooks/useReplayProgress";
 import ReplayLibraryActions from "@/components/ReplayLibraryActions";
 import type { LibraryFlags } from "@shared/replayLibrary";
 
-type ReplayData = { id: number; slug: string; title: string; game?: string | null; thumbnailUrl: string | null; videoUrl: string; videoSources: string | null; durationSeconds: number | null; views?: number; publishedAt: Date | null; createdAt: Date };
+type ReplayData = { id: number; slug: string; title: string; description?: string | null; game?: string | null; thumbnailUrl: string | null; videoUrl: string; videoSources: string | null; durationSeconds: number | null; views?: number; publishedAt: Date | null; createdAt: Date };
 type ListMode = "all" | "encours" | "favorite" | "later";
 export default function Replays() {
   const replaysQuery = trpc.replays.listPublished.useQuery();
@@ -28,6 +28,17 @@ export default function Replays() {
   const [game, setGame] = useState("all");
   const [search, setSearch] = useState("");
   const [viewed, setViewed] = useState("all");
+  useEffect(() => {
+    const previousTitle = document.title;
+    const description = document.querySelector('meta[name="description"]');
+    const previousDescription = description?.getAttribute("content") ?? null;
+    document.title = "Rediffusions Luxsword Streaming | Streams à revoir";
+    description?.setAttribute("content", "Regarde les rediffusions Luxsword Streaming : streams complets, aventures, jeux et moments forts à revoir en ligne.");
+    return () => {
+      document.title = previousTitle;
+      if (description && previousDescription) description.setAttribute("content", previousDescription);
+    };
+  }, []);
   const inProgress = (replay: ReplayData) => Boolean(progress[replay.slug] && canResumeReplayAt(progress[replay.slug].seconds, replay.durationSeconds ?? undefined));
   useEffect(() => { setList(initialMode === "encours" || initialMode === "favorite" || initialMode === "later" ? initialMode : "all"); }, [initialMode]);
   // Legacy rediffusions have no game field: their associated series/playlist is a usable fallback.
@@ -51,7 +62,7 @@ export default function Replays() {
   const selectClass = "h-11 w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-3 text-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white";
   return <div className="min-h-screen bg-background text-foreground"><PublicHeader /><main className="container pb-20 pt-10 sm:pt-14">
     <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"><Radio className="h-4 w-4" />Bibliothèque Luxsword</p>
-    <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-8"><div><h1 className="text-4xl sm:text-6xl">Toutes les rediffusions</h1><p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-400">Retrouve les rediffusions commencées, tes favoris et ta liste personnelle. Toutes les miniatures restent en couleur.</p></div><span className="text-sm text-zinc-400">{filteredReplays.length} vidéo{filteredReplays.length > 1 ? "s" : ""}</span></div>
+    <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-8"><div><h1 className="text-4xl sm:text-6xl">Rediffusions Luxsword</h1><p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-300">Retrouve les rediffusions Luxsword Streaming, les streams complets, les aventures et les moments forts. Reprends une vidéo là où tu l’avais arrêtée, ajoute-la à tes favoris ou garde-la pour plus tard.</p></div><span className="text-sm text-zinc-400">{filteredReplays.length} vidéo{filteredReplays.length > 1 ? "s" : ""}</span></div>
     <section className="mt-7 rounded-lg border border-white/15 bg-white/[.025] p-4 sm:p-5" aria-label="Filtres des rediffusions">
       <div className="flex flex-wrap gap-2" aria-label="Mes listes">{([ ["all", "Toutes"], ["encours", "En cours"], ["favorite", "Favoris"], ["later", "À regarder plus tard"] ] as const).map(([mode, label]) => <button key={mode} type="button" aria-pressed={list === mode} onClick={() => setList(mode)} className={`min-h-11 rounded-md border px-4 py-2 text-sm font-semibold transition ${list === mode ? "border-white bg-white text-black" : "border-white/20 text-zinc-300 hover:border-white"}`}>{label}<span className="ml-2 opacity-60">{counts[mode]}</span></button>)}</div>
       <p className="mt-3 text-xs leading-5 text-zinc-400">{library.error ? "Les listes synchronisées sont temporairement indisponibles. Réessaie dans un instant." : library.connected ? "Favoris et liste synchronisés avec ton compte Twitch. La position de lecture reste mémorisée sur cet appareil." : "Favoris, liste et position sauvegardés sur cet appareil. Connecte Twitch pour synchroniser tes listes entre appareils."}{!library.connected && !library.error && <a href="/api/twitch/login" className="ml-2 text-white underline underline-offset-4">Connecter Twitch</a>}</p>

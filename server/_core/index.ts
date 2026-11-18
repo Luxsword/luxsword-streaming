@@ -72,7 +72,7 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   // Certains auditeurs ajoutent un slash final au chemin du manifeste. Sans
   // cette route explicite, Vite/Express renvoie alors l’index HTML du SPA.
-  app.get(["/.well-known/ai-catalog.json/", "/ai-catalog.json/"], (_req, res) => {
+  app.get(["/.well-known/ai-catalog.json", "/.well-known/ai-catalog.json/", "/ai-catalog.json", "/ai-catalog.json/"], (_req, res) => {
     res.type("application/json").sendFile(path.resolve(process.cwd(), "client/public/.well-known/ai-catalog.json"));
   });
   registerStorageProxy(app);
