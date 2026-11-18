@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import { createServer } from "http";
 import net from "net";
+import path from "node:path";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { registerStorageProxy } from "./storageProxy";
@@ -69,6 +70,11 @@ async function startServer() {
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
+  // Certains auditeurs ajoutent un slash final au chemin du manifeste. Sans
+  // cette route explicite, Vite/Express renvoie alors l’index HTML du SPA.
+  app.get(["/.well-known/ai-catalog.json/", "/ai-catalog.json/"], (_req, res) => {
+    res.type("application/json").sendFile(path.resolve(process.cwd(), "client/public/.well-known/ai-catalog.json"));
+  });
   registerStorageProxy(app);
   registerOAuthRoutes(app);
   await registerTwitchRoutes(app);
