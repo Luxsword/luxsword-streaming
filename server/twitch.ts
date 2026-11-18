@@ -24,7 +24,12 @@ function requestProtocol(req: Request) {
 
 function redirectToOAuthOrigin(req: Request, res: Response, flow: "admin" | "user") {
   const callback = new URL(redirectUri());
-  const host = String(req.headers["x-forwarded-host"] ?? req.get("host") ?? "").split(",")[0].trim().toLowerCase();
+  // Si Host est déjà le domaine canonique, il prime sur un x-forwarded-host
+  // interne conservé par le proxy. Pour les tests/proxies qui exposent
+  // réellement le host public via x-forwarded-host, on continue de le respecter.
+  const requestHost = String(req.get("host") ?? "").split(",")[0].trim().toLowerCase();
+  const forwardedHost = String(req.headers["x-forwarded-host"] ?? "").split(",")[0].trim().toLowerCase();
+  const host = requestHost === callback.host.toLowerCase() ? requestHost : forwardedHost || requestHost;
   if (host === callback.host.toLowerCase() && requestProtocol(req) === callback.protocol.slice(0, -1)) return false;
   // Keep the registered callback URI and host-only cookies. Mint the browser nonce
   // only after reaching its origin; never share cookies across *.manus.space or
