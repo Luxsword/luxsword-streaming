@@ -20,7 +20,7 @@ describe("Découverte par les agents", () => {
   it("fournit un catalogue ARD JSON valide dans well-known", () => {
     expect(catalog.specVersion).toBe("1.0");
     expect(catalog.host.displayName).toBe("Luxsword Streaming");
-    expect(catalog.host.logoUrl).toContain("lx-official-icon_44166018.png");
+    expect(catalog.host.logoUrl).toContain("lx-official-icon-google_59422d08.png");
     expect(catalog.entries).toHaveLength(1);
     expect(catalog.entries[0]).toMatchObject({
       identifier: "urn:air:luxsword-streaming:website:public-site",

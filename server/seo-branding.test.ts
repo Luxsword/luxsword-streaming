@@ -17,7 +17,7 @@ describe("Identité SEO Luxsword Streaming", () => {
   });
 
   it("déclare le logo officiel dans les métadonnées et le schéma Organization", () => {
-    const logo = "/manus-storage/lx-official-icon_44166018.png";
+    const logo = "/manus-storage/lx-official-icon-google_59422d08.png";
     expect(html).toContain(`property="og:image" content="https://luxsword-streaming.com${logo}"`);
     expect(html).toContain(`name="twitter:image" content="https://luxsword-streaming.com${logo}"`);
     expect(html).toContain(`\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://luxsword-streaming.com${logo}\"`);
