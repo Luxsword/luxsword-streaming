@@ -11,13 +11,13 @@
   "theme_color": "#070707",
   "icons": [
     {
-      "src": "/manus-storage/luxsword-pwa-icon-black-192_8b8da779.png",
+      "src": "/manus-storage/luxsword-site-logo-pwa-192_896933b2.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/manus-storage/luxsword-pwa-icon-black-512_fd92da97.png",
+      "src": "/manus-storage/luxsword-site-logo-pwa-512_18fa2974.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

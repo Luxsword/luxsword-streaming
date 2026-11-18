@@ -32,8 +32,8 @@ export function ReplayNotificationMonitor() {
     navigator.serviceWorker.ready.then(registration => {
       registration.showNotification("Nouvelle rediffusion", {
         body: newest.title,
-        icon: "/manus-storage/luxsword-pwa-icon-black-192_8b8da779.png",
-        badge: "/manus-storage/luxsword-pwa-icon-black-192_8b8da779.png",
+        icon: "/manus-storage/luxsword-site-logo-pwa-192_896933b2.png",
+        badge: "/manus-storage/luxsword-site-logo-pwa-192_896933b2.png",
         tag: `replay-${newestId}`,
         data: { url: `/watch/${newest.slug}` },
       });
