@@ -62,7 +62,7 @@ export default function Home() {
       <main>
         <section className="relative isolate overflow-hidden border-b border-white/10">
           <img
-            src="/manus-storage/trois-guerriers-accueil_8bcd2785.webp"
+            src="/manus-storage/trois-guerriers-accueil_8bcd2785_21af91e1.webp"
             alt=""
             aria-hidden="true"
             fetchPriority="high"
@@ -75,7 +75,7 @@ export default function Home() {
             <div>
               <div className="max-w-[min(100%,720px)]">
                 <img
-                  src="/manus-storage/luxsword-home-wordmark-transparent_3875c7df.webp"
+                  src="/manus-storage/luxsword-home-wordmark-transparent_3875c7df_373ed739.webp"
                   alt="Luxsword Streaming"
                   width={1535}
                   height={1024}
@@ -387,7 +387,7 @@ export default function Home() {
         <div className="container flex flex-col gap-4 py-7 font-mono text-[10px] uppercase tracking-[.14em] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <span className="flex items-center gap-2">
             <img
-              src="/manus-storage/lx-official-transparent_61ce594e.webp"
+              src="/manus-storage/lx-official-transparent_61ce594e_4f995add.webp"
               alt=""
               className="h-5 w-5 bg-black p-0.5 object-contain"
             />

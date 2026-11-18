@@ -43,7 +43,7 @@ export default function PublicHeader() {
             >
               <span className="grid h-8 w-8 place-items-center bg-black p-1">
                 <img
-                  src="/manus-storage/lx-official-transparent_61ce594e.webp"
+                  src="/manus-storage/lx-official-transparent_61ce594e_4f995add.webp"
                   alt="Logo Luxsword Streaming"
                   className="h-full w-full object-contain"
                 />

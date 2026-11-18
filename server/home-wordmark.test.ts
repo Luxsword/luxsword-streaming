@@ -16,7 +16,7 @@ describe("Visuel Luxsword Streaming de l’accueil", () => {
   it("utilise le nouveau logo fourni sans l’ancien visuel", () => {
     const html = renderToStaticMarkup(createElement(Router, { ssrPath: "/" }, createElement(Home)));
     const title = html.match(/<img\b[^>]*alt="Luxsword Streaming"[^>]*>/)?.[0];
-    expect(title).toContain('/manus-storage/luxsword-home-wordmark-transparent_3875c7df.webp');
+    expect(title).toContain('/manus-storage/luxsword-home-wordmark-transparent_3875c7df_373ed739.webp');
     expect(html).not.toContain('luxsword-streaming-home_3dd39859.png');
     expect(title).toContain('width="1535"');
     expect(title).toContain('height="1024"');
@@ -24,7 +24,7 @@ describe("Visuel Luxsword Streaming de l’accueil", () => {
   });
   it("conserve les personnages de fond sans le bouton Twitch retiré", () => {
     const html = renderToStaticMarkup(createElement(Router, { ssrPath: "/" }, createElement(Home)));
-    expect(html).toContain('/manus-storage/trois-guerriers-accueil_8bcd2785.webp');
+    expect(html).toContain('/manus-storage/trois-guerriers-accueil_8bcd2785_21af91e1.webp');
     expect(html).not.toContain('Voir en direct sur Twitch');
   });
 });
