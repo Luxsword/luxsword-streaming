@@ -1,0 +1,18 @@
+# Luxsword Streaming
+
+Luxsword Streaming est la plateforme officielle de Luxsword pour regarder des rediffusions de streams, découvrir les annonces et playlists, suivre les chaînes officielles et collectionner des cartes liées à Twitch.
+
+## Pages principales
+
+- [Accueil](https://luxsword-streaming.com/): présentation de la plateforme et des contenus récents.
+- [Rediffusions](https://luxsword-streaming.com/rediffusions): regarder les rediffusions de streams publiées.
+- [Annonces](https://luxsword-streaming.com/annonces): consulter les annonces et actualités.
+- [Playlists](https://luxsword-streaming.com/playlists): parcourir les playlists publiques.
+- [Collection](https://luxsword-streaming.com/collection): découvrir la collection de cartes accessible avec Twitch.
+- [Mes chaînes](https://luxsword-streaming.com/mes-chaines): retrouver les chaînes officielles de Luxsword.
+
+## Identité
+
+- Nom officiel : Luxsword Streaming
+- Domaine officiel : https://luxsword-streaming.com/
+- Langue principale : français

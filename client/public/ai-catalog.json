@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Luxsword Streaming",
+    "documentationUrl": "https://luxsword-streaming.com/llms.txt",
+    "logoUrl": "https://luxsword-streaming.com/manus-storage/lx-official-icon_44166018.png"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:luxsword-streaming:website:public-site",
+      "displayName": "Luxsword Streaming — plateforme publique",
+      "type": "text/html",
+      "url": "https://luxsword-streaming.com/",
+      "description": "Plateforme publique de rediffusions de streams, annonces, playlists, chaînes officielles et collection de cartes Luxsword.",
+      "tags": ["streaming", "rediffusions", "playlists", "collection", "Luxsword"],
+      "capabilities": ["BrowsePublicContent", "WatchStreamReplays", "DiscoverPlaylists"],
+      "representativeQueries": [
+        "Trouver les rediffusions de streams Luxsword",
+        "Découvrir les playlists et annonces Luxsword"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-11-18T16:00:00Z"
+    }
+  ]
+}
