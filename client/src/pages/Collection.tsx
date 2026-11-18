@@ -1496,7 +1496,7 @@ export function PackOpening({
               className="fixed inset-0 z-[101] block h-screen w-screen max-w-none border-0 bg-transparent"
               sandbox="allow-scripts"
             />
-            {stage === "pack" && (
+            {packRevealed && (
               <button
                 type="button"
                 onClick={onCollection}
