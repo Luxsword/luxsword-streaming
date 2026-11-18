@@ -7,6 +7,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import LoadingLogo from "./components/LoadingLogo";
 import InstallAppPrompt from "./components/InstallAppPrompt";
+import { ReplayNotificationMonitor } from "./components/ReplayNotifications";
 import Home from "./pages/Home";
 
 const Admin = lazy(() => import("./pages/Admin"));
@@ -24,6 +25,7 @@ const ChannelsPage = lazy(() => import("./pages/PublicPages").then(module => ({ 
 const PlaylistsPage = lazy(() => import("./pages/PublicPages").then(module => ({ default: module.PlaylistsPage })));
 const SearchPage = lazy(() => import("./pages/PublicPages").then(module => ({ default: module.SearchPage })));
 const CommunityPage = lazy(() => import("./pages/Community"));
+const HelpPage = lazy(() => import("./pages/PublicPages").then(module => ({ default: module.HelpPage })));
 const CollectionPage = lazy(() => import("./pages/Collection"));
 const CollectionProfile = lazy(() => import("./pages/CollectionProfile"));
 const Replays = lazy(() => import("./pages/Replays"));
@@ -46,6 +48,7 @@ function Router() {
         <Route path={"/collection/profil"} component={CollectionProfile} />
         <Route path={"/mes-chaines"} component={ChannelsPage} />
         <Route path={"/communaute"} component={CommunityPage} />
+        <Route path={"/aide"} component={HelpPage} />
         <Route path={"/recherche"} component={SearchPage} />
         <Route path={"/watch/:slug"} component={Watch} />
         <Route path={"/playlist/:slug"} component={Playlist} />
@@ -71,6 +74,7 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <InstallAppPrompt />
+          <ReplayNotificationMonitor />
           <Router />
         </TooltipProvider>
       </ThemeProvider>

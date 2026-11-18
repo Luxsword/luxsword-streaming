@@ -11,8 +11,8 @@ describe("PWA Luxsword Streaming", () => {
     expect(manifest.display).toBe("standalone");
     expect(manifest.start_url).toBe("/");
     expect(manifest.icons).toEqual(expect.arrayContaining([
-      expect.objectContaining({ sizes: "192x192", type: "image/png" }),
-      expect.objectContaining({ sizes: "512x512", type: "image/png" }),
+      expect.objectContaining({ src: expect.stringContaining("luxsword-pwa-icon-black-192"), sizes: "192x192", type: "image/png" }),
+      expect.objectContaining({ src: expect.stringContaining("luxsword-pwa-icon-black-512"), sizes: "512x512", type: "image/png" }),
     ]));
   });
 

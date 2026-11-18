@@ -18,7 +18,7 @@ describe("Bouton Accueil", () => {
   it("est le premier onglet de la navigation commune, sans doublon", () => {
     expect(publicNavigation[0]).toEqual({ id: "home", label: "Accueil", href: "/" });
     expect(publicNavigation.filter(item => item.id === "home")).toHaveLength(1);
-    expect(publicNavigation).toHaveLength(8);
+    expect(publicNavigation).toHaveLength(9);
   });
   it("est rendu avec le lien de retour à l’accueil dans l’en-tête", () => {
     expect(homeLink("/rediffusions")).toContain('href="/"');
@@ -30,13 +30,13 @@ describe("Bouton Accueil", () => {
   });
   it("rend tous les onglets en blanc, y compris les onglets non actifs", () => {
     const links = Array.from(nav("/mes-chaines").matchAll(/<a\b[^>]*class="([^"]*)"/g), item => item[1]);
-    expect(links).toHaveLength(8);
+    expect(links).toHaveLength(9);
     expect(links.every(classes => classes.split(" ").includes("text-white"))).toBe(true);
     expect(links.some(classes => classes.includes("text-muted-foreground"))).toBe(false);
   });
   it("rend tous les onglets avec une taille lisible et la graisse Bold", () => {
     const classes = Array.from(nav("/").matchAll(/<a\b[^>]*class="([^"]*)"/g), item => item[1].split(" "));
-    expect(classes).toHaveLength(8);
+    expect(classes).toHaveLength(9);
     expect(classes.every(tokens => tokens.includes("text-sm") && tokens.includes("font-bold"))).toBe(true);
     expect(classes.some(tokens => tokens.includes("text-[10px]"))).toBe(false);
   });

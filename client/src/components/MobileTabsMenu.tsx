@@ -1,9 +1,9 @@
 import { Link } from "wouter";
-import { Bell, House, Image, ListVideo, Menu, Package, Radio, Search, Settings2, Sparkles, Users } from "lucide-react";
+import { Bell, CircleHelp, House, Image, ListVideo, Menu, Package, Radio, Search, Settings2, Sparkles, Users } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { publicNavigation } from "@shared/publicNavigation";
 
-const icons = { home: House, featured: Sparkles, announcements: Bell, replays: Radio, playlists: ListVideo, collection: Package, channels: Users, community: Image } as const;
+const icons = { home: House, featured: Sparkles, announcements: Bell, replays: Radio, playlists: ListVideo, collection: Package, channels: Users, community: Image, help: CircleHelp } as const;
 
 export default function MobileTabsMenu({ embedded = false }: { embedded?: boolean }) {
   const wrapperClass = embedded ? "absolute right-0 top-0 z-10" : "fixed right-3 top-[17px] z-50";
