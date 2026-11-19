@@ -22,4 +22,15 @@ describe("historique serveur des annonces", () => {
     expect(page).toContain("recordHistory.mutateAsync(payload)");
     expect(admin).toContain('setLocation("/admin/stats")');
   });
+
+  it("permet d’importer un ZIP de vidéos et de les ajouter comme médias lisibles", () => {
+    const page = readFileSync(resolve(process.cwd(), "client/src/pages/AdminAnnouncements.tsx"), "utf8");
+    expect(page).toContain('import JSZip from "jszip"');
+    expect(page).toContain("extractAnnouncementVideos");
+    expect(page).toContain("supportedVideoExtensions");
+    expect(page).toContain('accept=".zip,application/zip"');
+    expect(page).toContain("onVideoZip");
+    expect(page).toContain('entry.async("blob")');
+    expect(page).toContain("uploadAnnouncementVideo(video)");
+  });
 });
