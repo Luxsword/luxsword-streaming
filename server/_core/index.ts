@@ -36,7 +36,9 @@ function decodeFilenameHeader(value: string) {
     return value;
   }
 }
-
+function escapeXml(value: string) {
+  return value.replace(/[<>&'\"]/g, character => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", "\"": "&quot;" })[character] ?? character);
+}
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
     const server = net.createServer();
@@ -78,6 +80,29 @@ async function startServer() {
   // cette route explicite, Vite/Express renvoie alors l’index HTML du SPA.
   app.get(["/.well-known/ai-catalog.json", "/.well-known/ai-catalog.json/", "/ai-catalog.json", "/ai-catalog.json/"], (_req, res) => {
     res.type("application/json").sendFile(path.resolve(process.cwd(), "client/public/.well-known/ai-catalog.json"));
+  });
+  app.get(["/sitemap.xml", "/sitemap.xml/"], async (_req, res, next) => {
+    try {
+      const [publishedReplays, publishedPlaylists] = await Promise.all([
+        db.listPublishedReplays(),
+        db.listPublishedPlaylists(),
+      ]);
+      const urls = [
+        "/",
+        "/rediffusions",
+        "/annonces",
+        "/playlists",
+        "/mes-chaines",
+        "/collection",
+        ...publishedReplays.map(replay => `/watch/${replay.slug}`),
+        ...publishedPlaylists.map(playlist => `/playlist/${playlist.slug}`),
+      ];
+      const uniqueUrls = Array.from(new Set(urls));
+      const body = uniqueUrls.map(url => `  <url><loc>https://luxsword-streaming.com${escapeXml(url)}</loc></url>`).join("\n");
+      res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>`);
+    } catch (error) {
+      next(error);
+    }
   });
   registerStorageProxy(app);
   registerOAuthRoutes(app);
