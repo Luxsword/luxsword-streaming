@@ -302,6 +302,13 @@ describe("animation du pack", () => {
     expect(announcementSource).toContain("AnnouncementVideo");
   });
 
+  it("utilise la miniature de la première vidéo quand une annonce À la une n’a pas d’image", () => {
+    const dbSource = readFileSync(resolve(process.cwd(), "server/db.ts"), "utf8");
+    expect(dbSource).toContain("announcement.videoUrls");
+    expect(dbSource).toContain("videoThumbnail");
+    expect(dbSource).toContain("announcement.imageUrl || videoThumbnail");
+  });
+
   it("programme les rediffusions et confirme leur publication", () => {
     const schemaSource = readFileSync(resolve(process.cwd(), "drizzle/schema.ts"), "utf8");
     const routerSource = readFileSync(resolve(process.cwd(), "server/routers/replays.ts"), "utf8");

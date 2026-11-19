@@ -273,7 +273,22 @@ export async function listPublicHighlights(): Promise<PublicHighlight[]> {
   ]);
   const mapReplay = (replay: typeof replays.$inferSelect, kind: HighlightKind): PublicHighlight => ({ id: replay.id, kind, contentType: "replay", title: replay.title, description: replay.description, href: `/watch/${replay.slug}`, thumbnailUrl: replay.thumbnailUrl, durationSeconds: replay.durationSeconds });
   const mapPlaylist = (playlist: typeof playlists.$inferSelect, kind: HighlightKind): PublicHighlight => ({ id: playlist.id, kind, contentType: "playlist", title: playlist.title, description: playlist.description, href: `/playlist/${playlist.slug}`, thumbnailUrl: playlist.thumbnailUrl, durationSeconds: null });
-  const mapAnnouncement = (announcement: typeof announcements.$inferSelect, kind: HighlightKind): PublicHighlight => ({ id: announcement.id, kind, contentType: "announcement", title: announcement.title, description: announcement.content, href: "/annonces", thumbnailUrl: announcement.imageUrl, durationSeconds: null });
+  const mapAnnouncement = (announcement: typeof announcements.$inferSelect, kind: HighlightKind): PublicHighlight => {
+    let videoThumbnail: string | null = null;
+    if (!announcement.imageUrl && announcement.videoUrls) {
+      try {
+        const videos = JSON.parse(announcement.videoUrls) as unknown;
+        if (Array.isArray(videos)) {
+          const candidate = videos.find(item => item && typeof item === "object" && typeof (item as { thumbnailUrl?: unknown }).thumbnailUrl === "string") as { thumbnailUrl?: string } | undefined;
+          const url = candidate?.thumbnailUrl?.trim();
+          if (url && (url.startsWith("/manus-storage/") || /^https:\/\//i.test(url))) videoThumbnail = url;
+        }
+      } catch {
+        videoThumbnail = null;
+      }
+    }
+    return { id: announcement.id, kind, contentType: "announcement", title: announcement.title, description: announcement.content, href: "/annonces", thumbnailUrl: announcement.imageUrl || videoThumbnail, durationSeconds: null };
+  };
   const pinned = latestHighlight([...pinnedReplays.map(item => mapReplay(item, "pinned")), ...pinnedPlaylists.map(item => mapPlaylist(item, "pinned")), ...pinnedAnnouncements.map(item => mapAnnouncement(item, "pinned"))]);
   const featured = latestHighlight([...featuredReplays.map(item => mapReplay(item, "featured")), ...featuredPlaylists.map(item => mapPlaylist(item, "featured")), ...featuredAnnouncements.map(item => mapAnnouncement(item, "featured"))]);
   return [pinned, featured].filter((item): item is PublicHighlight => Boolean(item));
