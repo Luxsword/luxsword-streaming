@@ -33,4 +33,14 @@ describe("historique serveur des annonces", () => {
     expect(page).toContain('entry.async("blob")');
     expect(page).toContain("uploadAnnouncementVideo(video)");
   });
+
+  it("permet de choisir une miniature depuis l’ordinateur pour chaque vidéo", () => {
+    const page = readFileSync(resolve(process.cwd(), "client/src/pages/AdminAnnouncements.tsx"), "utf8");
+    expect(page).toContain("uploadAnnouncementThumbnail");
+    expect(page).toContain("onVideoThumbnail");
+    expect(page).toContain('accept="image/jpeg,image/png,image/webp"');
+    expect(page).toContain('x-media-kind": "thumbnail"');
+    expect(page).toContain("thumbnailUrl: uploaded.url");
+    expect(page).toContain("Choisir une image");
+  });
 });
