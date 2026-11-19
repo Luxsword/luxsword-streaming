@@ -60,7 +60,11 @@ async function startServer() {
   const app = express();
   const server = createServer(app);
   app.use((req, res, next) => {
-    const canonicalUrl = getCanonicalRedirect(req.hostname, req.originalUrl);
+    const forwardedHost = String(req.headers["x-forwarded-host"] || "")
+      .split(",", 1)[0]
+      .trim();
+    const requestHost = forwardedHost || req.hostname;
+    const canonicalUrl = getCanonicalRedirect(requestHost, req.originalUrl);
     if (canonicalUrl) {
       res.redirect(308, canonicalUrl);
       return;
