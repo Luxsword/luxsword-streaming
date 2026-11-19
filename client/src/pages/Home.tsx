@@ -14,13 +14,12 @@ import {
   formatReplayDate,
   getAnnouncementImages,
   getAnnouncementVideos,
-  getExternalEmbedUrl,
-  getExternalReplay,
 } from "@shared/replays";
 import { formatReplayDuration } from "@shared/replayDisplay";
 import PublicHeader from "@/components/PublicHeader";
 import { SocialChannels } from "@/components/SocialChannels";
 import LoadingLogo from "@/components/LoadingLogo";
+import AnnouncementVideo from "@/components/AnnouncementVideo";
 import { useReplayProgress } from "@/hooks/useReplayProgress";
 import { getContinueWatching } from "@shared/replayLibrary";
 import { formatReplayTimestamp } from "@shared/replayProgress";
@@ -450,29 +449,7 @@ function AnnouncementCard({
       )}
       {videos.length > 0 && (
         <div className="grid gap-2 bg-black p-2">
-          {videos.map((video, index) => {
-            const external = getExternalReplay(video.url);
-            return external ? (
-              <iframe
-                key={`${video.url}-${index}`}
-                src={getExternalEmbedUrl(external, window.location.hostname)}
-                title={`Vidéo ${index + 1} de l’annonce`}
-                className="aspect-video w-full border-0"
-                allow="autoplay; fullscreen"
-                allowFullScreen
-              />
-            ) : (
-              <video
-                key={`${video.url}-${index}`}
-                src={video.url}
-                poster={video.thumbnailUrl ?? undefined}
-                className="w-full"
-                controls
-                playsInline
-                preload="metadata"
-              />
-            );
-          })}
+          {videos.map((video, index) => <AnnouncementVideo key={`${video.url}-${index}`} video={video} index={index} />)}
         </div>
       )}
       <div className="relative p-5">

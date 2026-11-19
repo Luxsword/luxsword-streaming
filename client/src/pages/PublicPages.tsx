@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import PublicHeader from "@/components/PublicHeader";
 import { SocialChannels } from "@/components/SocialChannels";
+import AnnouncementVideo from "@/components/AnnouncementVideo";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
 import { matchesSearch } from "@shared/search";
@@ -20,8 +21,6 @@ import {
   formatReplayDate,
   getAnnouncementImages,
   getAnnouncementVideos,
-  getExternalEmbedUrl,
-  getExternalReplay,
 } from "@shared/replays";
 import { formatReplayDuration } from "@shared/replayDisplay";
 
@@ -329,32 +328,7 @@ export function AnnouncementsPage() {
                 ) : null}
                 {videos.length ? (
                   <div className="grid gap-3 bg-black p-3">
-                    {videos.map((video, index) => {
-                      const external = getExternalReplay(video.url);
-                      return external ? (
-                        <iframe
-                          key={`${video.url}-${index}`}
-                          src={getExternalEmbedUrl(
-                            external,
-                            window.location.hostname
-                          )}
-                          title={`Vidéo ${index + 1} de l’annonce`}
-                          className="aspect-video w-full border-0"
-                          allow="autoplay; fullscreen"
-                          allowFullScreen
-                        />
-                      ) : (
-                        <video
-                          key={`${video.url}-${index}`}
-                          src={video.url}
-                          poster={video.thumbnailUrl ?? undefined}
-                          className="w-full"
-                          controls
-                          playsInline
-                          preload="metadata"
-                        />
-                      );
-                    })}
+                    {videos.map((video, index) => <AnnouncementVideo key={`${video.url}-${index}`} video={video} index={index} />)}
                   </div>
                 ) : null}
                 <div className="relative p-4 sm:p-5">

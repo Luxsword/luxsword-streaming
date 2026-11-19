@@ -299,7 +299,7 @@ describe("animation du pack", () => {
     expect(replaySource).toContain("Nouveau");
     expect(adminCollectionSource).toContain("exportLogs");
     expect(adminCollectionSource).toContain("TomeLayoutPreview");
-    expect(announcementSource).toContain("getExternalEmbedUrl");
+    expect(announcementSource).toContain("AnnouncementVideo");
   });
 
   it("programme les rediffusions et confirme leur publication", () => {

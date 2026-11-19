@@ -43,4 +43,12 @@ describe("historique serveur des annonces", () => {
     expect(page).toContain("thumbnailUrl: uploaded.url");
     expect(page).toContain("Choisir une image");
   });
+
+  it("affiche une miniature avant l’iframe pour les liens YouTube ou Twitch", () => {
+    const player = readFileSync(resolve(process.cwd(), "client/src/components/AnnouncementVideo.tsx"), "utf8");
+    expect(player).toContain("video.thumbnailUrl && !started");
+    expect(player).toContain("getExternalEmbedUrl");
+    expect(player).toContain("setStarted(true)");
+    expect(player).toContain("poster={video.thumbnailUrl ?? undefined}");
+  });
 });
