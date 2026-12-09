@@ -5,6 +5,7 @@ import {
   Bell,
   CirclePlay,
   Clock3,
+  ExternalLink,
   ListVideo,
   Radio,
   Search,
@@ -349,6 +350,18 @@ export function AnnouncementsPage() {
                   <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-zinc-300">
                     {announcement.content}
                   </p>
+                  {getLiveAnnouncementUrl(announcement) && (
+                    <a
+                      href={getLiveAnnouncementUrl(announcement)!}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-5 inline-flex items-center gap-2 bg-white px-4 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[.13em] text-black transition hover:bg-violet-200"
+                    >
+                      <CirclePlay className="h-4 w-4" />
+                      Voir le live sur Twitch
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  )}
                 </div>
               </article>
             );
@@ -361,6 +374,11 @@ export function AnnouncementsPage() {
       </section>
     </PublicPage>
   );
+}
+
+function getLiveAnnouncementUrl(announcement: { title: string; content: string }) {
+  if (!announcement.title.startsWith("🔴 En direct sur Twitch")) return null;
+  return announcement.content.match(/https:\/\/twitch\.tv\/[\w-]+/i)?.[0] ?? null;
 }
 
 export function PlaylistsPage() {

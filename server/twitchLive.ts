@@ -50,7 +50,7 @@ export async function announceCurrentTwitchLive() {
       videoUrls: null,
       status: "published",
       isPinned: 0,
-      isFeatured: 0,
+      isFeatured: 1,
       isActive: 1,
       scheduledAt: null,
     });

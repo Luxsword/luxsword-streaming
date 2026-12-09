@@ -5,6 +5,7 @@ import {
   CirclePlay,
   Clock3,
   Command,
+  ExternalLink,
   ListVideo,
   Play,
   Sparkles,
@@ -430,6 +431,7 @@ function AnnouncementCard({
     announcement.imageUrls
   );
   const videos = getAnnouncementVideos(announcement.videoUrls);
+  const liveUrl = getLiveAnnouncementUrl(announcement);
   return (
     <article
       className={`home-announcement-card overflow-hidden border ${compact ? "home-announcement-card-compact max-h-[30rem] overflow-y-auto" : ""} ${announcement.isPinned ? "border-white/35 bg-white/[.06]" : "border-white/10 bg-black/20"}`}
@@ -475,9 +477,26 @@ function AnnouncementCard({
         <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-400">
           {announcement.content}
         </p>
+        {liveUrl && (
+          <a
+            href={liveUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-5 inline-flex items-center gap-2 bg-white px-4 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[.13em] text-black transition hover:bg-violet-200"
+          >
+            <CirclePlay className="h-4 w-4" />
+            Voir le live sur Twitch
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        )}
       </div>
     </article>
   );
+}
+
+function getLiveAnnouncementUrl(announcement: { title: string; content: string }) {
+  if (!announcement.title.startsWith("🔴 En direct sur Twitch")) return null;
+  return announcement.content.match(/https:\/\/twitch\.tv\/[\w-]+/i)?.[0] ?? null;
 }
 
 function HighlightCard({

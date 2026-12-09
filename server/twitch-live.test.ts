@@ -53,6 +53,7 @@ describe("annonce automatique du live Twitch", () => {
       imageUrl: "/manus-storage/public/RejoinslelivesurTwitch_230d43e7.png",
       imageKey: "public/RejoinslelivesurTwitch_230d43e7.png",
       status: "published",
+      isFeatured: 1,
       isActive: 1,
     }));
     expect(mocks.complete).toHaveBeenCalledWith("stream-abc", 42);
