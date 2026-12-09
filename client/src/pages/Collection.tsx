@@ -6,6 +6,7 @@ import {
   Download,
   Gem,
   Lock,
+  LogOut,
   Maximize2,
   Package,
   PackageOpen,
@@ -678,13 +679,20 @@ export default function CollectionPage() {
                   Les doublons sont autorisés.
                 </p>
               </header>
-              <div className="mt-5 flex justify-end">
+              <div className="mt-5 flex flex-wrap justify-end gap-2">
                 <a
                   href="/collection/profil"
                   className="inline-flex items-center gap-2 border border-white/25 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[.12em] text-white transition hover:border-white hover:bg-white hover:text-black"
                 >
                   <Crown className="h-3.5 w-3.5" />
                   Mon profil Collection
+                </a>
+                <a
+                  href="/api/twitch/logout"
+                  className="inline-flex items-center gap-2 border border-[#9146FF]/60 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[.12em] text-violet-200 transition hover:border-[#9146FF] hover:bg-[#9146FF] hover:text-white"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Changer de compte Twitch
                 </a>
               </div>
               {pendingReward && (

@@ -133,8 +133,9 @@ export async function registerTwitchRoutes(app: Express) {
     res.redirect(`https://id.twitch.tv/oauth2/authorize?${params.toString()}`);
   });
 
-  app.get("/api/twitch/logout", (_req, res) => {
-    res.clearCookie(TWITCH_USER_COOKIE, { path: "/", httpOnly: true, sameSite: "lax", secure: true });
+  app.get("/api/twitch/logout", (req, res) => {
+    res.clearCookie(TWITCH_USER_COOKIE, cookieOptions(req));
+    res.clearCookie(TWITCH_STATE_COOKIE, cookieOptions(req));
     res.redirect("/collection");
   });
 
