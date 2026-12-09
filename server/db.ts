@@ -547,8 +547,23 @@ export async function saveTwitchChannelAuth(input: { broadcasterUserId: string; 
 export async function reserveTwitchLiveAnnouncement(input: { streamId: string; startedAt: Date }) {
   const db = await getDb();
   if (!db) return false;
-  const result = await db.insert(twitchLiveAnnouncements).values(input).onDuplicateKeyUpdate({ set: { streamId: input.streamId } });
-  return Number(result[0]?.affectedRows ?? 0) > 0;
+  const existing = await db
+    .select({ id: twitchLiveAnnouncements.id })
+    .from(twitchLiveAnnouncements)
+    .where(eq(twitchLiveAnnouncements.streamId, input.streamId))
+    .limit(1);
+  if (existing.length > 0) return false;
+
+  try {
+    await db.insert(twitchLiveAnnouncements).values(input);
+    return true;
+  } catch (error) {
+    // Two public requests can detect the same live at the same time. The
+    // unique streamId constraint makes the second reservation lose the race.
+    const databaseError = error as { code?: string; errno?: number };
+    if (databaseError.code === "ER_DUP_ENTRY" || databaseError.errno === 1062) return false;
+    throw error;
+  }
 }
 
 export async function completeTwitchLiveAnnouncement(streamId: string, announcementId: number) {
