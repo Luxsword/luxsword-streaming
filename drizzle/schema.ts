@@ -182,6 +182,14 @@ export const twitchChannelAuth = mysqlTable("twitchChannelAuth", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
+export const twitchLiveAnnouncements = mysqlTable("twitchLiveAnnouncements", {
+  id: int("id").autoincrement().primaryKey(),
+  streamId: varchar("streamId", { length: 80 }).notNull().unique(),
+  announcementId: int("announcementId"),
+  startedAt: timestamp("startedAt").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
 export const twitchUserConnections = mysqlTable("twitchUserConnections", {
   id: int("id").autoincrement().primaryKey(),
   twitchUserId: varchar("twitchUserId", { length: 64 }).notNull().unique(),

@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gt, gte, isNull, lte, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { adminLoginEvents, adminPasskeys, adminSecurityState, announcements, announcementHistory, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, packOpeningEvents, playlistReplays, playlists, replayViewEvents, replays, users, collectionSettings, twitchChannelAuth, twitchUserCollections, twitchUserConnections } from "../drizzle/schema";
+import { adminLoginEvents, adminPasskeys, adminSecurityState, announcements, announcementHistory, communityBannedIps, communityPosts, communityReactions, InsertAnnouncement, InsertCommunityPost, InsertPlaylist, InsertReplay, InsertUser, packOpeningEvents, playlistReplays, playlists, replayViewEvents, replays, users, collectionSettings, twitchChannelAuth, twitchLiveAnnouncements, twitchUserCollections, twitchUserConnections } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 import { findPendingTomeReward, mergeCollectionInventories, type CollectionCard, type RewardTome } from "../shared/collectionProgress";
 
@@ -535,6 +535,19 @@ export async function saveTwitchChannelAuth(input: { broadcasterUserId: string; 
   const db = await getDb();
   if (!db) throw new Error("La base de données est indisponible.");
   await db.insert(twitchChannelAuth).values({ id: 1, ...input }).onDuplicateKeyUpdate({ set: input });
+}
+
+export async function reserveTwitchLiveAnnouncement(input: { streamId: string; startedAt: Date }) {
+  const db = await getDb();
+  if (!db) return false;
+  const result = await db.insert(twitchLiveAnnouncements).values(input).onDuplicateKeyUpdate({ set: { streamId: input.streamId } });
+  return Number(result[0]?.affectedRows ?? 0) > 0;
+}
+
+export async function completeTwitchLiveAnnouncement(streamId: string, announcementId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(twitchLiveAnnouncements).set({ announcementId }).where(eq(twitchLiveAnnouncements.streamId, streamId));
 }
 
 export async function saveTwitchUserConnection(input: { twitchUserId: string; twitchLogin: string; accessToken: string; refreshToken: string; expiresAt: Date }) {

@@ -38,7 +38,10 @@ type Highlight = {
 export default function Home() {
   const replaysQuery = trpc.replays.listPublished.useQuery();
   const playlistsQuery = trpc.playlists.listPublished.useQuery();
-  const announcementsQuery = trpc.announcements.listPublished.useQuery();
+  const announcementsQuery = trpc.announcements.listPublished.useQuery(undefined, {
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  });
   const highlightsQuery = trpc.featured.listPublic.useQuery();
   const highlights = highlightsQuery.data ?? [];
   const highlightedReplayIds = new Set(
