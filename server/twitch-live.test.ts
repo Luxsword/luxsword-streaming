@@ -59,14 +59,33 @@ describe("annonce automatique du live Twitch", () => {
     expect(mocks.complete).toHaveBeenCalledWith("stream-abc", 42);
   });
 
-  it("n’ajoute pas de doublon lorsque le stream a déjà été annoncé", async () => {
-    mocks.reserve.mockResolvedValue(false);
-    vi.stubGlobal("fetch", vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ access_token: "app-token", expires_in: 3600 }), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify(livePayload), { status: 200 })));
+	it("n’ajoute pas de doublon lorsque le stream a déjà été annoncé", async () => {
+		mocks.reserve.mockResolvedValue(false);
+		vi.stubGlobal("fetch", vi.fn()
+			.mockResolvedValueOnce(new Response(JSON.stringify({ access_token: "app-token", expires_in: 3600 }), { status: 200 }))
+			.mockResolvedValueOnce(new Response(JSON.stringify(livePayload), { status: 200 })));
 
     await expect(announceCurrentTwitchLive()).resolves.toMatchObject({ live: true, created: false, streamId: "stream-abc" });
-    expect(mocks.create).not.toHaveBeenCalled();
-    expect(mocks.complete).not.toHaveBeenCalled();
-  });
+		expect(mocks.create).not.toHaveBeenCalled();
+		expect(mocks.complete).not.toHaveBeenCalled();
+	});
+
+	it("crée une nouvelle annonce lorsqu’un nouveau live commence", async () => {
+		mocks.create.mockResolvedValueOnce(42).mockResolvedValueOnce(43);
+		mocks.reserve.mockResolvedValueOnce(true).mockResolvedValueOnce(true);
+		vi.stubGlobal("fetch", vi.fn()
+			.mockResolvedValueOnce(new Response(JSON.stringify({ access_token: "app-token", expires_in: 3600 }), { status: 200 }))
+			.mockResolvedValueOnce(new Response(JSON.stringify(livePayload), { status: 200 }))
+			.mockResolvedValueOnce(new Response(JSON.stringify({
+				data: [{ id: "stream-next", title: "Nouveau live", game_name: "Dragon Ball", started_at: "2026-12-10T18:00:00Z" }],
+			}), { status: 200 })));
+
+		await expect(announceCurrentTwitchLive()).resolves.toMatchObject({ live: true, created: true, streamId: "stream-abc", announcementId: 42 });
+		await expect(announceCurrentTwitchLive()).resolves.toMatchObject({ live: true, created: true, streamId: "stream-next", announcementId: 43 });
+		expect(mocks.create).toHaveBeenCalledTimes(2);
+		expect(mocks.reserve).toHaveBeenNthCalledWith(1, { streamId: "stream-abc", startedAt: new Date("2026-12-09T18:00:00Z") });
+		expect(mocks.reserve).toHaveBeenNthCalledWith(2, { streamId: "stream-next", startedAt: new Date("2026-12-10T18:00:00Z") });
+		expect(mocks.complete).toHaveBeenNthCalledWith(1, "stream-abc", 42);
+		expect(mocks.complete).toHaveBeenNthCalledWith(2, "stream-next", 43);
+	});
 });
