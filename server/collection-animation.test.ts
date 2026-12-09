@@ -119,6 +119,17 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('window.localStorage.setItem(inventoryKey, JSON.stringify(current))');
   });
 
+  it("isole strictement les collections par identifiant Twitch", () => {
+    const routerSource = readFileSync(resolve(process.cwd(), "server/routers/twitch.ts"), "utf8");
+    expect(routerSource).toContain("twitchUserId }");
+    expect(collectionSource).toContain('accountStorageKey(inventoryKeyPrefix, twitchUserId)');
+    expect(collectionSource).toContain('accountStorageKey(pendingRewardKeyPrefix, twitchUserId)');
+    expect(collectionSource).toContain('savedCollection.data?.inventory');
+    expect(collectionSource).toContain("The old global localStorage key is");
+    expect(collectionSource).not.toContain('const inventoryKey = "luxsword:collection:inventory";');
+    expect(collectionSource).not.toContain('mergeCollectionInventories(');
+  });
+
   it("permet de configurer plus de 100 cartes dans un tome", () => {
     const adminSource = readFileSync(resolve(process.cwd(), "client/src/pages/AdminCollection.tsx"), "utf8");
     const routerSource = readFileSync(resolve(process.cwd(), "server/routers/content.ts"), "utf8");

@@ -53,7 +53,7 @@ beforeEach(() => {
 
 async function expectDenied(ctx: TrpcContext) {
   const caller = twitchRouter.createCaller(ctx);
-  expect(await caller.userStatus()).toEqual({ connected: false, login: null });
+  expect(await caller.userStatus()).toEqual({ connected: false, login: null, twitchUserId: null });
   expect(await caller.packStatus({ localDate })).toEqual({ connected: false, date: localDate, count: 0, limit: 50 });
   expect(await caller.claimPack({ localDate })).toEqual({ allowed: false, reason: "not_connected", date: localDate, count: 0, limit: 50 });
   expect(await caller.myCollection()).toEqual({ inventory: {} });
@@ -97,7 +97,7 @@ describe("Collection accessible uniquement via une session Twitch", () => {
     const ctx = context(user, twitchCookie());
     expect(getTwitchUserIdFromRequest(ctx.req)).toBe("twitch-123");
     const caller = twitchRouter.createCaller(ctx);
-    expect(await caller.userStatus()).toEqual({ connected: true, login: "twitch_viewer" });
+    expect(await caller.userStatus()).toEqual({ connected: true, login: "twitch_viewer", twitchUserId: "twitch-123" });
     expect(await caller.myCollection()).toEqual({ inventory: { hero: 2 } });
     expect(await caller.packStatus({ localDate })).toMatchObject({ connected: true, count: 3 });
     expect(await caller.claimPack({ localDate })).toMatchObject({ allowed: true, count: 4 });

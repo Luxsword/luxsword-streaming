@@ -29,7 +29,6 @@ import {
   getTomeCards,
   getTomeProgress,
   getTomeRewardCard,
-  mergeCollectionInventories,
   type TomeRewardRank,
 } from "@shared/collectionProgress";
 import {
@@ -81,8 +80,8 @@ type NothingItem = {
 
 
 const watchKey = "luxsword:collection:dragon-ball-xenoverse-seconds";
-const inventoryKey = "luxsword:collection:inventory";
-const pendingRewardKey = "luxsword:collection:pending-reward";
+const inventoryKeyPrefix = "luxsword:collection:inventory";
+const pendingRewardKeyPrefix = "luxsword:collection:pending-reward";
 const cardRegistryKey = "luxsword:collection:card-registry";
 const dailyPackLimit = 50;
 const packResetHour = 20;
@@ -224,9 +223,13 @@ function getInventoryCount(inventory: Record<string, number>, card: Card) {
       .map(key => Number(inventory[key] ?? 0))
   );
 }
-function readInventory(): Record<string, number> {
+function accountStorageKey(prefix: string, twitchUserId: string | null | undefined) {
+  return twitchUserId ? `${prefix}:${encodeURIComponent(twitchUserId)}` : null;
+}
+function readInventory(storageKey: string | null): Record<string, number> {
+  if (!storageKey) return {};
   try {
-    const value = JSON.parse(window.localStorage.getItem(inventoryKey) ?? "{}");
+    const value = JSON.parse(window.localStorage.getItem(storageKey) ?? "{}");
     return typeof value === "object" && value ? value : {};
   } catch {
     return {};
@@ -312,6 +315,9 @@ function playRevealSound(result: Result) {
 export default function CollectionPage() {
   const configQuery = trpc.collection.getConfig.useQuery();
   const twitchStatus = trpc.twitch.userStatus.useQuery();
+  const twitchUserId = twitchStatus.data?.twitchUserId ?? null;
+  const inventoryKey = accountStorageKey(inventoryKeyPrefix, twitchUserId);
+  const pendingRewardKey = accountStorageKey(pendingRewardKeyPrefix, twitchUserId);
   const [localDate, setLocalDate] = useState(getLocalDateKey);
   const packStatus = trpc.twitch.packStatus.useQuery(
     { localDate },
@@ -392,6 +398,7 @@ export default function CollectionPage() {
   const [selectedPack, setSelectedPack] = useState("default");
   const [inventory, setInventory] = useState<Record<string, number>>({});
   const [inventoryReady, setInventoryReady] = useState(false);
+  const [inventoryAccountId, setInventoryAccountId] = useState<string | null>(null);
   const [watchSeconds, setWatchSeconds] = useState(0);
   const dailyPackCount = packStatus.data?.count ?? 0;
   const totalCards = Object.values(inventory).reduce(
@@ -434,11 +441,25 @@ export default function CollectionPage() {
     ...playlistGoals.map(goal => goal.minutes * 60)
   );
   useEffect(() => {
+    if (twitchUserId) void savedCollection.refetch();
+  }, [twitchUserId]);
+  useEffect(() => {
     const sync = () => {
       setLocalDate(getLocalDateKey());
       const saved = Number(window.localStorage.getItem(watchKey) ?? 0);
       setWatchSeconds(Number.isFinite(saved) ? Math.max(0, saved) : 0);
-      const current = normalizeInventory(readInventory(), config.cards);
+      if (!twitchUserId) {
+        setInventory({});
+        setInventoryReady(false);
+        setInventoryAccountId(null);
+        return;
+      }
+      // The server response is authoritative. The old global localStorage key is
+      // deliberately never read because it may belong to another Twitch account.
+      const current = normalizeInventory(
+        (savedCollection.data?.inventory as Record<string, number> | undefined) ?? {},
+        config.cards
+      );
       let registry: Record<string, string> = {};
       try {
         const value = JSON.parse(
@@ -459,25 +480,14 @@ export default function CollectionPage() {
         }
         registry[stableKey] = legacyKeyFor(card);
       });
-      if (savedCollection.data?.inventory)
-        Object.entries(
-          normalizeInventory(
-            savedCollection.data.inventory as Record<string, number>,
-            config.cards
-          )
-        ).forEach(([key, count]) => {
-          if ((current[key] ?? 0) < Number(count)) {
-            current[key] = Number(count);
-            migrated = true;
-          }
-        });
-      if (migrated)
+      if (migrated && inventoryKey)
         window.localStorage.setItem(inventoryKey, JSON.stringify(current));
       window.localStorage.setItem(cardRegistryKey, JSON.stringify(registry));
       setInventory(current);
+      setInventoryAccountId(twitchUserId);
       setInventoryReady(true);
     };
-    if (!savedCollection.isLoading) sync();
+    if (!savedCollection.isLoading && !savedCollection.isFetching) sync();
     const interval = window.setInterval(
       () => setLocalDate(getLocalDateKey()),
       60_000
@@ -489,14 +499,20 @@ export default function CollectionPage() {
       window.removeEventListener("focus", sync);
       window.removeEventListener("storage", sync);
     };
-  }, [config.cards, savedCollection.data, savedCollection.isLoading]);
+  }, [config.cards, inventoryKey, savedCollection.data, savedCollection.isFetching, savedCollection.isLoading, twitchUserId]);
   useEffect(() => {
-    if (!inventoryReady || !twitchStatus.data?.connected) return;
+    if (
+      !inventoryReady ||
+      inventoryAccountId !== twitchUserId ||
+      !twitchStatus.data?.connected ||
+      !twitchUserId
+    )
+      return;
     syncCollection.mutate({ inventory });
-  }, [inventory, inventoryReady, twitchStatus.data?.connected]);
+  }, [inventory, inventoryAccountId, inventoryReady, syncCollection, twitchStatus.data?.connected, twitchUserId]);
   useEffect(() => {
-    if (!objectiveKeys.size) return;
-    const current = normalizeInventory(readInventory(), config.cards);
+    if (!objectiveKeys.size || !inventoryKey || !twitchUserId) return;
+    const current = normalizeInventory(inventory, config.cards);
     let changed = false;
     config.cards.forEach(card => {
       const key = keyFor(card);
@@ -509,7 +525,7 @@ export default function CollectionPage() {
       window.localStorage.setItem(inventoryKey, JSON.stringify(current));
       setInventory(current);
     }
-  }, [config.cards, objectiveKeys]);
+  }, [config.cards, inventory, inventoryKey, objectiveKeys, twitchUserId]);
   const pendingReward = useMemo(
     () =>
       inventoryReady && !configQuery.isLoading
@@ -525,8 +541,8 @@ export default function CollectionPage() {
   );
   useEffect(() => {
     try {
-      if (!pendingReward) {
-        window.localStorage.removeItem(pendingRewardKey);
+      if (!pendingReward || !pendingRewardKey) {
+        if (pendingRewardKey) window.localStorage.removeItem(pendingRewardKey);
         return;
       }
       const noticeId = pendingReward.reward.id;
@@ -537,7 +553,7 @@ export default function CollectionPage() {
     } catch {
       /* Notification storage is optional; it never controls eligibility. */
     }
-  }, [pendingReward]);
+  }, [pendingReward, pendingRewardKey]);
   useEffect(() => {
     if (!opening) return;
     document.body.style.overflow = "hidden";
@@ -571,11 +587,8 @@ export default function CollectionPage() {
     openingRequest.current = true;
     setPreparingPack(true);
     try {
-      const current = mergeCollectionInventories(
-        inventory,
-        normalizeInventory(readInventory(), config.cards),
-        savedCollection.data?.inventory ?? {}
-      );
+      // Only this Twitch account's server inventory may enter the sync request.
+      const current = normalizeInventory(inventory, config.cards);
       const synced = await syncCollection.mutateAsync({ inventory: current });
       if (!synced.success)
         throw new Error("Reconnecte ton compte Twitch pour ouvrir le pack.");
@@ -591,7 +604,7 @@ export default function CollectionPage() {
             nothingItem: null,
           },
         ];
-        window.localStorage.removeItem(pendingRewardKey);
+        if (pendingRewardKey) window.localStorage.removeItem(pendingRewardKey);
       } else {
         if (dailyPackCount >= dailyPackLimit) {
           toast.error("La limite de 50 packs pour aujourd’hui est atteinte.");
@@ -626,7 +639,7 @@ export default function CollectionPage() {
       if (!saved.success)
         throw new Error("La sauvegarde des cartes a échoué. Reconnecte Twitch.");
       next = saved.inventory;
-      window.localStorage.setItem(inventoryKey, JSON.stringify(next));
+      if (inventoryKey) window.localStorage.setItem(inventoryKey, JSON.stringify(next));
       setInventory(next);
       trpcUtils.twitch.myCollection.setData(undefined, { inventory: next });
       setResult(drawnCards[0].result);

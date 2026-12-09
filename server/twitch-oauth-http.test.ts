@@ -179,7 +179,7 @@ describe("Twitch OAuth HTTP public", () => {
     expect((await visit(`${CANONICAL}${result.location}`, jar)).body).toBe('{"twitchUserId":"twitch-test-123"}');
     const status = await visit(`${CANONICAL}/api/trpc/userStatus`, jar);
     expect(status.status).toBe(200);
-    expect(JSON.parse(status.body).result.data.json).toEqual({ connected: true, login: "test_viewer" });
+    expect(JSON.parse(status.body).result.data.json).toEqual({ connected: true, login: "test_viewer", twitchUserId: "twitch-test-123" });
     const replay = await visit(callbackUrl(state), jar);
     expect(replay.location).toBe("/collection?twitch=error");
     expect(mocks.fetch).toHaveBeenCalledTimes(2);

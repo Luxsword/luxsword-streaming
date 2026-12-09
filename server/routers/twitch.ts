@@ -15,9 +15,11 @@ export const twitchRouter = router({
   }),
   userStatus: publicProcedure.query(async ({ ctx }) => {
     const twitchUserId = getTwitchUserIdFromRequest(ctx.req);
-    if (!twitchUserId) return { connected: false as const, login: null };
+    if (!twitchUserId) return { connected: false as const, login: null, twitchUserId: null };
     const connection = await db.getTwitchUserConnection(twitchUserId);
-    return connection ? { connected: true as const, login: connection.twitchLogin } : { connected: false as const, login: null };
+    return connection
+      ? { connected: true as const, login: connection.twitchLogin, twitchUserId }
+      : { connected: false as const, login: null, twitchUserId: null };
   }),
   packStatus: publicProcedure.input(z.object({ localDate: localDateSchema })).query(async ({ ctx, input }) => {
     const twitchUserId = getTwitchUserIdFromRequest(ctx.req);
