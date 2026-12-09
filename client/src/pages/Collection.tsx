@@ -509,7 +509,7 @@ export default function CollectionPage() {
     )
       return;
     syncCollection.mutate({ inventory });
-  }, [inventory, inventoryAccountId, inventoryReady, syncCollection, twitchStatus.data?.connected, twitchUserId]);
+  }, [inventory, inventoryAccountId, inventoryReady, twitchStatus.data?.connected, twitchUserId]);
   useEffect(() => {
     if (!objectiveKeys.size || !inventoryKey || !twitchUserId) return;
     const current = normalizeInventory(inventory, config.cards);
