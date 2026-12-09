@@ -175,6 +175,13 @@ export async function createReplay(replay: InsertReplay) {
   return Number(result[0].insertId);
 }
 
+export async function getReplayById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(replays).where(eq(replays.id, id)).limit(1);
+  return result[0] ?? null;
+}
+
 export async function getAdminReplayStats() {
   const db = await getDb();
   if (!db) return { replayCount: 0, totalViews: 0, topReplays: [], periodViews: { last24Hours: 0, last7Days: 0, last30Days: 0 }, topCards: [], topCollectors: [] };

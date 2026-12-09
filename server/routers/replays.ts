@@ -54,6 +54,7 @@ export const replayRouter = router({
   create: adminProcedure.input(replayInput).mutation(async ({ input }) => {
     const { playlistIds, isPinned, isFeatured, collectionGoals, ...replay } = input;
     const isPublicSelection = input.status === "published";
+    const shouldFeature = isPublicSelection && !isPinned;
     const sortOrder = await db.getNextReplaySortOrder();
     const replayId = await db.createReplay({
       ...replay,
@@ -67,13 +68,13 @@ export const replayRouter = router({
       durationSeconds: input.durationSeconds || null,
       sortOrder,
       isPinned: isPublicSelection && isPinned ? 1 : 0,
-      isFeatured: isPublicSelection && isFeatured ? 1 : 0,
+      isFeatured: shouldFeature ? 1 : 0,
       publishedAt: input.status === "published" ? new Date() : null,
       scheduledAt: input.scheduledAt ?? null,
     });
     await db.setReplayPlaylists(replayId, playlistIds);
     if (isPublicSelection && isPinned) await db.setContentHighlight("replay", replayId, "pinned");
-    else if (isPublicSelection && isFeatured) await db.setContentHighlight("replay", replayId, "featured");
+    else if (shouldFeature) await db.setContentHighlight("replay", replayId, "featured");
     return { success: true, id: replayId } as const;
   }),
   update: adminProcedure
@@ -81,6 +82,8 @@ export const replayRouter = router({
     .mutation(async ({ input }) => {
       const { playlistIds, isPinned, isFeatured, collectionGoals, ...replay } = input.replay;
       const isPublicSelection = replay.status === "published";
+      const previousReplay = await db.getReplayById(input.id);
+      const shouldFeature = isPublicSelection && !isPinned && (isFeatured || previousReplay?.status !== "published");
       await db.updateReplay(input.id, {
         ...replay,
         game: replay.game?.trim() || null,
@@ -92,13 +95,13 @@ export const replayRouter = router({
         durationSeconds: replay.durationSeconds || null,
         collectionGoalsJson: collectionGoals.length ? JSON.stringify(collectionGoals) : null,
         isPinned: isPublicSelection && isPinned ? 1 : 0,
-        isFeatured: isPublicSelection && isFeatured ? 1 : 0,
+        isFeatured: shouldFeature ? 1 : 0,
         publishedAt: replay.status === "published" ? new Date() : undefined,
         scheduledAt: replay.scheduledAt ?? null,
       });
       await db.setReplayPlaylists(input.id, playlistIds);
       if (isPublicSelection && isPinned) await db.setContentHighlight("replay", input.id, "pinned");
-      else if (isPublicSelection && isFeatured) await db.setContentHighlight("replay", input.id, "featured");
+      else if (shouldFeature) await db.setContentHighlight("replay", input.id, "featured");
       return { success: true } as const;
     }),
   delete: adminProcedure.input(z.object({ id: z.number().int().positive() })).mutation(async ({ input }) => {
