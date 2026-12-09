@@ -196,7 +196,10 @@ function PlaylistGrid({ playlists }: { playlists: PlaylistCardData[] }) {
 }
 
 export function FeaturedPage() {
-  const highlightsQuery = trpc.featured.listPublic.useQuery();
+  const highlightsQuery = trpc.featured.listPublic.useQuery(undefined, {
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  });
   const highlights = highlightsQuery.data ?? [];
   return (
     <PublicPage

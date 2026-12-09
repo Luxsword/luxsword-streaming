@@ -43,7 +43,10 @@ export default function Home() {
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,
   });
-  const highlightsQuery = trpc.featured.listPublic.useQuery();
+  const highlightsQuery = trpc.featured.listPublic.useQuery(undefined, {
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  });
   const highlights = highlightsQuery.data ?? [];
   const highlightedReplayIds = new Set(
     highlights
