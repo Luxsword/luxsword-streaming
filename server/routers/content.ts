@@ -109,7 +109,14 @@ export const announcementRouter = router({
 });
 
 export const featuredRouter = router({
-  listPublic: publicProcedure.query(() => db.listPublicHighlights()),
+  listPublic: publicProcedure.query(async () => {
+    const live = await announceCurrentTwitchLive();
+    return db.listPublicHighlights(live.announcementId);
+  }),
+  liveStatus: publicProcedure.query(async () => {
+    const result = await announceCurrentTwitchLive();
+    return { status: result.status, stream: result.stream };
+  }),
 });
 
 

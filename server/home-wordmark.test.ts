@@ -7,8 +7,9 @@ vi.mock("@/lib/trpc", () => ({ trpc: {
   replays: { listPublished: { useQuery: () => ({ data: [], isLoading: false }) } },
   playlists: { listPublished: { useQuery: () => ({ data: [] }) } },
   announcements: { listPublished: { useQuery: () => ({ data: [] }) } },
-  featured: { listPublic: { useQuery: () => ({ data: [] }) } },
+  featured: { listPublic: { useQuery: () => ({ data: [] }) }, liveStatus: { useQuery: () => ({ data: { status: "offline", stream: null } }) } },
 } }));
+vi.mock("@/hooks/useReplayLibrary", () => ({ useReplayLibrary: () => ({ entries: {}, disabled: false, setFlag: vi.fn() }) }));
 vi.mock("@/hooks/useReplayProgress", () => ({ useReplayProgress: () => ({}) }));
 import Home from "../client/src/pages/Home";
 

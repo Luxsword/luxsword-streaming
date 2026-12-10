@@ -237,8 +237,12 @@ export type PublicHighlight = {
 type HighlightKind = PublicHighlight["kind"];
 type HighlightContentType = PublicHighlight["contentType"];
 
-function latestHighlight(items: PublicHighlight[]) {
-  return items.sort((a, b) => b.id - a.id)[0];
+type HighlightCandidate = PublicHighlight & { selectionTime: number; priority: number };
+function latestHighlight(items: HighlightCandidate[]): PublicHighlight | undefined {
+  const selected = items.sort((a, b) => b.priority - a.priority || b.selectionTime - a.selectionTime || b.id - a.id)[0];
+  if (!selected) return undefined;
+  const { selectionTime, priority, ...highlight } = selected;
+  return highlight;
 }
 
 export async function setContentHighlight(contentType: HighlightContentType, id: number, kind: HighlightKind) {
@@ -267,20 +271,20 @@ export async function setContentHighlight(contentType: HighlightContentType, id:
   });
 }
 
-export async function listPublicHighlights(): Promise<PublicHighlight[]> {
+export async function listPublicHighlights(currentLiveAnnouncementId?: number): Promise<PublicHighlight[]> {
   const db = await getDb();
   if (!db) return [];
   const [pinnedReplays, pinnedPlaylists, pinnedAnnouncements, featuredReplays, featuredPlaylists, featuredAnnouncements] = await Promise.all([
-    db.select().from(replays).where(and(eq(replays.status, "published"), eq(replays.isPinned, 1))).orderBy(desc(replays.updatedAt)).limit(1),
+    db.select().from(replays).where(and(eq(replays.status, "published"), eq(replays.isPinned, 1), or(isNull(replays.scheduledAt), lte(replays.scheduledAt, new Date())))).orderBy(desc(replays.updatedAt)).limit(1),
     db.select().from(playlists).where(and(eq(playlists.status, "published"), eq(playlists.isPinned, 1))).orderBy(desc(playlists.updatedAt)).limit(1),
-    db.select().from(announcements).where(and(eq(announcements.status, "published"), eq(announcements.isPinned, 1))).orderBy(desc(announcements.updatedAt)).limit(1),
-    db.select().from(replays).where(and(eq(replays.status, "published"), eq(replays.isFeatured, 1))).orderBy(desc(replays.updatedAt)).limit(1),
+    db.select().from(announcements).where(and(eq(announcements.status, "published"), eq(announcements.isPinned, 1), or(isNull(announcements.scheduledAt), lte(announcements.scheduledAt, new Date())), eq(announcements.isActive, 1))).orderBy(desc(announcements.updatedAt)).limit(1),
+    db.select().from(replays).where(and(eq(replays.status, "published"), eq(replays.isFeatured, 1), or(isNull(replays.scheduledAt), lte(replays.scheduledAt, new Date())))).orderBy(desc(replays.updatedAt)).limit(1),
     db.select().from(playlists).where(and(eq(playlists.status, "published"), eq(playlists.isFeatured, 1))).orderBy(desc(playlists.updatedAt)).limit(1),
-    db.select().from(announcements).where(and(eq(announcements.status, "published"), eq(announcements.isFeatured, 1))).orderBy(desc(announcements.updatedAt)).limit(1),
+    db.select().from(announcements).where(and(eq(announcements.status, "published"), eq(announcements.isFeatured, 1), or(isNull(announcements.scheduledAt), lte(announcements.scheduledAt, new Date())), eq(announcements.isActive, 1))).orderBy(desc(announcements.updatedAt)).limit(1),
   ]);
-  const mapReplay = (replay: typeof replays.$inferSelect, kind: HighlightKind): PublicHighlight => ({ id: replay.id, kind, contentType: "replay", title: replay.title, description: replay.description, href: `/watch/${replay.slug}`, thumbnailUrl: replay.thumbnailUrl, durationSeconds: replay.durationSeconds });
-  const mapPlaylist = (playlist: typeof playlists.$inferSelect, kind: HighlightKind): PublicHighlight => ({ id: playlist.id, kind, contentType: "playlist", title: playlist.title, description: playlist.description, href: `/playlist/${playlist.slug}`, thumbnailUrl: playlist.thumbnailUrl, durationSeconds: null });
-  const mapAnnouncement = (announcement: typeof announcements.$inferSelect, kind: HighlightKind): PublicHighlight => {
+  const mapReplay = (replay: typeof replays.$inferSelect, kind: HighlightKind): HighlightCandidate => ({ id: replay.id, kind, contentType: "replay", title: replay.title, description: replay.description, href: `/watch/${replay.slug}`, thumbnailUrl: replay.thumbnailUrl, durationSeconds: replay.durationSeconds, selectionTime: replay.updatedAt.getTime(), priority: 0 });
+  const mapPlaylist = (playlist: typeof playlists.$inferSelect, kind: HighlightKind): HighlightCandidate => ({ id: playlist.id, kind, contentType: "playlist", title: playlist.title, description: playlist.description, href: `/playlist/${playlist.slug}`, thumbnailUrl: playlist.thumbnailUrl, durationSeconds: null, selectionTime: playlist.updatedAt.getTime(), priority: 0 });
+  const mapAnnouncement = (announcement: typeof announcements.$inferSelect, kind: HighlightKind): HighlightCandidate => {
     let videoThumbnail: string | null = null;
     if (!announcement.imageUrl && announcement.videoUrls) {
       try {
@@ -294,11 +298,21 @@ export async function listPublicHighlights(): Promise<PublicHighlight[]> {
         videoThumbnail = null;
       }
     }
-    return { id: announcement.id, kind, contentType: "announcement", title: announcement.title, description: announcement.content, href: "/annonces", thumbnailUrl: announcement.imageUrl || videoThumbnail, durationSeconds: null };
+    return { id: announcement.id, kind, contentType: "announcement", title: announcement.title, description: announcement.content, href: "/annonces", thumbnailUrl: announcement.imageUrl || videoThumbnail, durationSeconds: null, selectionTime: announcement.updatedAt.getTime(), priority: announcement.imageKey === "public/RejoinslelivesurTwitch_230d43e7.png" && announcement.title.startsWith("🔴 En direct sur Twitch") ? 1 : 0 };
   };
   const pinned = latestHighlight([...pinnedReplays.map(item => mapReplay(item, "pinned")), ...pinnedPlaylists.map(item => mapPlaylist(item, "pinned")), ...pinnedAnnouncements.map(item => mapAnnouncement(item, "pinned"))]);
-  const featured = latestHighlight([...featuredReplays.map(item => mapReplay(item, "featured")), ...featuredPlaylists.map(item => mapPlaylist(item, "featured")), ...featuredAnnouncements.map(item => mapAnnouncement(item, "featured"))]);
-  return [pinned, featured].filter((item): item is PublicHighlight => Boolean(item));
+  // The current live has its own slot and must not displace the latest video.
+  const featured = latestHighlight([...featuredReplays.map(item => mapReplay(item, "featured")), ...featuredPlaylists.map(item => mapPlaylist(item, "featured")), ...featuredAnnouncements.map(item => mapAnnouncement(item, "featured"))].filter(item => item.contentType !== "announcement" || item.id !== currentLiveAnnouncementId));
+  let liveHighlight: PublicHighlight | undefined;
+  if (currentLiveAnnouncementId) {
+    const [current] = await db.select().from(announcements).where(and(eq(announcements.id, currentLiveAnnouncementId), eq(announcements.status, "published"), eq(announcements.isActive, 1), or(isNull(announcements.scheduledAt), lte(announcements.scheduledAt, new Date())))).limit(1);
+    if (current) {
+      const { selectionTime, priority, ...highlight } = mapAnnouncement(current, "featured");
+      liveHighlight = highlight;
+    }
+  }
+  const result = [pinned, liveHighlight, featured].filter((item): item is PublicHighlight => Boolean(item));
+  return result.filter((item, index) => result.findIndex(other => other.id === item.id && other.contentType === item.contentType) === index);
 }
 
 export async function setReplayOrder(replayIds: number[]) {
@@ -570,6 +584,61 @@ export async function completeTwitchLiveAnnouncement(streamId: string, announcem
   const db = await getDb();
   if (!db) return;
   await db.update(twitchLiveAnnouncements).set({ announcementId }).where(eq(twitchLiveAnnouncements.streamId, streamId));
+}
+
+/** Only the automatic Twitch entries are removed; editorial highlights are untouched. */
+export async function clearEndedTwitchHighlights(currentAnnouncementId?: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(announcements).set({ isFeatured: 0, isPinned: 0 }).where(and(
+    eq(announcements.imageKey, "public/RejoinslelivesurTwitch_230d43e7.png"),
+    sql`${announcements.title} LIKE '🔴 En direct sur Twitch · %'`,
+    or(eq(announcements.isFeatured, 1), eq(announcements.isPinned, 1)),
+    currentAnnouncementId === undefined ? sql`1 = 1` : sql`${announcements.id} <> ${currentAnnouncementId}`,
+  ));
+}
+
+/** Reservation, announcement and stream link commit together, including across instances. */
+export async function publishTwitchLiveAnnouncement(input: { streamId: string; startedAt: Date }, announcement: InsertAnnouncement) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  const existing = await db.select().from(twitchLiveAnnouncements).where(eq(twitchLiveAnnouncements.streamId, input.streamId)).limit(1);
+  if (existing.length) {
+    // Recover legacy reservations left incomplete by the old multi-step writer.
+    // Lock the tracking row so only one instance may repair a missing announcement.
+    return db.transaction(async tx => {
+      const [reserved] = await tx.select().from(twitchLiveAnnouncements).where(eq(twitchLiveAnnouncements.streamId, input.streamId)).limit(1).for("update");
+      if (reserved.announcementId) {
+        const linked = await tx.select({ id: announcements.id }).from(announcements).where(eq(announcements.id, reserved.announcementId)).limit(1);
+        if (linked.length) return { created: false, announcementId: reserved.announcementId };
+      }
+      const result = await tx.insert(announcements).values(announcement);
+      const announcementId = Number(result[0].insertId);
+      await tx.update(twitchLiveAnnouncements).set({ announcementId }).where(eq(twitchLiveAnnouncements.streamId, input.streamId));
+      return { created: true, announcementId };
+    });
+  }
+  try {
+    return await db.transaction(async tx => {
+      await tx.insert(twitchLiveAnnouncements).values(input);
+      const result = await tx.insert(announcements).values(announcement);
+      const announcementId = Number(result[0].insertId);
+      await tx.update(twitchLiveAnnouncements).set({ announcementId }).where(eq(twitchLiveAnnouncements.streamId, input.streamId));
+      return { created: true, announcementId };
+    });
+  } catch (error) {
+    // Drizzle can wrap the mysql2 error in cause. Never swallow unrelated errors.
+    let cause: unknown = error;
+    for (let depth = 0; cause && depth < 5; depth++) {
+      const detail = cause as { code?: string; errno?: number; cause?: unknown };
+      if (detail.code === "ER_DUP_ENTRY" || detail.errno === 1062) {
+        const winner = await db.select().from(twitchLiveAnnouncements).where(eq(twitchLiveAnnouncements.streamId, input.streamId)).limit(1);
+        return { created: false, announcementId: winner[0]?.announcementId ?? null };
+      }
+      cause = detail.cause;
+    }
+    throw error;
+  }
 }
 
 export async function saveTwitchUserConnection(input: { twitchUserId: string; twitchLogin: string; accessToken: string; refreshToken: string; expiresAt: Date }) {

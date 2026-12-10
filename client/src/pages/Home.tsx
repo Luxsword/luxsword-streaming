@@ -24,6 +24,10 @@ import AnnouncementVideo from "@/components/AnnouncementVideo";
 import { useReplayProgress } from "@/hooks/useReplayProgress";
 import { getContinueWatching } from "@shared/replayLibrary";
 import { formatReplayTimestamp } from "@shared/replayProgress";
+import TwitchLiveNow, { LiveTiming, useTwitchLive } from "@/components/TwitchLiveNow";
+import ReplayMetadata from "@/components/ReplayMetadata";
+import ReplayLibraryActions from "@/components/ReplayLibraryActions";
+import { useReplayLibrary } from "@/hooks/useReplayLibrary";
 
 type Highlight = {
   id: number;
@@ -39,6 +43,7 @@ type Highlight = {
 export default function Home() {
   const replaysQuery = trpc.replays.listPublished.useQuery();
   const playlistsQuery = trpc.playlists.listPublished.useQuery();
+  const library = useReplayLibrary();
   const announcementsQuery = trpc.announcements.listPublished.useQuery(undefined, {
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,
@@ -113,6 +118,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <TwitchLiveNow />
 
         {continuing.length > 0 && (
           <section
@@ -285,12 +292,12 @@ export default function Home() {
             <>
               <div className="grid gap-x-5 gap-y-9 sm:hidden">
                 {latestReplays.slice(0, 2).map((replay, index) => (
-                  <ReplayCard key={replay.id} replay={replay} index={index} />
+                  <ReplayCard key={replay.id} replay={replay} index={index} library={library} playlists={(playlistsQuery.data ?? []).filter(playlist => playlist.replayIds.includes(replay.id))} />
                 ))}
               </div>
               <div className="hidden gap-x-5 gap-y-9 sm:grid sm:grid-cols-2 lg:grid-cols-3">
                 {latestReplays.slice(0, 6).map((replay, index) => (
-                  <ReplayCard key={replay.id} replay={replay} index={index} />
+                  <ReplayCard key={replay.id} replay={replay} index={index} library={library} playlists={(playlistsQuery.data ?? []).filter(playlist => playlist.replayIds.includes(replay.id))} />
                 ))}
               </div>
             </>
@@ -510,6 +517,8 @@ function HighlightCard({
   index: number;
 }) {
   const duration = formatReplayDuration(highlight.durationSeconds);
+  const live = useTwitchLive();
+  const stream = highlight.contentType === "announcement" && live.data?.stream?.announcementId === highlight.id ? live.data.stream : null;
   const label =
     highlight.contentType === "replay"
       ? "Rediffusion"
@@ -519,7 +528,9 @@ function HighlightCard({
   const status = highlight.kind === "pinned" ? "À la une" : "À la une";
   return (
     <Link
-      href={highlight.href}
+      href={stream?.url ?? highlight.href}
+      target={stream ? "_blank" : undefined}
+      rel={stream ? "noreferrer" : undefined}
       className="group relative min-h-72 overflow-hidden border border-white/20 bg-black p-6 transition hover:-translate-y-1 hover:border-white/70"
     >
       {highlight.thumbnailUrl ? (
@@ -548,6 +559,7 @@ function HighlightCard({
           <h3 className="text-3xl font-extrabold tracking-[-.06em]">
             {highlight.title}
           </h3>
+          {stream && <div className="mt-3"><LiveTiming startedAt={stream.startedAt} /><span className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-bold text-black"><CirclePlay className="h-4 w-4" />Voir le live</span></div>}
           {highlight.description && (
             <p className="mt-3 line-clamp-3 text-sm leading-6 text-zinc-200">
               {highlight.description}
@@ -572,11 +584,14 @@ function HighlightCard({
 function ReplayCard({
   replay,
   index,
+  library,
+  playlists,
 }: {
   replay: {
     id: number;
     slug: string;
     title: string;
+    game?: string | null;
     thumbnailUrl: string | null;
     durationSeconds: number | null;
     views?: number;
@@ -584,13 +599,15 @@ function ReplayCard({
     createdAt: Date;
   };
   index: number;
+  library: ReturnType<typeof useReplayLibrary>;
+  playlists: Array<{ id: number; slug: string; title: string }>;
 }) {
   const duration = formatReplayDuration(replay.durationSeconds);
   const recent =
     Date.now() - new Date(replay.publishedAt ?? replay.createdAt).getTime() <
     7 * 24 * 60 * 60 * 1000;
   return (
-    <Link href={`/watch/${replay.slug}`} className="group block">
+    <div><Link href={`/watch/${replay.slug}`} className="group block">
       <article>
         <div className="relative aspect-video overflow-hidden border border-white/10 bg-zinc-900">
           {replay.thumbnailUrl ? (
@@ -641,6 +658,9 @@ function ReplayCard({
         </div>
       </article>
     </Link>
+      <ReplayMetadata game={replay.game} playlists={playlists} />
+      <ReplayLibraryActions replayId={replay.id} flags={library.entries[replay.id]} disabled={library.disabled} onSetFlag={library.setFlag} />
+    </div>
   );
 }
 function EmptyReplays() {

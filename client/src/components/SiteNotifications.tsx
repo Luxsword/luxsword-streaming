@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { useTwitchLive } from "@/components/TwitchLiveNow";
+import { addSeenLive } from "@shared/twitchLive";
 
 const replaySnapshotKey = "luxsword:notifications:replays";
 const cycleSnapshotKey = "luxsword:notifications:pack-cycle";
@@ -14,13 +16,44 @@ function packCycleKey(now = new Date()) {
 function notify(title: string, body: string) {
   toast(title, { description: body });
   if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-    new Notification(title, { body, icon: "/manus-storage/lx-official-transparent_61ce594e.webp" });
+    try { new Notification(title, { body, icon: "/manus-storage/lx-official-transparent_61ce594e.webp" }); }
+    catch { /* The site toast still works when native notifications are unsupported. */ }
   }
 }
 
 export default function SiteNotifications() {
   const replaysQuery = trpc.replays.listPublished.useQuery(undefined, { refetchInterval: 60_000 });
   const firstRun = useRef(true);
+  const liveQuery = useTwitchLive();
+  const sessionSeen = useRef(new Set<string>());
+
+  useEffect(() => {
+    const stream = liveQuery.data?.stream;
+    if (!stream || sessionSeen.current.has(stream.streamId)) return;
+    sessionSeen.current.add(stream.streamId);
+    let isNew = true;
+    try {
+      const key = "luxsword:notifications:twitch-lives";
+      const seen = addSeenLive(localStorage.getItem(key), stream.streamId);
+      localStorage.setItem(key, seen.value);
+      isNew = seen.isNew;
+    } catch { /* In-memory deduplication remains available without storage. */ }
+    if (!isNew) return;
+    toast("Luxsword est en live sur Twitch", {
+      description: stream.title,
+      action: { label: "Voir le live", onClick: () => { window.open(stream.url, "_blank", "noopener,noreferrer"); } },
+      duration: 8_000,
+    });
+    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+      try {
+        const notification = new Notification("Luxsword est en live sur Twitch", {
+          body: stream.title, tag: `twitch-live-${stream.streamId}`,
+          icon: "/manus-storage/lx-official-transparent_61ce594e.webp",
+        });
+        notification.onclick = () => { window.open(stream.url, "_blank", "noopener,noreferrer"); notification.close(); };
+      } catch { /* Some mobile browsers only support service-worker notifications. */ }
+    }
+  }, [liveQuery.data]);
 
   useEffect(() => {
     const replays = replaysQuery.data ?? [];

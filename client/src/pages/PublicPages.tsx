@@ -24,6 +24,8 @@ import {
   getAnnouncementVideos,
 } from "@shared/replays";
 import { formatReplayDuration } from "@shared/replayDisplay";
+import { LiveTiming, useTwitchLive } from "@/components/TwitchLiveNow";
+import ReplayMetadata from "@/components/ReplayMetadata";
 
 type ReplayCardData = {
   id: number;
@@ -31,6 +33,7 @@ type ReplayCardData = {
   title: string;
   thumbnailUrl: string | null;
   description: string | null;
+  game?: string | null;
   durationSeconds: number | null;
   views?: number;
   publishedAt: Date | null;
@@ -91,13 +94,13 @@ function PublicPage({
 }
 
 function ReplayGrid({ replays }: { replays: ReplayCardData[] }) {
+  const playlistsQuery = trpc.playlists.listPublished.useQuery();
   return replays.length ? (
     <div className="mt-9 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
       {replays.map(replay => {
         const duration = formatReplayDuration(replay.durationSeconds);
         return (
-          <Link
-            key={replay.id}
+          <div key={replay.id}><Link
             href={`/watch/${replay.slug}`}
             className="group block"
           >
@@ -135,7 +138,7 @@ function ReplayGrid({ replays }: { replays: ReplayCardData[] }) {
                 </span>
               </p>
             </article>
-          </Link>
+          </Link><ReplayMetadata game={replay.game} playlists={(playlistsQuery.data ?? []).filter(playlist => playlist.replayIds.includes(replay.id))} /></div>
         );
       })}
     </div>
@@ -234,6 +237,8 @@ export function FeaturedPage() {
 }
 
 function PublicHighlightCard({ highlight }: { highlight: PublicHighlight }) {
+  const live = useTwitchLive();
+  const stream = highlight.contentType === "announcement" && live.data?.stream?.announcementId === highlight.id ? live.data.stream : null;
   const duration = formatReplayDuration(highlight.durationSeconds);
   const typeLabel =
     highlight.contentType === "replay"
@@ -243,7 +248,9 @@ function PublicHighlightCard({ highlight }: { highlight: PublicHighlight }) {
         : "Annonce";
   return (
     <Link
-      href={highlight.href}
+      href={stream?.url ?? highlight.href}
+      target={stream ? "_blank" : undefined}
+      rel={stream ? "noreferrer" : undefined}
       className="group relative min-h-72 overflow-hidden border border-white/20 bg-black p-6 transition hover:-translate-y-1 hover:border-white/70"
     >
       {highlight.thumbnailUrl ? (
@@ -272,6 +279,7 @@ function PublicHighlightCard({ highlight }: { highlight: PublicHighlight }) {
           <h2 className="text-3xl font-extrabold tracking-[-.06em]">
             {highlight.title}
           </h2>
+          {stream && <div className="mt-3"><LiveTiming startedAt={stream.startedAt} /><span className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-bold text-black"><CirclePlay className="h-4 w-4" />Voir le live</span></div>}
           {highlight.description && (
             <p className="mt-3 line-clamp-3 text-sm leading-6 text-zinc-200">
               {highlight.description}

@@ -296,3 +296,21 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 .home-announcement-card-compact { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .38) transparent; }
 .home-announcement-card-compact::-webkit-scrollbar { width: 6px; }
 .home-announcement-card-compact::-webkit-scrollbar-thumb { background: rgb(255 255 255 / .38); border-radius: 999px; }
+
+/* Mobile actions stay above system navigation, without covering the last cards. */
+.collection-mobile-pack { bottom: max(1rem, env(safe-area-inset-bottom)); border-radius: .75rem; }
+.mobile-menu-footer { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+@media (max-width: 767px) {
+  .home-channel-grid > a { min-height: 44px; }
+  .collection-mobile-pack { min-height: 56px; }
+}
+@keyframes tome-milestone-arrival {
+  from { transform: translateY(16px) scale(.95) rotate(-8deg); opacity: 0; }
+  to { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tome-milestone-emblem { animation: tome-milestone-arrival 650ms cubic-bezier(.23,1,.32,1) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tome-celebration-rays, .tome-milestone-emblem { animation: none; }
+}

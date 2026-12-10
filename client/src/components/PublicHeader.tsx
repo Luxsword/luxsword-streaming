@@ -31,7 +31,7 @@ export default function PublicHeader() {
                   if (window.history.length > 1) window.history.back();
                   else setLocation("/");
                 }}
-                className="grid h-10 w-10 shrink-0 place-items-center border border-white/25 text-white sm:hidden"
+                className="grid h-11 w-11 shrink-0 place-items-center border border-white/25 text-white sm:hidden"
                 aria-label="Retour"
               >
                 <ArrowLeft className="h-4 w-4" />
@@ -61,7 +61,7 @@ export default function PublicHeader() {
           <div className="public-header-compact-search relative min-w-0">
             <form
               onSubmit={submit}
-              className="flex h-10 w-full min-w-0 items-center border border-white/35 bg-white/[.055] px-3 pr-14 shadow-[0_0_0_1px_rgba(255,255,255,.035)]"
+              className="flex h-11 w-full min-w-0 items-center border border-white/35 bg-white/[.055] px-3 pr-14 shadow-[0_0_0_1px_rgba(255,255,255,.035)]"
             >
               <Search className="mr-2 h-4 w-4 shrink-0 text-zinc-300" />
               <input
@@ -79,7 +79,7 @@ export default function PublicHeader() {
                 Rechercher
               </button>
             </form>
-            <MobileTabsMenu embedded />
+            <MobileTabsMenu embedded showAdmin={user?.isOwner === true} />
           </div>
           <nav
             className="public-header-nav"

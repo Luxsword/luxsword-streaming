@@ -23,6 +23,9 @@ import { trpc } from "@/lib/trpc";
 import { siTwitch } from "simple-icons";
 import { formatReplayTimestamp } from "@shared/replayProgress";
 import LoadingLogo from "@/components/LoadingLogo";
+import MissingCardRecommendations from "@/components/MissingCardRecommendations";
+import TomeMilestones from "@/components/TomeMilestones";
+import { collectionSummary } from "@shared/collectionInsights";
 import packTemplateHtml from "./Ouverture_du_pack_LX.html?raw";
 import {
   findPendingTomeReward,
@@ -401,10 +404,8 @@ export default function CollectionPage() {
   const [inventoryAccountId, setInventoryAccountId] = useState<string | null>(null);
   const [watchSeconds, setWatchSeconds] = useState(0);
   const dailyPackCount = packStatus.data?.count ?? 0;
-  const totalCards = Object.values(inventory).reduce(
-    (sum, count) => sum + count,
-    0
-  );
+  const summary = collectionSummary(config.cards, inventory);
+  const totalCards = summary.copies;
   const packsRemaining = Math.max(0, dailyPackLimit - dailyPackCount);
   const emptyRate =
     config.drops.find(drop => drop.rank === "empty")?.rate ?? 65;
@@ -669,7 +670,7 @@ export default function CollectionPage() {
       {!opening && (
         <>
           <PublicHeader />
-          <main className="relative isolate pb-20 pt-10 sm:pt-14">
+          <main className="relative isolate pb-28 pt-10 sm:pt-14">
             <div
               className="pointer-events-none absolute inset-0 -z-10 bg-cover bg-fixed bg-center opacity-30"
               style={{
@@ -688,7 +689,7 @@ export default function CollectionPage() {
                   Ta collection
                 </h1>
                 <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-300">
-                  Chaque ouverture révèle cinq cartes avec leur image originale.
+                  Chaque ouverture révèle son résultat et, si tu obtiens une carte, son image originale.
                   Les doublons sont autorisés.
                 </p>
               </header>
@@ -923,27 +924,21 @@ export default function CollectionPage() {
                 <Stat
                   icon={<Crown />}
                   label="Doublons"
-                  value={String(
-                    Math.max(
-                      0,
-                      totalCards -
-                        config.cards.filter(
-                          card => (getInventoryCount(inventory, card) ?? 0) > 0
-                        ).length
-                    )
-                  )}
+                  value={String(summary.duplicates)}
                 />
               </section>
+              {inventoryReady && <MissingCardRecommendations cards={config.cards} drops={config.drops} packs={config.packs} inventory={inventory} />}
             </div>
           </main>
         </>
       )}
-      {!opening && (
+      <TomeMilestones key={twitchUserId ?? "signed-out"} cards={config.cards} tomes={config.tomes} inventory={inventory} accountId={twitchUserId} ready={inventoryReady && inventoryAccountId === twitchUserId && !configQuery.isLoading} active={!opening && !selectedCard && !showAll && !completionCelebration} />
+      {!opening && !showAll && !selectedCard && (
         <button
           type="button"
           onClick={openPack}
           disabled={preparingPack || !inventoryReady || configQuery.isLoading || configQuery.isError || (!pendingReward && (!config.cards.length || packsRemaining === 0))}
-          className="fixed inset-x-4 bottom-4 z-40 flex min-h-14 items-center justify-center gap-3 border border-fuchsia-200/60 bg-fuchsia-300 px-5 font-mono text-[11px] font-bold uppercase tracking-[.14em] text-black shadow-[0_0_28px_rgba(232,121,249,.32)] transition active:scale-[.98] disabled:opacity-50 md:hidden"
+          className="collection-mobile-pack fixed inset-x-4 bottom-4 z-40 flex min-h-14 items-center justify-center gap-3 border border-fuchsia-200/60 bg-fuchsia-300 px-5 font-mono text-[11px] font-bold uppercase tracking-[.14em] text-black shadow-[0_0_28px_rgba(232,121,249,.32)] transition active:scale-[.98] disabled:opacity-50 md:hidden"
         >
           <PackageOpen className="h-4 w-4" />
           {pendingReward ? "Ouvrir la récompense" : `Ouvrir un pack · ${packsRemaining} restant${packsRemaining > 1 ? "s" : ""}`}
@@ -1379,19 +1374,20 @@ function ImageSlot({
     );
   if (activeDisplayMode === "authentic")
     return (
-      <button
+      <div className="w-full max-w-[220px]"><button
         type="button"
         onClick={onOpen}
-        aria-label={`Ouvrir ${card.name}`}
+        aria-label={`Ouvrir ${card.name}, ${count} exemplaires, ${Math.max(0, count - 1)} doublons`}
         className="group relative aspect-[2/3] w-full max-w-[220px] overflow-hidden bg-transparent p-0 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
       >
         <img
           src={card.imageUrl}
           alt={card.name}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-contain"
         />
-      </button>
+      </button><p className="mt-2 text-center text-xs text-zinc-300">{count} exemplaire{count > 1 ? "s" : ""}{count > 1 && <span className="block text-violet-200">{count - 1} doublon{count > 2 ? "s" : ""}</span>}</p></div>
     );
   return (
     <button
@@ -1405,12 +1401,13 @@ function ImageSlot({
           src={card.imageUrl}
           alt={card.name}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-contain"
         />
       </div>
       <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/10 bg-black/75 px-2 py-2 sm:px-3">
         {activeDisplayMode === "rank" ? <span className={`font-mono text-[9px] uppercase tracking-[.1em] ${rankTone[card.rank]}`}>Rang {rankLabel(card.rank)}</span> : <span className="font-mono text-[9px] uppercase tracking-[.1em] text-zinc-400">Authentique</span>}
-        <span className="font-mono text-xs font-bold text-white">×{count}</span>
+        <span className="text-right text-xs font-bold text-white">×{count}{count > 1 && <small className="block text-[10px] font-normal text-violet-200">{count - 1} doublon{count > 2 ? "s" : ""}</small>}</span>
       </div>
       <span className="absolute right-2 top-2 inline-flex items-center gap-1 border border-white/50 bg-black/70 px-2 py-1 font-mono text-[8px] uppercase tracking-[.1em] text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
         <Maximize2 className="h-3 w-3" />
