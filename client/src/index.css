@@ -143,7 +143,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   border: 1px solid transparent;
   color: white;
   padding: .48rem .38rem;
-  font-family: "Manrope", system-ui, sans-serif;
+  font-family: "Unbounded", system-ui, sans-serif;
   font-size: 1.16rem;
   font-weight: 500;
   font-synthesis: none;
@@ -155,7 +155,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 
 .public-mobile-nav-link {
   color: white !important;
-  font-family: "Manrope", system-ui, sans-serif;
+  font-family: "Unbounded", system-ui, sans-serif;
   font-size: 1.12rem;
   font-weight: 500;
   font-synthesis: none;
