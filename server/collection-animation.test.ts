@@ -67,8 +67,8 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('position: 2');
   });
 
-  it("limite les ouvertures à 50 packs par compte Twitch et renouvelle le cycle à 20 h locale", () => {
-    expect(collectionSource).toContain('const dailyPackLimit = 50');
+  it("limite les ouvertures à 35 packs par compte Twitch et renouvelle le cycle à 20 h locale", () => {
+    expect(collectionSource).toContain('const dailyPackLimit = 35');
     expect(collectionSource).toContain('const packResetHour = 20');
     expect(collectionSource).toContain('if (now.getHours() < packResetHour)');
     expect(collectionSource).toContain('now.getFullYear()');
@@ -78,7 +78,7 @@ describe("animation du pack", () => {
     expect(collectionSource).toContain('trpc.twitch.packStatus.useQuery');
     expect(collectionSource).toContain('claimPack.mutateAsync');
     expect(collectionSource).toContain('packsRemaining === 0');
-    expect(collectionSource).toContain("La limite de 50 packs pour aujourd’hui est atteinte.");
+    expect(collectionSource).toContain("La limite de 35 packs pour aujourd’hui est atteinte.");
   });
 
   it("adapte le bouton album au mobile et masque le sélecteur du pack unique", () => {

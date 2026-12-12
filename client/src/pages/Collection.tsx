@@ -88,7 +88,7 @@ const watchKey = "luxsword:collection:dragon-ball-xenoverse-seconds";
 const inventoryKeyPrefix = "luxsword:collection:inventory";
 const pendingRewardKeyPrefix = "luxsword:collection:pending-reward";
 const cardRegistryKey = "luxsword:collection:card-registry";
-const dailyPackLimit = 50;
+const dailyPackLimit = 35;
 const packResetHour = 20;
 
 function playMobilePackOpeningAudio() {
@@ -610,7 +610,7 @@ export default function CollectionPage() {
         if (pendingRewardKey) window.localStorage.removeItem(pendingRewardKey);
       } else {
         if (dailyPackCount >= dailyPackLimit) {
-          toast.error("La limite de 50 packs pour aujourd’hui est atteinte.");
+          toast.error("La limite de 35 packs pour aujourd’hui est atteinte.");
           return;
         }
         const claim = await claimPack.mutateAsync({ localDate });
@@ -619,7 +619,7 @@ export default function CollectionPage() {
           toast.error(
             claim.reason === "not_connected"
               ? "Reconnecte ton compte Twitch."
-              : "La limite de 50 packs pour aujourd’hui est atteinte."
+              : "La limite de 35 packs pour aujourd’hui est atteinte."
           );
           return;
         }
@@ -727,7 +727,7 @@ export default function CollectionPage() {
                   <span className="collection-overview-icon"><PackageOpen className="h-5 w-5" /></span>
                   <div>
                     <p className="collection-label">Packs restants aujourd’hui</p>
-                    <p className="collection-overview-packs">{packsRemaining}<span> / 50</span></p>
+                    <p className="collection-overview-packs">{packsRemaining}<span> / 35</span></p>
                     <p className="collection-cycle-note">Renouvellement à 20 h</p>
                   </div>
                 </div>
@@ -841,7 +841,7 @@ export default function CollectionPage() {
                       className={`collection-pack-count mt-3 border border-white/15 bg-black/60 px-3 py-2 text-center font-mono text-[11px] font-bold uppercase tracking-[.12em] ${packsRemaining === 0 ? "text-red-300" : "text-fuchsia-100"}`}
                     >
                       {packsRemaining} pack{packsRemaining > 1 ? "s" : ""} restant{packsRemaining > 1 ? "s" : ""}
-                      <span className="ml-2 font-normal text-zinc-400">/ 50 · nouveau cycle à 20 h</span>
+                      <span className="ml-2 font-normal text-zinc-400">/ 35 · nouveau cycle à 20 h</span>
                     </p>
                   </div>
                 </aside>
@@ -1022,7 +1022,7 @@ function TwitchCollectionGate() {
             <p>Ouvre tes packs, retrouve tes cartes authentiques et complète tes tomes à ton rythme.</p>
           </div>
           <div className="collection-gate-features">
-            <span><PackageOpen className="h-4 w-4" /> 50 packs par jour</span>
+            <span><PackageOpen className="h-4 w-4" /> 35 packs par jour</span>
             <span><Star className="h-4 w-4" /> Cartes authentiques</span>
             <span><Crown className="h-4 w-4" /> Récompenses de tome</span>
           </div>
@@ -1400,7 +1400,7 @@ export function ImageSlot({
           <p className="mt-2 line-clamp-2 break-words text-xs font-semibold leading-4 text-zinc-200 sm:text-sm" title={card.name}>
             {card.name}
           </p>
-          <p className={`mx-auto mt-3 inline-flex rounded-full border border-white/20 bg-black/45 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[.1em] ${rankTone[card.rank]}`}>
+          <p className={`mx-auto mt-3 inline-flex rounded-full border border-white/30 bg-black/65 px-3 py-1.5 font-sans text-xs font-black uppercase tracking-[.12em] shadow-[0_0_14px_rgba(255,255,255,.08)] sm:text-sm ${rankTone[card.rank]}`}>
             Rang {rankLabel(card.rank)}
           </p>
           <p className="mt-3 text-[10px] leading-4 text-zinc-400 sm:text-xs">

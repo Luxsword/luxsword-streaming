@@ -81,7 +81,7 @@ describe("fusion sélective de la présentation publique", () => {
     expect(collection).toContain('aria-label="Aperçu de ta collection"');
     expect(collection).toContain("{summary.owned}");
     expect(collection).toContain("{packsRemaining}");
-    expect(collection).toContain("/ 50");
+    expect(collection).toContain("/ 35");
     expect(collection).toContain("Renouvellement à 20 h");
     expect(collection).toContain('href="/api/twitch/login"');
     expect(collection).toContain("collection-album-controls");
