@@ -51,28 +51,12 @@
   padding: 40px clamp(28px, 4vw, 64px);
 }
 .modern-home .home-hero-copy { min-width: 0; max-width: 650px; }
-.modern-home .home-hero-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 12px;
-  margin: 0;
-  border: 1px solid rgb(255 255 255 / .2);
-  border-radius: 999px;
-  background: rgb(0 0 0 / .38);
-  color: #eee;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: .02em;
-}
-.modern-home .home-hero-kicker > span { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
 .modern-home .home-hero-wordmark {
   max-width: 470px;
   margin-top: 0;
   line-height: 0;
 }
 .modern-home .home-hero-description { max-width: 390px; margin-top: -4px; }
-.modern-home .home-hero-actions { margin-top: 24px; }
 .modern-home .home-hero-social { max-width: 570px; margin-top: 28px; }
 .modern-home .home-hero-social .home-channel-grid { gap: 8px; }
 .modern-home .home-hero-social .home-channel-grid > a {
@@ -120,7 +104,7 @@
 }
 .modern-home .section-title { margin-top: 12px; font-size: clamp(2rem, 1.5rem + 1.7vw, 3rem); }
 .modern-home .modern-section { padding-top: 52px; padding-bottom: 52px; }
-.modern-home .modern-announcements, .modern-home .modern-playlists { background: #0a0a0c; border-color: rgb(255 255 255 / .07); }
+.modern-home .modern-announcements { background: #0a0a0c; border-color: rgb(255 255 255 / .07); }
 
 .modern-media-card, .modern-content-card, .modern-continue-card {
   min-width: 0;
@@ -182,11 +166,8 @@
 @media (max-width: 639px) {
   .modern-home .home-hero { width: calc(100% - 24px); margin-top: 12px; border-radius: 20px; }
   .modern-home.mobile-home main > section.home-hero:first-child .home-hero-layout { display: block; min-height: 0; padding: 26px 20px 22px; }
-  .modern-home .home-hero-kicker { font-size: 10px; padding: 6px 10px; }
-  .modern-home .home-hero-wordmark { width: 100%; max-width: 380px; margin-top: 4px; }
+    .modern-home .home-hero-wordmark { width: 100%; max-width: 380px; margin-top: 4px; }
   .modern-home .home-hero-description { font-size: 14px; line-height: 1.8; margin-top: 4px; }
-  .modern-home .home-hero-actions { margin-top: 20px; gap: 8px; }
-  .modern-home .home-hero-actions > a { min-height: 46px; font-size: 12px; padding-inline: 15px; }
   .modern-home .home-hero-social { margin-top: 24px; }
   .modern-home.mobile-home main > section.home-hero:first-child .home-channel-grid > a { width: 100%; min-height: 44px; padding: 8px; font-size: 11px; }
   .modern-home .home-hero-count { margin-top: 24px; padding: 12px 14px; border-radius: 14px; }
@@ -200,9 +181,6 @@
   .public-page .public-filter-panel { padding: 16px; border-radius: 17px; }
   .public-page .public-list-tabs { gap: 6px; }
   .public-page .public-list-tabs > button { padding-inline: 12px; font-size: 12px; }
-}
-@media (max-width: 359px) {
-  .modern-home .home-hero-actions > a { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .modern-home *, .public-page *, .public-site-header.modern-header * { transition: none !important; }

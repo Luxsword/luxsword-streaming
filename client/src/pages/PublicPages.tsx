@@ -64,22 +64,24 @@ function PublicPage({
   title,
   description,
   children,
+  legacyPresentation = false,
 }: {
   eyebrow: string;
   title: string;
   description: string;
   children: React.ReactNode;
+  legacyPresentation?: boolean;
 }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PublicHeader />
-      <main tabIndex={-1} id="contenu" className="public-page container pb-20 pt-10 sm:pt-14">
+      <main tabIndex={-1} id="contenu" className={legacyPresentation ? "container pb-20 pt-10 sm:pt-14" : "public-page container pb-20 pt-10 sm:pt-14"}>
         <div className="grid-fade pointer-events-none absolute inset-x-0 top-[73px] h-64 opacity-50" />
-        <div className="public-page-heading relative border-b border-white/10 pb-8">
-          <p className="public-eyebrow lbl text-muted-foreground">
+        <div className={legacyPresentation ? "relative border-b border-white/10 pb-8" : "public-page-heading relative border-b border-white/10 pb-8"}>
+          <p className={legacyPresentation ? "lbl text-muted-foreground" : "public-eyebrow lbl text-muted-foreground"}>
             {eyebrow}
           </p>
-          <h1 className="mt-3 text-4xl font-extrabold tracking-[-.04em] sm:text-6xl">
+          <h1 className={legacyPresentation ? "mt-3 text-4xl font-extrabold tracking-[-.065em] sm:text-6xl" : "mt-3 text-4xl font-extrabold tracking-[-.04em] sm:text-6xl"}>
             {title}
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-400">
@@ -157,15 +159,13 @@ function PlaylistGrid({ playlists }: { playlists: PlaylistCardData[] }) {
         <Link
           key={playlist.id}
           href={`/playlist/${playlist.slug}`}
-          className="modern-feature-card group relative overflow-hidden border border-white/20 bg-black p-6 transition hover:border-white/40 motion-reduce:transition-none"
+          className="group relative min-h-64 overflow-hidden border border-white/20 bg-black p-6 transition hover:-translate-y-1 hover:border-white/70"
         >
           {playlist.thumbnailUrl ? (
             <img
               src={playlist.thumbnailUrl}
               alt=""
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 h-full w-full object-cover opacity-75 transition duration-300 group-hover:scale-[1.03] group-hover:opacity-100 motion-reduce:transform-none motion-reduce:transition-none"
+              className="absolute inset-0 h-full w-full object-cover opacity-75 transition duration-500 group-hover:scale-[1.04] group-hover:opacity-100"
             />
           ) : (
             <div
@@ -188,7 +188,7 @@ function PlaylistGrid({ playlists }: { playlists: PlaylistCardData[] }) {
               <p className="mt-2 line-clamp-2 text-sm leading-6 text-zinc-200">
                 {playlist.description}
               </p>
-              <p className="modern-pill mt-4 inline-flex items-center gap-1.5 border border-white/35 bg-black/35 px-2 py-1 lbl text-white">
+              <p className="mt-4 inline-flex items-center gap-1.5 border border-white/35 bg-black/35 px-2 py-1 lbl text-white">
                 <ListVideo className="h-3 w-3" />
                 {playlist.replayIds?.length ?? 0} vidéo
                 {(playlist.replayIds?.length ?? 0) > 1 ? "s" : ""}
@@ -250,7 +250,7 @@ function PublicHighlightCard({ highlight }: { highlight: PublicHighlight }) {
   return (
     <Link
       href={highlight.href}
-      className="modern-feature-card group relative overflow-hidden border border-white/20 bg-black p-6 transition hover:border-white/40 motion-reduce:transition-none"
+      className={highlight.contentType === "playlist" ? "group relative min-h-72 overflow-hidden border border-white/20 bg-black p-6 transition hover:-translate-y-1 hover:border-white/70" : "modern-feature-card group relative overflow-hidden border border-white/20 bg-black p-6 transition hover:border-white/40 motion-reduce:transition-none"}
     >
       {highlight.thumbnailUrl ? (
         <img
@@ -272,7 +272,7 @@ function PublicHighlightCard({ highlight }: { highlight: PublicHighlight }) {
               ? "Épinglé · Premier"
               : "À la une · Second"}
           </p>
-          <span className="modern-pill border border-white/30 bg-black/35 px-2 py-1 lbl text-white">
+          <span className={highlight.contentType === "playlist" ? "border border-white/30 bg-black/35 px-2 py-1 lbl text-white" : "modern-pill border border-white/30 bg-black/35 px-2 py-1 lbl text-white"}>
             {typeLabel}
           </span>
         </div>
@@ -402,6 +402,7 @@ export function PlaylistsPage() {
       eyebrow="Bibliothèque"
       title="Playlists"
       description="Explore les rediffusions de Luxsword par collection et par aventure."
+      legacyPresentation
     >
       <section className="mt-9">
         {playlists.length ? (
@@ -587,7 +588,7 @@ export function SearchPage() {
                 <Link
                   key={item.id}
                   href={`/playlist/${item.slug}`}
-                  className="modern-content-card border border-white/10 p-5 transition hover:border-white/40 motion-reduce:transition-none"
+                  className="border border-white/10 p-5 transition hover:border-white"
                 >
                   <p className="lbl text-muted-foreground">
                     Playlist

@@ -1,3 +1,4 @@
+import "../collection-modern.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bell,
@@ -667,7 +668,7 @@ export default function CollectionPage() {
     }
   };
   return (
-    <div className="min-h-screen overflow-x-clip bg-black text-foreground">
+    <div className="collection-page min-h-screen overflow-x-clip bg-black text-foreground">
       {!opening && (
         <>
           <PublicHeader />
@@ -681,7 +682,7 @@ export default function CollectionPage() {
             />
             <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,.7),rgba(0,0,0,.93)_38%,#000_80%)]" />
             <div className="container">
-              <header className="border-b border-white/10 pb-9">
+              <header className="collection-heading border-b border-white/10 pb-9">
                 <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.18em] text-muted-foreground">
                   <Package className="h-3.5 w-3.5" />
                   Collection · Inventaire
@@ -690,11 +691,10 @@ export default function CollectionPage() {
                   Ta collection
                 </h1>
                 <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-300">
-                  Chaque ouverture révèle son résultat et, si tu obtiens une carte, son image originale.
-                  Les doublons sont autorisés.
+                  Tes cartes, tes tomes et ta prochaine surprise. Retrouve ici tout ton univers Collection.
                 </p>
               </header>
-              <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <div className="collection-account-actions mt-5 flex flex-wrap gap-2">
                 <a
                   href="/collection/profil"
                   className="inline-flex items-center gap-2 border border-white/25 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[.12em] text-white transition hover:border-white hover:bg-white hover:text-black"
@@ -710,8 +710,30 @@ export default function CollectionPage() {
                   Changer de compte Twitch
                 </a>
               </div>
+              <section className="collection-overview" aria-label="Aperçu de ta collection">
+                <div className="collection-overview-main">
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <p className="collection-label">Cartes différentes obtenues</p>
+                      <p className="collection-overview-value">{summary.owned}<span> / {summary.total}</span></p>
+                    </div>
+                    <span className="collection-progress-percent">{Math.round(summary.percent)} %</span>
+                  </div>
+                  <div className="collection-progress-track" role="progressbar" aria-label="Progression globale des cartes" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(summary.percent)} aria-valuetext={`${summary.owned} cartes différentes sur ${summary.total}`}>
+                    <div style={{ width: `${summary.percent}%` }} />
+                  </div>
+                </div>
+                <div className="collection-overview-cycle">
+                  <span className="collection-overview-icon"><PackageOpen className="h-5 w-5" /></span>
+                  <div>
+                    <p className="collection-label">Packs restants aujourd’hui</p>
+                    <p className="collection-overview-packs">{packsRemaining}<span> / 50</span></p>
+                    <p className="collection-cycle-note">Renouvellement à 20 h</p>
+                  </div>
+                </div>
+              </section>
               {pendingReward && (
-                <div className="mt-7 flex items-start gap-4 border border-amber-200/50 bg-amber-950/35 p-4 shadow-[0_0_35px_rgba(251,191,36,.16)]">
+                <div className="collection-reward-notice mt-7 flex items-start gap-4 border border-amber-200/50 bg-amber-950/35 p-4 shadow-[0_0_35px_rgba(251,191,36,.16)]">
                   <div className="grid h-10 w-10 shrink-0 place-items-center border border-amber-200/50 bg-amber-200 text-black">
                     <Bell className="h-5 w-5" />
                   </div>
@@ -729,8 +751,8 @@ export default function CollectionPage() {
                   </div>
                 </div>
               )}
-              <section className="mt-9 grid gap-8 lg:grid-cols-[minmax(0,330px)_1fr]">
-                <aside className="relative self-start overflow-hidden border border-white/15 bg-zinc-950/85 p-6">
+              <section className="collection-dashboard mt-9 grid gap-8 lg:grid-cols-[minmax(0,330px)_1fr]">
+                <aside className="collection-pack-panel relative self-start overflow-hidden border border-white/15 bg-zinc-950/85 p-6">
                   <div
                     className="pointer-events-none absolute -right-12 -top-10 h-64 w-44 rotate-6"
                     aria-hidden="true"
@@ -771,7 +793,7 @@ export default function CollectionPage() {
                         </select>
                       </label>
                     )}
-                    <div className="mt-8 flex items-center gap-3 border border-white/15 bg-black/30 p-3">
+                    <div className="collection-pack-contents mt-8 flex items-center gap-3 border border-white/15 bg-black/30 p-3">
                       <div className="grid h-10 w-10 place-items-center bg-white text-black">
                         <Sparkles className="h-5 w-5" />
                       </div>
@@ -798,7 +820,7 @@ export default function CollectionPage() {
                         (!pendingReward &&
                           (!config.cards.length || packsRemaining === 0))
                       }
-                      className="mt-6 flex h-12 w-full items-center justify-center gap-2 bg-white font-mono text-[10px] uppercase tracking-[.14em] text-black transition hover:bg-zinc-200 disabled:opacity-60"
+                      className="collection-open-button mt-6 flex h-12 w-full items-center justify-center gap-2 bg-white font-mono text-[10px] uppercase tracking-[.14em] text-black transition hover:bg-zinc-200 disabled:opacity-60"
                     >
                       {opening || preparingPack
                         ? "Préparation du pack…"
@@ -816,15 +838,15 @@ export default function CollectionPage() {
                     </p>
                     <p
                       aria-live="polite"
-                      className={`mt-3 border border-white/15 bg-black/60 px-3 py-2 text-center font-mono text-[11px] font-bold uppercase tracking-[.12em] ${packsRemaining === 0 ? "text-red-300" : "text-fuchsia-100"}`}
+                      className={`collection-pack-count mt-3 border border-white/15 bg-black/60 px-3 py-2 text-center font-mono text-[11px] font-bold uppercase tracking-[.12em] ${packsRemaining === 0 ? "text-red-300" : "text-fuchsia-100"}`}
                     >
                       {packsRemaining} pack{packsRemaining > 1 ? "s" : ""} restant{packsRemaining > 1 ? "s" : ""}
                       <span className="ml-2 font-normal text-zinc-400">/ 50 · nouveau cycle à 20 h</span>
                     </p>
                   </div>
                 </aside>
-                <section>
-                  <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <section className="collection-cards-panel min-w-0">
+                  <div className="collection-cards-heading mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                       <h2 className="mt-1 text-2xl font-bold tracking-[-.05em]">
                         Tes cartes
@@ -864,7 +886,7 @@ export default function CollectionPage() {
                   </div>
                 </section>
               </section>
-              <section className="mt-12 border-t border-white/10 pt-8">
+              <section className="collection-odds-panel mt-12 border-t border-white/10 pt-8">
                 <div className="flex items-end justify-between">
                   <div>
                     <p className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">
@@ -888,7 +910,7 @@ export default function CollectionPage() {
                   Le visionnage peut débloquer plusieurs cartes selon les
                   objectifs configurés sur chaque playlist.
                 </p>
-                <div className="mt-6 border border-fuchsia-300/20 bg-fuchsia-950/20 p-4">
+                <div className="collection-watch-progress mt-6 border border-fuchsia-300/20 bg-fuchsia-950/20 p-4">
                   <div className="flex items-center justify-between gap-3">
                     <p className="font-mono text-[10px] uppercase tracking-[.13em] text-fuchsia-200">
                       Progression alternative
@@ -911,7 +933,7 @@ export default function CollectionPage() {
                   </p>
                 </div>
               </section>
-              <section className="mt-8 grid gap-4 sm:grid-cols-3">
+              <section className="collection-stats mt-8 grid gap-4 sm:grid-cols-3">
                 <Stat
                   icon={<Trophy />}
                   label="Rang maximum"
@@ -987,9 +1009,26 @@ export default function CollectionPage() {
 }
 function TwitchCollectionGate() {
   return (
-    <main tabIndex={-1} id="contenu" className="grid min-h-screen place-items-center bg-black px-5 text-white">
-      <section className="w-full max-w-lg border border-violet-400/30 bg-white/[.035] p-7 text-center shadow-[0_25px_80px_rgba(0,0,0,.5)] sm:p-10">
-        <div className="mx-auto grid h-14 w-14 place-items-center border border-violet-400/40 bg-[#9146FF] text-white">
+    <main tabIndex={-1} id="contenu" className="collection-gate grid min-h-screen place-items-center bg-black px-5 text-white">
+      <section className="collection-gate-card w-full border border-violet-400/30 bg-white/[.035] text-white shadow-[0_25px_80px_rgba(0,0,0,.5)]">
+        <div className="collection-gate-story">
+          <a href="/" className="collection-gate-brand" aria-label="Luxsword Streaming — Accueil">
+            <img src="/manus-storage/lx-official-transparent_61ce594e.webp" alt="" width="44" height="44" />
+            <span>Luxsword <span>Collection</span></span>
+          </a>
+          <div>
+            <p className="collection-label">Ton prochain chapitre</p>
+            <h2>Une collection.<br /> Tes découvertes.</h2>
+            <p>Ouvre tes packs, retrouve tes cartes authentiques et complète tes tomes à ton rythme.</p>
+          </div>
+          <div className="collection-gate-features">
+            <span><PackageOpen className="h-4 w-4" /> 50 packs par jour</span>
+            <span><Star className="h-4 w-4" /> Cartes authentiques</span>
+            <span><Crown className="h-4 w-4" /> Récompenses de tome</span>
+          </div>
+        </div>
+        <div className="collection-gate-login p-7 text-center sm:p-10">
+        <div className="collection-twitch-icon mx-auto grid h-14 w-14 place-items-center border border-violet-400/40 bg-[#9146FF] text-white">
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
@@ -1021,6 +1060,8 @@ function TwitchCollectionGate() {
         >
           Retourner à l’accueil
         </a>
+        <p className="collection-gate-privacy">Ton inventaire reste lié à ton compte Twitch, sur tous tes appareils.</p>
+        </div>
       </section>
     </main>
   );
@@ -1139,7 +1180,7 @@ export function CollectionAlbum({
 
   return (
     <div
-      className="fixed inset-0 z-[110] isolate overflow-y-auto overscroll-contain bg-zinc-950 text-white [scrollbar-gutter:stable]"
+      className="collection-album fixed inset-0 z-[110] isolate overflow-y-auto overscroll-contain bg-zinc-950 text-white [scrollbar-gutter:stable]"
       role="dialog"
       aria-modal="true"
       aria-label="Toute ta collection"
@@ -1158,7 +1199,7 @@ export function CollectionAlbum({
         aria-hidden="true"
       />
       <div className="relative z-10 mx-auto w-full max-w-7xl space-y-5 px-4 py-5 sm:space-y-6 sm:px-8 sm:py-8">
-        <header className="border border-white/15 bg-black/55 p-4 shadow-lg backdrop-blur-sm sm:p-6">
+        <header className="collection-album-controls border border-white/15 bg-black/55 p-4 shadow-lg backdrop-blur-sm sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="font-mono text-[10px] uppercase tracking-[.16em] text-fuchsia-200">
@@ -1295,7 +1336,7 @@ export function CollectionAlbum({
           )}
         </header>
         <section
-          className="border border-white/10 bg-black/20 p-3 sm:p-5"
+          className="collection-album-sheet border border-white/10 bg-black/20 p-3 sm:p-5"
           aria-label={`Cartes du ${tome?.title ?? "tome"}`}
         >
           {filteredCards.length > 0 || rewardCard ? (
@@ -1478,7 +1519,7 @@ function EmptySlot({ index }: { index: number }) {
 function DropRow({ drop }: { drop: Drop }) {
   const tone = drop.rank === "empty" ? "text-zinc-300" : rankTone[drop.rank];
   return (
-    <div className="flex items-center gap-3 border border-white/20 bg-black/40 p-3">
+    <div className="collection-drop-row flex items-center gap-3 border border-white/20 bg-black/40 p-3">
       <div
         className={`grid h-10 w-10 place-items-center border border-current bg-black text-xl font-black ${tone}`}
       >
@@ -1509,7 +1550,7 @@ function Stat({
   value: string;
 }) {
   return (
-    <div className="flex items-center gap-3 border border-white/10 bg-black/35 p-4">
+    <div className="collection-stat flex items-center gap-3 border border-white/10 bg-black/35 p-4">
       <span className="text-fuchsia-200 [&>svg]:h-5 [&>svg]:w-5">{icon}</span>
       <div>
         <p className="text-xl font-bold">{value}</p>

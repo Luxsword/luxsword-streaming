@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import PublicHeader from "@/components/PublicHeader";
 import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
+import "@/community-modern.css";
 
 const emojis = ["❤️", "😂", "🔥", "👏", "😮", "🎨"] as const;
 async function uploadCommunityImage(file: File) {
@@ -72,5 +73,121 @@ export default function CommunityPage() {
     if (!window.confirm("Supprimer définitivement cette publication ?")) return;
     try { await deleteByAuthor.mutateAsync({ postId, ownerToken }); window.localStorage.removeItem(`luxsword:community-owner:${postId}`); setOwnerTokens(current => { const next = { ...current }; delete next[postId]; return next; }); if (editingPost?.id === postId) setEditingPost(null); await utils.community.listPublished.invalidate(); toast.success("Publication supprimée."); } catch (error) { toast.error(error instanceof Error ? error.message : "Impossible de supprimer la publication."); }
   };
-  return <div className="min-h-screen bg-background text-foreground"><PublicHeader /><main tabIndex={-1} id="contenu" className="container pb-20 pt-10 sm:pt-14"><div className="relative border-b border-white/10 pb-8"><p className="lbl text-muted-foreground">Espace communautaire</p><h1 className="mt-3 text-4xl font-extrabold tracking-[-.065em] sm:text-6xl">La communauté</h1><p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-400">Partage tes dessins, tes photos et tes créations avec les autres membres de Luxsword. Un petit salon visuel, dans l’esprit Discord.</p></div><section className="mt-9 grid gap-8 lg:grid-cols-[minmax(0,340px)_1fr]"><aside className="h-fit border border-white/10 bg-white/[.035] p-5"><div className="flex items-center gap-3"><MessageCircle className="h-5 w-5" /><div><p className="lbl text-muted-foreground">Nouveau partage</p><h2 className="mt-1 text-xl font-bold">Publier une image</h2></div></div><form onSubmit={submit} className="mt-6 space-y-4"><label className="flex min-h-44 cursor-pointer flex-col items-center justify-center gap-3 border border-dashed border-white/25 bg-black/20 p-4 text-center transition hover:border-white/60">{preview ? <img src={preview} alt="Aperçu" className="max-h-40 w-full object-contain" /> : <><ImagePlus className="h-7 w-7" /><span className="lbl">Choisir une photo ou un dessin</span><span className="text-xs text-muted-foreground">JPG, PNG ou WebP · 12 Mo max.</span></>}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={onFile} /></label><Textarea value={caption} onChange={event => setCaption(event.target.value)} maxLength={500} placeholder="Ajoute un petit message (facultatif)…" className="min-h-24" /><button type="submit" disabled={uploading || create.isPending} className="flex h-11 w-full items-center justify-center gap-2 bg-white lbl text-black transition hover:bg-zinc-200 disabled:opacity-50">{uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} {uploading ? "Envoi…" : "Envoyer à la communauté"}</button><p className="flex gap-2 text-xs leading-5 text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />Le bot publie automatiquement les partages sûrs et bloque les insultes ou le spam.</p></form></aside><section><div className="mb-4 flex items-end justify-between"><div><p className="lbl text-muted-foreground">Galerie validée</p><h2 className="mt-1 text-2xl font-bold tracking-[-.05em]">Les créations de la communauté</h2></div><span className="lbl text-muted-foreground">{posts.length} partage{posts.length > 1 ? "s" : ""}</span></div>{posts.length ? <div className="grid gap-4 sm:grid-cols-2">{posts.map(post => <article key={post.id} className="overflow-hidden border border-white/10 bg-black/20"><button type="button" className="group relative block aspect-square w-full cursor-zoom-in bg-zinc-900" onClick={() => setFullscreenImage({ src: post.imageUrl, alt: post.caption || `Création de ${post.authorName}` })} aria-label="Ouvrir la photo en plein écran"><img src={post.imageUrl} alt={post.caption || `Création de ${post.authorName}`} className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]" loading="lazy" /><span className="absolute bottom-3 right-3 grid h-9 w-9 place-items-center bg-black/70 text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100"><Expand className="h-4 w-4" /></span></button><div className="p-4"><p className="lbl text-muted-foreground">{post.authorName}</p>{post.caption && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-zinc-300">{post.caption}</p>}{ownerTokens[post.id] && <div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => startEditing(post)} className="border border-white/20 px-3 py-1.5 lbl text-zinc-200 transition hover:border-white hover:bg-white hover:text-black">Modifier</button><button type="button" onClick={() => void removePost(post.id)} disabled={deleteByAuthor.isPending} className="border border-red-300/30 px-3 py-1.5 lbl text-red-200 transition hover:border-red-200 hover:bg-red-200 hover:text-black disabled:opacity-50">Supprimer</button></div>}{editingPost?.id === post.id && <div className="mt-4 space-y-3 border border-white/15 bg-white/[.035] p-3"><label className="block cursor-pointer border border-dashed border-white/20 p-3 text-center text-xs text-zinc-300 hover:border-white/60">{editPreview ? <img src={editPreview} alt="Nouvel aperçu" className="max-h-36 w-full object-contain" /> : "Remplacer l’image (facultatif)"}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={event => { const selected = event.target.files?.[0]; if (!selected) return; if (selected.size > 12 * 1024 * 1024) { toast.error("L’image doit faire 12 Mo ou moins."); return; } setEditFile(selected); setEditPreview(URL.createObjectURL(selected)); }} /></label><Textarea value={editingPost.caption} onChange={event => setEditingPost(current => current ? { ...current, caption: event.target.value } : current)} maxLength={500} placeholder="Modifier le message…" /><div className="flex flex-wrap gap-2"><button type="button" onClick={() => void saveEdit()} disabled={uploading || updateByAuthor.isPending} className="bg-white px-3 py-2 lbl text-black transition hover:bg-zinc-200 disabled:opacity-50">{uploading ? "Enregistrement…" : "Enregistrer"}</button><button type="button" onClick={() => { setEditingPost(null); setEditFile(null); setEditPreview(""); }} className="border border-white/20 px-3 py-2 lbl text-zinc-300 transition hover:border-white hover:text-white">Annuler</button></div></div>}<div className="mt-4 flex flex-wrap gap-1.5">{emojis.map(emoji => <button key={emoji} type="button" onClick={() => void addReaction(post.id, emoji)} className={`border border-white/10 px-2 py-1 text-sm transition hover:border-white/40 hover:bg-white/10 active:scale-95 ${animatedReaction === `${post.id}-${emoji}` ? "animate-pulse border-white bg-white text-black shadow-[0_0_8px_#fff,0_0_22px_rgba(255,255,255,.9),0_0_44px_rgba(255,255,255,.55)]" : ""}`} aria-label={`Réagir ${emoji}`}>{emoji} <span className="ml-1 text-[10px] text-zinc-400">{post.reactions?.[emoji] ?? 0}</span></button>)}</div></div></article>)}</div> : <div className="border border-dashed border-white/20 p-10 text-center"><p className="lbl text-muted-foreground">La galerie est encore vide</p><p className="mt-3 text-sm text-zinc-400">Sois le premier à partager une création.</p></div>}</section></section><p className="mt-10 text-center text-xs text-muted-foreground">Les contenus doivent rester respectueux et adaptés à toute la communauté. <Link href="/" className="text-white underline underline-offset-4">Retour à l’accueil</Link></p></main>{fullscreenImage && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 sm:p-10" role="dialog" aria-modal="true" aria-label="Photo en plein écran" onClick={() => setFullscreenImage(null)}><button type="button" onClick={() => setFullscreenImage(null)} className="absolute right-4 top-4 grid h-11 w-11 place-items-center border border-white/20 bg-black/60 text-white transition hover:bg-white hover:text-black" aria-label="Fermer le plein écran"><X className="h-5 w-5" /></button><img src={fullscreenImage.src} alt={fullscreenImage.alt} className="max-h-full max-w-full object-contain" onClick={event => event.stopPropagation()} /></div>}</div>;
+  return (
+    <div className="community-page min-h-screen text-foreground">
+      <PublicHeader />
+      <main tabIndex={-1} id="contenu" className="community-main container">
+        <header className="community-intro">
+          <div className="community-intro-copy">
+            <p className="community-eyebrow"><MessageCircle aria-hidden="true" /> Espace communautaire</p>
+            <h1>La communauté</h1>
+            <p className="community-description">Tes idées, tes images, notre petit salon. Partage tes dessins, tes photos et tes créations avec les autres membres de Luxsword.</p>
+            <div className="community-topics" aria-label="Les créations à partager">
+              <span>Dessins & fan art</span><span>Photos</span><span>Créations</span>
+            </div>
+          </div>
+          <div className="community-intro-note">
+            <span className="community-icon-tile"><ImagePlus aria-hidden="true" /></span>
+            <div><p>Une création, une conversation.</p><span>Partage une image, découvre les autres et laisse une réaction.</span></div>
+          </div>
+        </header>
+
+        <section className="community-layout" aria-label="Partager et découvrir">
+          <aside className="community-composer" aria-labelledby="community-composer-title">
+            <div className="community-composer-heading">
+              <span className="community-icon-tile"><MessageCircle aria-hidden="true" /></span>
+              <div><p className="community-kicker">À ton tour</p><h2 id="community-composer-title">Publier une image</h2></div>
+            </div>
+            <p className="community-composer-description">Un dessin, une photo, une idée à montrer ? C’est ici.</p>
+            <form onSubmit={submit} className="community-form">
+              <label className="community-upload">
+                {preview ? (
+                  <><img src={preview} alt="Aperçu" className="community-upload-preview" /><span className="community-upload-title">Changer l’image</span></>
+                ) : (
+                  <><span className="community-upload-icon"><ImagePlus aria-hidden="true" /></span><span className="community-upload-title">Choisir une photo ou un dessin</span></>
+                )}
+                <span className="community-upload-hint">JPG, PNG ou WebP · 12 Mo max.</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={onFile} aria-label="Choisir l’image à publier" />
+              </label>
+              <div className="community-field">
+                <label htmlFor="community-caption">Ton message <span>(facultatif)</span></label>
+                <Textarea id="community-caption" value={caption} onChange={event => setCaption(event.target.value)} maxLength={500} placeholder="Ajoute un petit message (facultatif)…" className="community-textarea" aria-label="Message accompagnant ton image" aria-describedby="community-caption-count" />
+                <p id="community-caption-count" className="community-character-count">{caption.length} / 500 caractères</p>
+              </div>
+              <button type="submit" disabled={uploading || create.isPending} className="community-button community-button-primary community-submit">
+                {uploading ? <Loader2 className="community-spinner" aria-hidden="true" /> : <Upload aria-hidden="true" />}
+                {uploading ? "Envoi…" : "Envoyer à la communauté"}
+              </button>
+              <p className="community-moderation"><ShieldCheck aria-hidden="true" /><span>Le bot publie automatiquement les partages sûrs et bloque les insultes ou le spam.</span></p>
+            </form>
+          </aside>
+
+          <section className="community-gallery" aria-labelledby="community-gallery-title">
+            <div className="community-gallery-heading">
+              <div><p className="community-kicker">Galerie validée</p><h2 id="community-gallery-title">Les créations de la communauté</h2></div>
+              {!postsQuery.isLoading && !postsQuery.isError && <span className="community-count">{posts.length} partage{posts.length > 1 ? "s" : ""}</span>}
+            </div>
+            {postsQuery.isLoading ? (
+              <div className="community-gallery-state" role="status"><Loader2 className="community-spinner" aria-hidden="true" /><h3>La galerie arrive…</h3><p>Chargement des créations de la communauté.</p></div>
+            ) : posts.length ? (
+              <div className="community-post-grid">
+                {posts.map(post => (
+                  <article key={post.id} className="community-post">
+                    <button type="button" className="community-post-media" onClick={() => setFullscreenImage({ src: post.imageUrl, alt: post.caption || `Création de ${post.authorName}` })} aria-label="Ouvrir la photo en plein écran">
+                      <img src={post.imageUrl} alt={post.caption || `Création de ${post.authorName}`} className="community-post-image" loading="lazy" />
+                      <span className="community-expand"><Expand aria-hidden="true" /></span>
+                    </button>
+                    <div className="community-post-body">
+                      <div className="community-author"><span className="community-author-icon"><ImagePlus aria-hidden="true" /></span><div><p className="community-author-name">{post.authorName}</p><p className="community-author-context">Création partagée</p></div></div>
+                      {post.caption && <p className="community-post-caption">{post.caption}</p>}
+                      {ownerTokens[post.id] && (
+                        <div className="community-owner-actions">
+                          <button type="button" onClick={() => startEditing(post)} className="community-button community-button-secondary">Modifier</button>
+                          <button type="button" onClick={() => void removePost(post.id)} disabled={deleteByAuthor.isPending} className="community-button community-button-danger">Supprimer</button>
+                        </div>
+                      )}
+                      {editingPost?.id === post.id && (
+                        <div className="community-editor">
+                          <p className="community-kicker">Modifier ta publication</p>
+                          <label className="community-upload community-upload-edit">
+                            {editPreview ? <img src={editPreview} alt="Nouvel aperçu" className="community-upload-preview" /> : "Remplacer l’image (facultatif)"}
+                            <span className="community-upload-hint">JPG, PNG ou WebP · 12 Mo max.</span>
+                            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={event => { const selected = event.target.files?.[0]; if (!selected) return; if (selected.size > 12 * 1024 * 1024) { toast.error("L’image doit faire 12 Mo ou moins."); return; } setEditFile(selected); setEditPreview(URL.createObjectURL(selected)); }} aria-label="Remplacer l’image de cette publication" />
+                          </label>
+                          <Textarea value={editingPost.caption} onChange={event => setEditingPost(current => current ? { ...current, caption: event.target.value } : current)} maxLength={500} placeholder="Modifier le message…" className="community-textarea" aria-label="Modifier le message de cette publication" />
+                          <p className="community-character-count">{editingPost.caption.length} / 500 caractères</p>
+                          <div className="community-editor-actions">
+                            <button type="button" onClick={() => void saveEdit()} disabled={uploading || updateByAuthor.isPending} className="community-button community-button-primary">{uploading ? "Enregistrement…" : "Enregistrer"}</button>
+                            <button type="button" onClick={() => { setEditingPost(null); setEditFile(null); setEditPreview(""); }} className="community-button community-button-secondary">Annuler</button>
+                          </div>
+                        </div>
+                      )}
+                      <div className="community-reactions" aria-label="Réactions à cette création">
+                        {emojis.map(emoji => (
+                          <button key={emoji} type="button" onClick={() => void addReaction(post.id, emoji)} className={`community-reaction ${animatedReaction === `${post.id}-${emoji}` ? "is-animated" : ""}`} aria-label={`Réagir ${emoji}`}>
+                            <span className="community-reaction-emoji">{emoji}</span><span className="community-reaction-count">{post.reactions?.[emoji] ?? 0}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : postsQuery.isError ? (
+              <div className="community-gallery-state" role="status"><MessageCircle aria-hidden="true" /><h3>La galerie est indisponible</h3><p>Les créations n’ont pas pu être chargées. Réessaie un peu plus tard.</p></div>
+            ) : (
+              <div className="community-gallery-state"><span className="community-empty-icon"><ImagePlus aria-hidden="true" /></span><h3>La galerie est encore vide</h3><p>Sois le premier à partager une création.<br />Une image et quelques mots suffisent.</p></div>
+            )}
+          </section>
+        </section>
+        <p className="community-footer-note">Les contenus doivent rester respectueux et adaptés à toute la communauté. <Link href="/" className="community-home-link">Retour à l’accueil</Link></p>
+      </main>
+      {fullscreenImage && (
+        <div className="community-lightbox" role="dialog" aria-modal="true" aria-label="Photo en plein écran" onClick={() => setFullscreenImage(null)}>
+          <button type="button" onClick={() => setFullscreenImage(null)} className="community-lightbox-close" aria-label="Fermer le plein écran"><X aria-hidden="true" /></button>
+          <img src={fullscreenImage.src} alt={fullscreenImage.alt} className="community-lightbox-image" onClick={event => event.stopPropagation()} />
+        </div>
+      )}
+    </div>
+  );
 }

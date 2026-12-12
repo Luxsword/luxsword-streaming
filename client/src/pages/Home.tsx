@@ -7,7 +7,6 @@ import {
   Command,
   ExternalLink,
   ListVideo,
-  Package,
   Play,
   Sparkles,
 } from "lucide-react";
@@ -84,7 +83,6 @@ export default function Home() {
           <div className="home-hero-shade pointer-events-none absolute inset-0 -z-10" />
           <div className="container home-hero-layout relative">
             <div className="home-hero-copy">
-              <p className="home-hero-kicker"><span aria-hidden="true" />Le stream continue ici</p>
               <h1 className="home-hero-wordmark">
                 <img
                   src="/manus-storage/luxsword-home-wordmark-transparent_3875c7df.webp"
@@ -100,17 +98,6 @@ export default function Home() {
                 Les lives, les rediffusions et la collection de Luxsword.
                 Tout ton univers, au même endroit.
               </p>
-              <div className="home-hero-actions flex flex-wrap gap-3">
-                <Link href="/rediffusions" className="modern-button modern-button-primary inline-flex min-h-12 items-center gap-2 bg-white px-6 text-sm font-bold text-black transition hover:bg-zinc-200">
-                  <Play className="h-4 w-4 fill-current" />
-                  Voir les rediffusions
-                  <ArrowUpRight className="ml-1 h-4 w-4" />
-                </Link>
-                <Link href="/collection" className="modern-button modern-button-secondary inline-flex min-h-12 items-center gap-2 border border-white/30 px-5 text-sm font-semibold text-white transition hover:border-white hover:bg-white/10">
-                  <Package className="h-4 w-4" />
-                  Ma collection
-                </Link>
-              </div>
               <div className="home-hero-social">
                 <p className="mb-3 lbl text-zinc-300">On se retrouve aussi sur</p>
                 <SocialChannels
@@ -328,11 +315,11 @@ export default function Home() {
 
         <section
           id="playlists"
-          className="modern-playlists border-y border-white/10"
+          className="border-y border-white/10 bg-white/[.025]"
         >
           <div className="container py-12 sm:py-16">
             <div className="mb-8">
-              <p className="public-eyebrow flex items-center gap-2 lbl text-muted-foreground">
+              <p className="flex items-center gap-2 lbl text-muted-foreground">
                 <ListVideo className="h-3.5 w-3.5 text-white" />
                 Playlists
               </p>
@@ -346,7 +333,7 @@ export default function Home() {
                   <Link
                     key={playlist.id}
                     href={`/playlist/${playlist.slug}`}
-                    className="modern-feature-card group relative min-h-60 overflow-hidden border border-white/20 bg-black p-6 transition hover:border-white/70"
+                    className="group relative min-h-60 overflow-hidden border border-white/20 bg-black p-6 transition hover:-translate-y-1 hover:border-white/70"
                   >
                     {playlist.thumbnailUrl ? (
                       <img
@@ -383,7 +370,7 @@ export default function Home() {
                             {playlist.description}
                           </p>
                         )}
-                        <p className="modern-pill mt-4 inline-flex items-center gap-1.5 border border-white/35 bg-black/35 px-2 py-1 lbl text-white">
+                        <p className="mt-4 inline-flex items-center gap-1.5 border border-white/35 bg-black/35 px-2 py-1 lbl text-white">
                           <ListVideo className="h-3 w-3" />
                           {playlist.replayIds.length} vidéo
                           {playlist.replayIds.length > 1 ? "s" : ""}
@@ -535,7 +522,7 @@ function HighlightCard({
   return (
     <Link
       href={highlight.href}
-      className="modern-feature-card group relative min-h-72 overflow-hidden border border-white/20 bg-black p-6 transition hover:border-white/70"
+      className={highlight.contentType === "playlist" ? "group relative min-h-72 overflow-hidden border border-white/20 bg-black p-6 transition hover:-translate-y-1 hover:border-white/70" : "modern-feature-card group relative min-h-72 overflow-hidden border border-white/20 bg-black p-6 transition hover:border-white/70"}
     >
       {highlight.thumbnailUrl ? (
         <img
@@ -555,7 +542,7 @@ function HighlightCard({
             <Sparkles className="h-3.5 w-3.5" />
             {status}
           </p>
-          <span className="modern-pill border border-white/30 bg-black/35 px-2 py-1 lbl text-white">
+          <span className={highlight.contentType === "playlist" ? "border border-white/30 bg-black/35 px-2 py-1 lbl text-white" : "modern-pill border border-white/30 bg-black/35 px-2 py-1 lbl text-white"}>
             {label}
           </span>
         </div>
