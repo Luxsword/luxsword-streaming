@@ -1389,27 +1389,22 @@ export function ImageSlot({
   const activeDisplayMode = displayMode ?? "authentic";
   if (!count)
     return (
-      <div className="grid aspect-[2/3] w-full max-w-[220px] place-items-center border border-dashed border-white/25 bg-black/55 p-3 text-center sm:p-4">
-        <div className="min-w-0">
-          <div className="mx-auto grid h-8 w-8 place-items-center border border-white/25 bg-black sm:h-12 sm:w-12">
-            <Lock className="h-4 w-4 text-white sm:h-6 sm:w-6" />
+      <div className="group relative grid aspect-[2/3] w-full max-w-[220px] place-items-center overflow-hidden rounded-xl border border-dashed border-white/30 bg-[radial-gradient(circle_at_50%_30%,rgba(139,92,246,.18),transparent_48%),rgba(0,0,0,.72)] p-3 text-center transition hover:border-violet-200/60 hover:bg-[radial-gradient(circle_at_50%_30%,rgba(139,92,246,.28),transparent_52%),rgba(0,0,0,.78)] sm:p-4">
+        <div className="relative z-10 min-w-0">
+          <div className="mx-auto grid h-11 w-11 place-items-center rounded-full border border-white/35 bg-black/60 shadow-[0_0_22px_rgba(139,92,246,.2)] sm:h-14 sm:w-14">
+            <Lock className="h-5 w-5 text-violet-100 sm:h-6 sm:w-6" />
           </div>
-          <p className="mt-3 font-mono text-[8px] uppercase leading-3 tracking-[.06em] text-zinc-200 sm:mt-4 sm:text-[9px] sm:leading-4 sm:tracking-[.1em]">
-            Carte à débloquer
+          <p className="mt-3 font-mono text-[9px] font-bold uppercase leading-4 tracking-[.08em] text-white sm:mt-4 sm:text-[10px] sm:tracking-[.1em]">
+            À débloquer
           </p>
-          <p
-            className="mt-2 line-clamp-2 break-words text-[11px] leading-4 text-zinc-300 sm:text-xs"
-            title={card.name}
-          >
+          <p className="mt-2 line-clamp-2 break-words text-xs font-semibold leading-4 text-zinc-200 sm:text-sm" title={card.name}>
             {card.name}
           </p>
-          <p
-            className={`mt-2 font-mono text-[9px] uppercase tracking-[.1em] ${rankTone[card.rank]}`}
-          >
+          <p className={`mx-auto mt-3 inline-flex rounded-full border border-white/20 bg-black/45 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[.1em] ${rankTone[card.rank]}`}>
             Rang {rankLabel(card.rank)}
           </p>
-          <p className="mt-2 hidden text-[11px] leading-4 text-zinc-400 sm:block">
-            Obtiens-la avec un pack
+          <p className="mt-3 text-[10px] leading-4 text-zinc-400 sm:text-xs">
+            Ouvre un pack pour tenter de l’obtenir
           </p>
         </div>
       </div>
