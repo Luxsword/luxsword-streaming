@@ -55,7 +55,7 @@ export default function PublicHeader() {
                 className="h-8 w-8 rounded-full border border-white/50 object-cover"
               />
               <img
-                src="/luxsword-streaming-nav-cropped.png"
+                src="/luxsword-streaming-nav.webp"
                 alt="Luxsword Streaming"
                 className="public-header-brand-logo"
               />

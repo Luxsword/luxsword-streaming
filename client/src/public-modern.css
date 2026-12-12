@@ -227,7 +227,7 @@
     height: 64px;
     object-fit: contain;
     object-position: center;
-    margin-left: -.25rem;
+    margin-left: -.75rem;
     transform: translate(-2px, -8px);
   }
 }
