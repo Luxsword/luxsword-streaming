@@ -98,7 +98,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   gap: clamp(.5rem, 1.2vw, 1rem);
 }
 .public-header-brand { flex-shrink: 0; }
-.public-header-brand-logo { display: none; width: 205px; height: 42px; object-fit: contain; transform: translateY(6px); }
+.public-header-brand-logo { display: none; width: 205px; height: 42px; object-fit: contain; transform: translate(-4px, 6px); }
 .public-header-compact-search { flex: 1; max-width: 480px; }
 .public-header-nav, .public-header-actions { display: none; }
 @media (min-width: 1024px) {
