@@ -37,7 +37,7 @@
   margin: 0;
   border: 1px solid rgb(255 255 255 / .12);
   border-top: 0;
-  border-radius: 0 0 26px 26px;
+  border-radius: 0;
   background: #101012;
 }
 .modern-home .home-hero-shade {
@@ -165,7 +165,7 @@
   .modern-home .home-hero-shade { background: linear-gradient(90deg, rgb(0 0 0 / .66), rgb(0 0 0 / .2)), linear-gradient(0deg, rgb(0 0 0 / .9), transparent); }
 }
 @media (max-width: 639px) {
-  .modern-home .home-hero { width: 100%; margin-top: 0; border-radius: 0 0 20px 20px; }
+  .modern-home .home-hero { width: 100%; margin-top: 0; border-radius: 0; }
   .modern-home.mobile-home main > section.home-hero:first-child .home-hero-layout { display: block; min-height: 0; padding: 26px 20px 22px; }
     .modern-home .home-hero-wordmark { width: 100%; max-width: 380px; margin-top: 4px; }
   .modern-home .home-hero-description { font-size: 14px; line-height: 1.8; margin-top: 4px; }
