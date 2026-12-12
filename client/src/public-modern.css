@@ -208,10 +208,19 @@
     min-width: 0;
     width: 100%;
     padding-inline: clamp(.12rem, .25vw, .3rem);
-    font-size: clamp(.55rem, .62vw, .82rem) !important;
+    font-size: clamp(.68rem, .78vw, .95rem) !important;
     letter-spacing: 0 !important;
     overflow: hidden;
     text-overflow: clip;
+  }
+}
+
+/* Show the Luxsword Streaming brand on laptop and desktop headers as well. */
+@media (min-width: 1200px) {
+  .public-header-brand-logo {
+    display: inline-block;
+    width: clamp(145px, 14vw, 205px);
+    height: 38px;
   }
 }
 
