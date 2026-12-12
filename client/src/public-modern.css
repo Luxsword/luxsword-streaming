@@ -37,7 +37,8 @@
   border-color: rgb(255 255 255 / .3);
   border-radius: 14px;
   box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 8px 22px rgb(0 0 0 / .28);
-  transform: scale(1.08);
+  transform: scaleX(1.22) scaleY(1.08);
+  transform-origin: center;
   z-index: 2;
 }
 .public-site-header.modern-header .public-header-brand > button,
