@@ -216,11 +216,11 @@
 }
 
 /* Show the Luxsword Streaming brand on laptop and desktop headers as well. */
-@media (min-width: 1200px) {
+@media (min-width: 1024px) {
   .public-header-brand-logo {
-    display: inline-block;
-    width: clamp(145px, 14vw, 205px);
-    height: 38px;
+    display: inline-block !important;
+    width: clamp(125px, 13vw, 205px);
+    height: 36px;
   }
 }
 
