@@ -1400,7 +1400,7 @@ export function ImageSlot({
           <p className="mt-2 line-clamp-2 break-words text-xs font-semibold leading-4 text-zinc-200 sm:text-sm" title={card.name}>
             {card.name}
           </p>
-          <p className={`mx-auto mt-3 inline-flex rounded-full border border-white/30 bg-black/65 px-3 py-1.5 font-sans text-xs font-black uppercase tracking-[.12em] shadow-[0_0_14px_rgba(255,255,255,.08)] sm:text-sm ${rankTone[card.rank]}`}>
+          <p className={`mx-auto mt-3 inline-flex rounded-full border border-white/30 bg-black/65 px-2.5 py-1 font-sans text-[11px] font-black uppercase tracking-[.1em] shadow-[0_0_14px_rgba(255,255,255,.08)] sm:text-xs ${rankTone[card.rank]}`}>
             Rang {rankLabel(card.rank)}
           </p>
           <p className="mt-3 text-[10px] leading-4 text-zinc-400 sm:text-xs">
