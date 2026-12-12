@@ -12,6 +12,8 @@ Aucune annonce automatique n’est créée pour un live. Les anciennes annonces 
 
 Les collections et leur progression sont exclusivement liées au compte Twitch, sans fusion par appareil ou IP. Préserver l’animation HTML originale des packs, les cartes authentiques, le choix du rendu des rangs, les compteurs canoniques et les recommandations fondées sur les probabilités réelles. La limite est de 50 packs par jour, renouvelés à 20 h. Le tome 1 contient 33 cartes nécessaires ; sa récompense de rang unique reste une surprise obtenue dans un pack après complétion, et apparaît en première position seulement après obtention.
 
+Dans « Toute ta collection », ne pas afficher le nombre d’exemplaires ni les doublons sous les cartes, y compris la récompense, en mode authentique comme en mode rang. Conserver le rang lorsque ce mode est choisi, les filtres, les statistiques globales et les données réelles d’inventaire.
+
 ## Rediffusions et mobile à préserver
 
 Conserver les favoris et la liste « À regarder plus tard », les tris existants, les jeux et playlists, le badge Nouveau, la progression de lecture, le profil Twitch, les doublons et la célébration de tome. Conserver les images optimisées, les grandes zones tactiles, le menu mobile et le bouton fixe « Ouvrir un pack ».

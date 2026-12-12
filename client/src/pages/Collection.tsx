@@ -1334,7 +1334,7 @@ export function CollectionAlbum({
   );
 }
 
-function ImageSlot({
+export function ImageSlot({
   card,
   count,
   displayMode,
@@ -1388,7 +1388,7 @@ function ImageSlot({
           decoding="async"
           className="h-full w-full object-contain"
         />
-      </button><p className="mt-2 text-center text-xs text-zinc-300">{count} exemplaire{count > 1 ? "s" : ""}{count > 1 && <span className="block text-violet-200">{count - 1} doublon{count > 2 ? "s" : ""}</span>}</p></div>
+      </button></div>
     );
   return (
     <button
@@ -1408,7 +1408,6 @@ function ImageSlot({
       </div>
       <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/10 bg-black/75 px-2 py-2 sm:px-3">
         {activeDisplayMode === "rank" ? <span className={`font-mono text-[9px] uppercase tracking-[.1em] ${rankTone[card.rank]}`}>Rang {rankLabel(card.rank)}</span> : <span className="font-mono text-[9px] uppercase tracking-[.1em] text-zinc-400">Authentique</span>}
-        <span className="text-right text-xs font-bold text-white">×{count}{count > 1 && <small className="block text-[10px] font-normal text-violet-200">{count - 1} doublon{count > 2 ? "s" : ""}</small>}</span>
       </div>
       <span className="absolute right-2 top-2 inline-flex items-center gap-1 border border-white/50 bg-black/70 px-2 py-1 font-mono text-[8px] uppercase tracking-[.1em] text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
         <Maximize2 className="h-3 w-3" />
