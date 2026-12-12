@@ -194,7 +194,7 @@
 .public-page > section > .modern-card-image { border-radius: 18px; }
 
 /* Keep all eight Unbounded tabs, including Communauté, inside the balanced header. */
-@media (min-width: 1024px) and (max-width: 1759px) {
+@media (min-width: 1024px) {
   .public-site-header.modern-header .public-header-nav {
     min-width: 0;
     width: 100%;
