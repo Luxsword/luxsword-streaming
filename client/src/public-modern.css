@@ -193,10 +193,20 @@
 .public-page .modern-navigation-card:hover { background: #fff; }
 .public-page > section > .modern-card-image { border-radius: 18px; }
 
-/* Fit all eight tabs between the balanced side columns at laptop widths. */
-@media (min-width: 1440px) and (max-width: 1759px) {
-  .public-site-header.modern-header .public-header-nav { gap: .5rem; }
-  .public-site-header.modern-header .public-header-nav > a { font-size: clamp(1rem, 1.05vw, 1.1rem); padding-inline: .4rem; }
+/* Keep all eight Unbounded tabs, including Communauté, inside the balanced header. */
+@media (min-width: 1024px) and (max-width: 1759px) {
+  .public-site-header.modern-header .public-header-nav {
+    min-width: 0;
+    gap: clamp(.08rem, .28vw, .3rem);
+    overflow: hidden;
+    flex-wrap: nowrap;
+  }
+  .public-site-header.modern-header .public-header-nav > a {
+    min-width: 0;
+    padding-inline: clamp(.12rem, .25vw, .3rem);
+    font-size: clamp(.6rem, .67vw, .82rem) !important;
+    letter-spacing: 0 !important;
+  }
 }
 
 .modern-home .modern-live-surface { border-radius: 20px; }
