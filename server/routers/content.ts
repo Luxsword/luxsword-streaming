@@ -4,7 +4,7 @@ import * as db from "../db";
 import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
 import { isSafeMediaUrl } from "../../shared/replays";
-import { announceCurrentTwitchLive } from "../twitchLive";
+import { getCurrentTwitchLive } from "../twitchLive";
 
 const optionalMediaUrl = z.string().max(2048).refine(isSafeMediaUrl, "Utilisez une URL HTTPS ou un fichier du site.").nullable().optional();
 
@@ -65,10 +65,7 @@ export const playlistRouter = router({
 });
 
 export const announcementRouter = router({
-  listPublished: publicProcedure.query(async () => {
-    await announceCurrentTwitchLive();
-    return db.listPublishedAnnouncements();
-  }),
+  listPublished: publicProcedure.query(() => db.listPublishedAnnouncements()),
   listAdmin: adminProcedure.query(() => db.listAllAnnouncements()),
   history: adminProcedure.query(() => db.listAnnouncementHistory()),
   recordHistory: adminProcedure.input(announcementInput).mutation(async ({ ctx, input }) => {
@@ -109,12 +106,9 @@ export const announcementRouter = router({
 });
 
 export const featuredRouter = router({
-  listPublic: publicProcedure.query(async () => {
-    const live = await announceCurrentTwitchLive();
-    return db.listPublicHighlights(live.announcementId);
-  }),
+  listPublic: publicProcedure.query(() => db.listPublicHighlights()),
   liveStatus: publicProcedure.query(async () => {
-    const result = await announceCurrentTwitchLive();
+    const result = await getCurrentTwitchLive();
     return { status: result.status, stream: result.stream };
   }),
 });

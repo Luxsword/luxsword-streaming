@@ -1,0 +1,19 @@
+# Luxsword Streaming — Exigences produit
+
+Le site public propose les rediffusions de Luxsword, dans son identité streaming noire et blanche, avec miniatures en couleur, annonces éditoriales, playlists, recherche et expérience mobile/PWA. L’administration reste réservée au compte propriétaire.
+
+## Live Twitch
+
+Le live apparaît uniquement dans le bloc « En ce moment » en haut de l’accueil, lorsque Twitch confirme un direct. Ce bloc conserve l’image fournie, le titre, le jeu, l’heure de début, la durée actualisée et le bouton « Voir le live ». La notification de début dédupliquée reste disponible quand le site est ouvert. La détection est en lecture seule, avec cache et mutualisation des requêtes, sans tâche planifiée.
+
+Aucune annonce automatique n’est créée pour un live. Les anciennes annonces automatiques Twitch sont exclues des listes publiques « Annonces », « À la une » et de la recherche utilisant ces listes. Elles ne sont pas supprimées de l’historique administrateur. Les annonces éditoriales et les nouvelles rediffusions gardent leur comportement habituel dans « À la une ».
+
+## Collection et packs à préserver
+
+Les collections et leur progression sont exclusivement liées au compte Twitch, sans fusion par appareil ou IP. Préserver l’animation HTML originale des packs, les cartes authentiques, le choix du rendu des rangs, les compteurs canoniques et les recommandations fondées sur les probabilités réelles. La limite est de 50 packs par jour, renouvelés à 20 h. Le tome 1 contient 33 cartes nécessaires ; sa récompense de rang unique reste une surprise obtenue dans un pack après complétion, et apparaît en première position seulement après obtention.
+
+## Rediffusions et mobile à préserver
+
+Conserver les favoris et la liste « À regarder plus tard », les tris existants, les jeux et playlists, le badge Nouveau, la progression de lecture, le profil Twitch, les doublons et la célébration de tome. Conserver les images optimisées, les grandes zones tactiles, le menu mobile et le bouton fixe « Ouvrir un pack ».
+
+Le domaine officiel reste https://luxsword-streaming.com. Ne pas modifier les redirections, les réglages SEO, les données de collection ni les accès administrateur pour cette évolution.

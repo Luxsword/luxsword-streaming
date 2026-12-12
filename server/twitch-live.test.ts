@@ -6,7 +6,7 @@ vi.mock("./db", () => ({
   publishTwitchLiveAnnouncement: mocks.publish,
   clearEndedTwitchHighlights: mocks.clear,
 }));
-import { announceCurrentTwitchLive, resetTwitchLiveTokenCache } from "./twitchLive";
+import { getCurrentTwitchLive, resetTwitchLiveTokenCache } from "./twitchLive";
 const stream = { id: "stream-abc", title: "Live du soir", game_name: "Dragon Ball", started_at: "2026-12-09T18:00:00Z" };
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status });
 function twitch(...payloads: unknown[]) {
@@ -23,71 +23,70 @@ beforeEach(() => {
   vi.stubEnv("TWITCH_CLIENT_ID", "test-client");
   vi.stubEnv("TWITCH_CLIENT_SECRET", "test-secret");
   mocks.channel.mockResolvedValue({ broadcasterUserId: "channel-123", broadcasterLogin: "luxsword" });
-  mocks.publish.mockResolvedValue({ created: true, announcementId: 42 });
-  mocks.clear.mockResolvedValue(undefined);
 });
-afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+afterEach(() => {
+  expect(mocks.publish).not.toHaveBeenCalled();
+  expect(mocks.clear).not.toHaveBeenCalled();
+  vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs();
+});
 
-describe("cycle de vie des annonces Twitch", () => {
-  it("retire les annonces terminées de la sélection sans en recréer hors ligne", async () => {
+describe("live Twitch uniquement dans le bloc du haut", () => {
+  it("n’affiche aucun bloc lorsque la chaîne est hors ligne", async () => {
     twitch({ data: [] });
-    await expect(announceCurrentTwitchLive()).resolves.toMatchObject({ status: "offline", live: false, created: false, stream: null });
-    expect(mocks.clear).toHaveBeenCalledWith();
-    expect(mocks.publish).not.toHaveBeenCalled();
+    await expect(getCurrentTwitchLive()).resolves.toEqual({ status: "offline", stream: null });
   });
-  it("crée l’annonce avec la photo fournie et expose le début du live en UTC", async () => {
+  it("expose l’image, le titre, le jeu et le début sans créer d’annonce", async () => {
     twitch({ data: [stream] });
-    const result = await announceCurrentTwitchLive();
-    expect(result).toMatchObject({ live: true, created: true, announcementId: 42, stream: { streamId: stream.id, announcementId: 42, startedAt: Date.parse(stream.started_at), url: "https://twitch.tv/luxsword" } });
-    expect(mocks.publish).toHaveBeenCalledWith({ streamId: stream.id, startedAt: new Date(stream.started_at) }, expect.objectContaining({ imageKey: "public/RejoinslelivesurTwitch_230d43e7.png", isFeatured: 1, status: "published", isActive: 1 }));
-    expect(mocks.clear).toHaveBeenCalledWith(42);
+    await expect(getCurrentTwitchLive()).resolves.toEqual({ status: "live", stream: {
+      streamId: stream.id, startedAt: Date.parse(stream.started_at), title: stream.title,
+      game: "Dragon Ball", login: "luxsword", url: "https://twitch.tv/luxsword",
+      imageUrl: "/manus-storage/public/RejoinslelivesurTwitch_230d43e7.png",
+    } });
   });
-  it("partage la vérification entre les requêtes simultanées", async () => {
+  it("partage la vérification entre vingt requêtes simultanées et réutilise le cache", async () => {
     const fetchMock = twitch({ data: [stream] });
-    const results = await Promise.all(Array.from({ length: 20 }, () => announceCurrentTwitchLive()));
-    expect(results.every(result => result.live)).toBe(true);
-    expect(mocks.publish).toHaveBeenCalledTimes(1);
+    const results = await Promise.all(Array.from({ length: 20 }, () => getCurrentTwitchLive()));
+    expect(results.every(result => result.status === "live")).toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    await expect(announceCurrentTwitchLive()).resolves.toMatchObject({ created: false });
-    expect(mocks.publish).toHaveBeenCalledTimes(1);
+    await getCurrentTwitchLive();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
-  it("ne recrée pas l’annonce du même stream après expiration du cache", async () => {
-    mocks.publish.mockResolvedValueOnce({ created: true, announcementId: 42 }).mockResolvedValueOnce({ created: false, announcementId: 42 });
-    twitch({ data: [stream] }, { data: [stream] });
-    await announceCurrentTwitchLive();
+  it("actualise le même live après expiration du cache sans publier", async () => {
+    const fetchMock = twitch({ data: [stream] }, { data: [stream] });
+    await getCurrentTwitchLive();
     vi.advanceTimersByTime(31_000);
-    await expect(announceCurrentTwitchLive()).resolves.toMatchObject({ live: true, created: false, announcementId: 42 });
+    await expect(getCurrentTwitchLive()).resolves.toMatchObject({ status: "live", stream: { streamId: stream.id } });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
-  it("crée une nouvelle annonce pour un nouveau live", async () => {
-    mocks.publish.mockResolvedValueOnce({ created: true, announcementId: 42 }).mockResolvedValueOnce({ created: true, announcementId: 43 });
+  it("détecte un nouveau live sans créer une nouvelle annonce", async () => {
     twitch({ data: [stream] }, { data: [{ ...stream, id: "stream-next", started_at: "2026-12-10T18:00:00Z" }] });
-    await announceCurrentTwitchLive();
+    await getCurrentTwitchLive();
     vi.advanceTimersByTime(31_000);
-    await expect(announceCurrentTwitchLive()).resolves.toMatchObject({ created: true, streamId: "stream-next", announcementId: 43 });
-    expect(mocks.clear).toHaveBeenLastCalledWith(43);
+    await expect(getCurrentTwitchLive()).resolves.toMatchObject({ status: "live", stream: { streamId: "stream-next" } });
   });
-  it("retire la mise en avant à la transition live vers hors ligne", async () => {
+  it("masque le bloc à la transition live vers hors ligne sans modifier les archives", async () => {
     twitch({ data: [stream] }, { data: [] });
-    await announceCurrentTwitchLive();
+    await getCurrentTwitchLive();
     vi.advanceTimersByTime(31_000);
-    await expect(announceCurrentTwitchLive()).resolves.toMatchObject({ status: "offline", stream: null });
-    expect(mocks.clear).toHaveBeenLastCalledWith();
+    await expect(getCurrentTwitchLive()).resolves.toEqual({ status: "offline", stream: null });
   });
-  it("ne retire pas l’annonce en cas d’erreur de l’API Twitch", async () => {
+  it("distingue une erreur API et réessaie après cinq secondes", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(json({ access_token: "app-token", expires_in: 3600 })).mockResolvedValueOnce(json({}, 503)));
-    await expect(announceCurrentTwitchLive()).resolves.toMatchObject({ status: "unavailable" });
-    expect(mocks.clear).not.toHaveBeenCalled();
+    const fetchMock = vi.fn().mockResolvedValueOnce(json({ access_token: "app-token", expires_in: 3600 }))
+      .mockResolvedValueOnce(json({}, 503)).mockResolvedValueOnce(json({ data: [stream] }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(getCurrentTwitchLive()).resolves.toEqual({ status: "unavailable", stream: null });
+    vi.advanceTimersByTime(6_000);
+    await expect(getCurrentTwitchLive()).resolves.toMatchObject({ status: "live" });
   });
   it("ne confond pas une réponse invalide avec une fin de live", async () => {
     twitch({ invalid: true });
-    await expect(announceCurrentTwitchLive()).resolves.toMatchObject({ status: "unavailable" });
-    expect(mocks.clear).not.toHaveBeenCalled();
+    await expect(getCurrentTwitchLive()).resolves.toEqual({ status: "unavailable", stream: null });
   });
-  it("ne publie rien si la chaîne Twitch n’est pas configurée", async () => {
+  it("ne consulte pas Twitch si la chaîne n’est pas configurée", async () => {
     mocks.channel.mockResolvedValue(null);
     const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
-    await expect(announceCurrentTwitchLive()).resolves.toMatchObject({ status: "unavailable" });
+    await expect(getCurrentTwitchLive()).resolves.toEqual({ status: "unavailable", stream: null });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

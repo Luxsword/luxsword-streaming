@@ -4,11 +4,7 @@ import type { PublicTwitchLive } from "../shared/twitchLive";
 const LIVE_IMAGE_URL = "/manus-storage/public/RejoinslelivesurTwitch_230d43e7.png";
 let appToken: { value: string; expiresAt: number } | null = null;
 type LiveResult = {
-  live: boolean;
-  created: boolean;
   status: "live" | "offline" | "unavailable";
-  streamId?: string;
-  announcementId?: number;
   stream: PublicTwitchLive | null;
 };
 let snapshot: { result: LiveResult; expiresAt: number } | null = null;
@@ -39,7 +35,7 @@ async function getAppToken() {
 }
 
 async function checkCurrentLive(): Promise<LiveResult> {
-  const unavailable: LiveResult = { live: false, created: false, status: "unavailable", stream: null };
+  const unavailable: LiveResult = { status: "unavailable", stream: null };
   try {
     const channel = await db.getTwitchChannelAuth();
     if (!channel) return unavailable;
@@ -54,48 +50,29 @@ async function checkCurrentLive(): Promise<LiveResult> {
       throw new Error(`Twitch stream lookup failed (${response.status})`);
     }
     const payload = await response.json() as { data?: Array<{ id: string; title: string; game_name?: string; started_at: string }> };
-    // A failed/malformed response must never be mistaken for the end of a live.
     if (!Array.isArray(payload.data)) throw new Error("Invalid Twitch streams response");
     const stream = payload.data[0];
-    if (!stream) {
-      await db.clearEndedTwitchHighlights();
-      return { live: false, created: false, status: "offline", stream: null };
-    }
+    if (!stream) return { status: "offline", stream: null };
     const startedAt = Date.parse(stream.started_at);
     if (!stream.id || !Number.isFinite(startedAt)) throw new Error("Invalid Twitch live metadata");
-    const game = stream.game_name ? ` · ${stream.game_name}` : "";
-    const saved = await db.publishTwitchLiveAnnouncement({ streamId: stream.id, startedAt: new Date(startedAt) }, {
-      title: `🔴 En direct sur Twitch · ${channel.broadcasterLogin}`,
-      content: `${channel.broadcasterLogin} est actuellement en live sur Twitch !${game} Rejoins le live maintenant : https://twitch.tv/${channel.broadcasterLogin}`,
-      imageUrl: LIVE_IMAGE_URL,
-      imageKey: "public/RejoinslelivesurTwitch_230d43e7.png",
-      imageUrls: JSON.stringify([{ url: LIVE_IMAGE_URL, key: "public/RejoinslelivesurTwitch_230d43e7.png" }]),
-      videoUrls: null,
-      status: "published",
-      isPinned: 0,
-      isFeatured: 1,
-      isActive: 1,
-      scheduledAt: null,
-    });
-    if (!saved.announcementId) throw new Error("Twitch live announcement link is missing");
-    await db.clearEndedTwitchHighlights(saved.announcementId);
+    // The live belongs only to the top-of-home block, never to an announcement.
     return {
-      live: true, created: saved.created, status: "live", streamId: stream.id, announcementId: saved.announcementId,
+      status: "live",
       stream: {
-        streamId: stream.id, announcementId: saved.announcementId, startedAt,
+        streamId: stream.id, startedAt,
         title: stream.title, game: stream.game_name || null, login: channel.broadcasterLogin,
         url: `https://twitch.tv/${channel.broadcasterLogin}`, imageUrl: LIVE_IMAGE_URL,
       },
     };
   } catch (error) {
-    console.warn("[Twitch live announcement]", error instanceof Error ? error.message : "unknown error");
+    console.warn("[Twitch live status]", error instanceof Error ? error.message : "unknown error");
     return unavailable;
   }
 }
 
-/** Request-driven refresh, single-flight per instance; uniqueness is enforced in MySQL. */
-export async function announceCurrentTwitchLive(): Promise<LiveResult> {
-  if (snapshot && snapshot.expiresAt > Date.now()) return { ...snapshot.result, created: false };
+/** Read-only, request-driven refresh shared between simultaneous requests. */
+export async function getCurrentTwitchLive(): Promise<LiveResult> {
+  if (snapshot && snapshot.expiresAt > Date.now()) return snapshot.result;
   if (inFlight) return inFlight;
   inFlight = checkCurrentLive().then(result => {
     snapshot = { result, expiresAt: Date.now() + (result.status === "unavailable" ? 5_000 : 30_000) };

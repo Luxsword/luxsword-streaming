@@ -1,0 +1,24 @@
+{
+  "routes": [
+    { "path": "/", "title": "Accueil" },
+    { "path": "/a-la-une", "title": "À la une" },
+    { "path": "/annonces", "title": "Annonces" },
+    { "path": "/rediffusions", "title": "Rediffusions" },
+    { "path": "/playlists", "title": "Playlists" },
+    { "path": "/collection", "title": "Collection" },
+    { "path": "/collection/profil", "title": "Profil Collection" },
+    { "path": "/mes-chaines", "title": "Mes chaînes" },
+    { "path": "/communaute", "title": "Communauté" },
+    { "path": "/recherche", "title": "Recherche" },
+    { "path": "/watch/:slug", "title": "Rediffusion" },
+    { "path": "/playlist/:slug", "title": "Playlist" },
+    { "path": "/admin", "title": "Administration" },
+    { "path": "/admin/login", "title": "Connexion administrateur" },
+    { "path": "/admin/playlists", "title": "Administration des playlists" },
+    { "path": "/admin/annonces", "title": "Administration des annonces" },
+    { "path": "/admin/communaute", "title": "Administration de la communauté" },
+    { "path": "/admin/collection", "title": "Administration de la Collection" },
+    { "path": "/admin/stats", "title": "Statistiques" },
+    { "path": "/admin/securite", "title": "Sécurité" }
+  ]
+}

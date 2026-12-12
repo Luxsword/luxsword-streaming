@@ -1,6 +1,5 @@
 export type PublicTwitchLive = {
   streamId: string;
-  announcementId: number;
   title: string;
   game: string | null;
   login: string;

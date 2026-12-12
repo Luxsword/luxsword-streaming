@@ -1,17 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ rows: [] as unknown[][], inserts: [] as unknown[], select: vi.fn(), insert: vi.fn(), update: vi.fn(), transaction: vi.fn(), values: vi.fn(), set: vi.fn(), where: vi.fn() }));
+import { MySqlDialect } from "drizzle-orm/mysql-core";
+import type { SQL } from "drizzle-orm";
+const mocks = vi.hoisted(() => ({ rows: [] as unknown[][], inserts: [] as unknown[], conditions: [] as SQL[], select: vi.fn(), insert: vi.fn(), update: vi.fn(), transaction: vi.fn(), values: vi.fn(), set: vi.fn(), where: vi.fn() }));
 vi.mock("drizzle-orm/mysql2", () => ({ drizzle: () => ({ select: mocks.select, insert: mocks.insert, update: mocks.update, transaction: mocks.transaction }) }));
-import { listPublicHighlights, publishTwitchLiveAnnouncement } from "./db";
+import { listAllAnnouncements, listPublishedAnnouncements, listPublicHighlights, publishTwitchLiveAnnouncement } from "./db";
 const input = { streamId: "stream-1", startedAt: new Date("2026-12-10T18:00:00Z") };
 const announcement = { title: "Live", content: "Test", status: "published" as const, isFeatured: 1 };
 const fakeDb = { select: mocks.select, insert: mocks.insert, update: mocks.update };
 beforeEach(() => {
-  vi.clearAllMocks(); mocks.rows = []; mocks.inserts = [];
+  vi.clearAllMocks(); mocks.rows = []; mocks.inserts = []; mocks.conditions = [];
   vi.stubEnv("DATABASE_URL", "mysql://mock:mock@localhost/mock");
   mocks.select.mockImplementation(() => {
     const rows = mocks.rows.shift() ?? [];
     const chain: Record<string, unknown> = {};
     for (const key of ["from", "where", "orderBy", "limit", "for"]) chain[key] = () => chain;
+    chain.where = (condition: SQL) => { mocks.conditions.push(condition); return chain; };
     chain.then = (resolve: (rows: unknown[]) => unknown, reject: (error: unknown) => unknown) => Promise.resolve(rows).then(resolve, reject);
     return chain;
   });
@@ -61,10 +64,11 @@ describe("persistance atomique des annonces Twitch", () => {
 describe("sélection À la une pendant les lives", () => {
   const replay = { id: 2, title: "Dernière vidéo", slug: "derniere-video", description: null, thumbnailUrl: "/video.webp", durationSeconds: 120, updatedAt: new Date("2026-12-10T20:00:00Z") };
   const live = { id: 999, title: "🔴 En direct sur Twitch · luxsword_", content: "Live", imageKey: "public/RejoinslelivesurTwitch_230d43e7.png", imageUrl: "/live.webp", updatedAt: new Date("2026-12-10T21:00:00Z") };
-  it("garde la dernière vidéo à côté du live courant sans doublon", async () => {
-    mocks.rows = [[], [], [], [replay], [], [live], [live]];
-    const result = await listPublicHighlights(live.id);
-    expect(result.map(item => [item.contentType, item.id])).toEqual([["announcement", 999], ["replay", 2]]);
+  it("garde la dernière vidéo et ne réserve plus de slot pour le live", async () => {
+    mocks.rows = [[], [], [], [replay], [], []];
+    const result = await listPublicHighlights();
+    expect(result.map(item => [item.contentType, item.id])).toEqual([["replay", 2]]);
+    expect(mocks.select).toHaveBeenCalledTimes(6);
     expect(result.every(item => !("priority" in item) && !("selectionTime" in item))).toBe(true);
   });
   it("compare les dates de tables différentes plutôt que leurs identifiants", async () => {
@@ -74,5 +78,39 @@ describe("sélection À la une pendant les lives", () => {
   it("ne montre pas deux fois une même épingle et mise en avant", async () => {
     mocks.rows = [[replay], [], [], [replay], [], []];
     expect(await listPublicHighlights()).toHaveLength(1);
+  });
+  it("exclut les archives live en SQL avant les limites des épingles et mises en avant", async () => {
+    await listPublicHighlights();
+    const dialect = new MySqlDialect();
+    for (const index of [2, 5]) {
+      const query = dialect.sqlToQuery(mocks.conditions[index]);
+      expect(query.sql).toContain("NOT (COALESCE(");
+      expect(query.sql).toContain("`announcements`.`imageKey`");
+      expect(query.sql).toContain("`announcements`.`title` LIKE");
+      expect(query.params).toContain(live.imageKey);
+      expect(query.params).toContain("🔴 En direct sur Twitch · %");
+    }
+    expect(mocks.update).not.toHaveBeenCalled();
+    expect(mocks.insert).not.toHaveBeenCalled();
+  });
+  it("conserve une annonce éditoriale récente dans À la une", async () => {
+    mocks.rows = [[], [], [], [replay], [], [{ ...live, title: "Nouvelle annonce", imageKey: null }]];
+    expect(await listPublicHighlights()).toMatchObject([{ contentType: "announcement", title: "Nouvelle annonce" }]);
+  });
+  it("applique le même filtre à Annonces sans écrire ni supprimer les archives", async () => {
+    const editorial = { ...live, title: "Annonce éditoriale", imageKey: null };
+    mocks.rows = [[editorial]];
+    expect(await listPublishedAnnouncements()).toEqual([editorial]);
+    const query = new MySqlDialect().sqlToQuery(mocks.conditions[0]);
+    expect(query.sql).toContain("NOT (COALESCE(");
+    expect(query.params).toContain(live.imageKey);
+    expect(query.params).toContain("🔴 En direct sur Twitch · %");
+    expect(mocks.update).not.toHaveBeenCalled();
+    expect(mocks.insert).not.toHaveBeenCalled();
+  });
+  it("garde l’archive live consultable dans l’administration", async () => {
+    mocks.rows = [[live]];
+    expect(await listAllAnnouncements()).toEqual([live]);
+    expect(mocks.conditions).toHaveLength(0);
   });
 });
