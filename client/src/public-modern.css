@@ -197,15 +197,21 @@
 @media (min-width: 1024px) and (max-width: 1759px) {
   .public-site-header.modern-header .public-header-nav {
     min-width: 0;
-    gap: clamp(.08rem, .28vw, .3rem);
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: clamp(.06rem, .18vw, .2rem);
     overflow: hidden;
-    flex-wrap: nowrap;
+    align-items: stretch;
   }
   .public-site-header.modern-header .public-header-nav > a {
     min-width: 0;
+    width: 100%;
     padding-inline: clamp(.12rem, .25vw, .3rem);
-    font-size: clamp(.6rem, .67vw, .82rem) !important;
+    font-size: clamp(.55rem, .62vw, .82rem) !important;
     letter-spacing: 0 !important;
+    overflow: hidden;
+    text-overflow: clip;
   }
 }
 
