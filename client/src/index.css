@@ -178,6 +178,20 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / .04);
 }
 
+@media (min-width: 1024px) {
+  .public-site-header .public-header-nav {
+    gap: clamp(.75rem, 1.25vw, 1.6rem) !important;
+    overflow: visible !important;
+  }
+  .public-site-header .public-header-brand-logo {
+    display: inline-block !important;
+    width: clamp(220px, 20vw, 360px) !important;
+    height: auto !important;
+    margin-left: -2.4rem !important;
+    transform: translate(-6px, -58px) !important;
+  }
+}
+
 .public-site-header form input::placeholder { color: rgb(212 212 216); }
 
 @media (max-width: 639px) {
