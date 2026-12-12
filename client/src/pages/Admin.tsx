@@ -11,7 +11,7 @@ import { QualityControl } from "./Admin.quality";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { formatReplayDate, getExternalReplay, getVideoSources, videoQualityValues, type VideoQuality } from "@shared/replays";
-import { replayDurationFromParts, replayDurationParts } from "@shared/replayDisplay";
+import { maxReplayDurationSeconds, replayDurationFromParts, replayDurationParts } from "@shared/replayDisplay";
 
 type CollectionGoal = { cardKey: string; minutes: number };
 type CollectionCard = { name: string; rank: "E" | "D" | "C" | "B" | "A" | "S"; imageUrl: string; imageKey?: string | null };
@@ -23,6 +23,37 @@ async function uploadMedia(file: File, kind: "video" | "thumbnail") {
   const payload = await response.json() as { key?: string; url?: string; error?: string };
   if (!response.ok || !payload.url || !payload.key) throw new Error(payload.error || "L’envoi du fichier a échoué.");
   return { key: payload.key, url: payload.url };
+}
+
+function readVideoDuration(file: File): Promise<number | null> {
+  return new Promise(resolve => {
+    const video = document.createElement("video");
+    const objectUrl = URL.createObjectURL(file);
+    let settled = false;
+    let timeout = 0;
+    const finish = (duration: number | null) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeout);
+      URL.revokeObjectURL(objectUrl);
+      video.removeAttribute("src");
+      video.load();
+      resolve(duration);
+    };
+    timeout = window.setTimeout(() => finish(null), 10_000);
+    video.preload = "metadata";
+    video.onloadedmetadata = () => {
+      const duration = Number.isFinite(video.duration) ? Math.floor(video.duration) : 0;
+      finish(duration > 0 && duration <= maxReplayDurationSeconds ? duration : null);
+    };
+    video.onerror = () => finish(null);
+    video.src = objectUrl;
+  });
+}
+
+function formatDetectedDuration(seconds: number) {
+  const parts = replayDurationParts(seconds);
+  return parts.hours ? `${parts.hours} h ${String(parts.minutes).padStart(2, "0")} min` : `${parts.minutes} min ${String(parts.seconds).padStart(2, "0")} s`;
 }
 
 export default function Admin() {
@@ -50,13 +81,28 @@ export default function Admin() {
     if (!file) return;
     setUploading(quality ?? kind);
     try {
+      const detectedDuration = kind === "video" && !quality && !replayDurationFromParts(form.durationHours, form.durationMinutes, form.durationSeconds)
+        ? await readVideoDuration(file)
+        : null;
       const uploaded = await uploadMedia(file, kind);
       setForm(current => {
         if (kind === "thumbnail") return { ...current, thumbnailUrl: uploaded.url, thumbnailKey: uploaded.key };
-        if (!quality) return { ...current, videoUrl: uploaded.url, videoKey: uploaded.key };
+        if (!quality) {
+          const detectedParts = detectedDuration === null ? null : replayDurationParts(detectedDuration);
+          return {
+            ...current,
+            videoUrl: uploaded.url,
+            videoKey: uploaded.key,
+            ...(detectedParts ? {
+              durationHours: detectedParts.hours ? String(detectedParts.hours) : "",
+              durationMinutes: detectedParts.minutes ? String(detectedParts.minutes) : "",
+              durationSeconds: detectedParts.seconds ? String(detectedParts.seconds) : "",
+            } : {}),
+          };
+        }
         return { ...current, videoSources: [...current.videoSources.filter(source => source.quality !== quality), { quality, url: uploaded.url, key: uploaded.key }] };
       });
-      toast.success(quality ? `Version ${quality} envoyée.` : kind === "video" ? "Vidéo source envoyée." : "Vignette ajoutée. L’URL n’est pas nécessaire.");
+      toast.success(quality ? `Version ${quality} envoyée.` : kind === "video" ? (detectedDuration ? `Vidéo source envoyée : durée détectée (${formatDetectedDuration(detectedDuration)}).` : "Vidéo source envoyée.") : "Vignette ajoutée. L’URL n’est pas nécessaire.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "L’envoi du fichier a échoué.");
     } finally {
@@ -122,7 +168,7 @@ export default function Admin() {
         <div className="flex items-center justify-between"><div><p className="font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">{editingId ? "Édition" : "Nouvelle entrée"}</p><h2 className="mt-1 text-xl font-bold tracking-[-.04em]">{editingId ? "Modifier la rediffusion" : "Publier une rediffusion"}</h2></div>{editingId && <button type="button" className="text-muted-foreground hover:text-white" onClick={() => { setForm(emptyForm); setEditingId(null); }} aria-label="Annuler l’édition"><X className="h-5 w-5" /></button>}</div>
         <div className="space-y-2"><Label htmlFor="title">Titre</Label><Input id="title" required minLength={3} maxLength={180} value={form.title} onChange={event => setForm({ ...form, title: event.target.value })} placeholder="Titre de la rediffusion" /></div>
         <div className="grid gap-5 sm:grid-cols-2"><div className="space-y-2"><Label htmlFor="game">Jeu</Label><Input id="game" value={form.game} onChange={event => setForm({ ...form, game: event.target.value })} placeholder="Ex. Dragon Ball Xenoverse 2" /></div><div className="space-y-2"><Label htmlFor="description">Description</Label><Textarea id="description" value={form.description} onChange={event => setForm({ ...form, description: event.target.value })} placeholder="Contexte, moments marquants, invités…" className="min-h-28" /></div></div>
-        <fieldset className="border-y border-white/10 py-5"><legend className="pr-3 font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">Durée de la rediffusion</legend><p className="mt-2 text-sm text-zinc-400">Facultatif : renseignez la durée en heures, minutes et secondes pour l’afficher au public.</p><div className="mt-4 grid grid-cols-3 gap-3"><DurationInput label="Heures" value={form.durationHours} onChange={value => setForm({ ...form, durationHours: value })} /><DurationInput label="Minutes" value={form.durationMinutes} onChange={value => setForm({ ...form, durationMinutes: value })} /><DurationInput label="Secondes" value={form.durationSeconds} onChange={value => setForm({ ...form, durationSeconds: value })} /></div></fieldset>
+        <fieldset className="border-y border-white/10 py-5"><legend className="pr-3 font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">Durée de la rediffusion</legend><p className="mt-2 text-sm text-zinc-400">La durée d’un fichier vidéo local est détectée automatiquement. Vous pouvez la corriger manuellement ; les liens YouTube et Twitch restent soumis à leurs métadonnées accessibles.</p><div className="mt-4 grid grid-cols-3 gap-3"><DurationInput label="Heures" value={form.durationHours} onChange={value => setForm({ ...form, durationHours: value })} /><DurationInput label="Minutes" value={form.durationMinutes} onChange={value => setForm({ ...form, durationMinutes: value })} /><DurationInput label="Secondes" value={form.durationSeconds} onChange={value => setForm({ ...form, durationSeconds: value })} /></div></fieldset>
         <div className="grid gap-5 md:grid-cols-2"><MediaControl label="Vidéo ou lien de rediffusion" icon={<FileVideo className="h-4 w-4" />} accept="video/mp4,video/webm,video/quicktime" uploading={uploading === "video"} value={form.videoUrl} onFile={event => onFile(event, "video")} onUrl={value => setForm({ ...form, videoUrl: value, videoKey: "" })} helper="Collez un lien YouTube ou Twitch, ou envoyez un fichier MP4, WebM ou MOV." /><MediaControl label="Vignette" icon={<ImagePlus className="h-4 w-4" />} accept="image/jpeg,image/png,image/webp" uploading={uploading === "thumbnail"} value={form.thumbnailUrl} onFile={event => onFile(event, "thumbnail")} onUrl={value => setForm({ ...form, thumbnailUrl: value, thumbnailKey: "" })} helper="Envoyez une image depuis votre ordinateur ou collez son URL : les deux méthodes sont facultatives." optionalLink urlLabel="URL de la vignette (facultatif)" /></div>
         {externalReplay ? <div className="border border-white/15 bg-white/[.035] p-4"><p className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">Lecture externe détectée</p><p className="mt-2 text-sm text-zinc-300">Cette rediffusion sera intégrée depuis <strong className="text-white">{externalReplay.label}</strong>.</p></div> : <div className="border-t border-white/10 pt-5"><p className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">Versions optimisées</p><p className="mt-1 text-sm text-zinc-400">Ajoutez seulement les fichiers réellement exportés. Le public pourra choisir ces qualités.</p><div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{videoQualityValues.map(quality => { const source = form.videoSources.find(item => item.quality === quality); return <QualityControl key={quality} quality={quality} value={source?.url ?? ""} uploading={uploading === quality} onFile={event => onFile(event, "video", quality)} onUrl={value => setForm(current => ({ ...current, videoSources: value ? [...current.videoSources.filter(item => item.quality !== quality), { quality, url: value, key: null }] : current.videoSources.filter(item => item.quality !== quality) }))} />; })}</div></div>}
         <fieldset className="border-t border-white/10 pt-5"><legend className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground"><ListVideo className="h-3.5 w-3.5 text-white" />Ajouter à des playlists</legend>{playlistsQuery.data?.length ? <div className="mt-3 grid gap-2 sm:grid-cols-2">{playlistsQuery.data.map(playlist => <label key={playlist.id} className="flex cursor-pointer items-center gap-3 border border-white/10 bg-black/15 p-3 text-sm transition hover:border-white/35"><input type="checkbox" checked={form.playlistIds.includes(playlist.id)} onChange={() => togglePlaylist(playlist.id)} className="h-4 w-4 accent-white" /><span className="min-w-0 flex-1 truncate">{playlist.title}</span><span className="font-mono text-[9px] uppercase text-muted-foreground">{playlist.status}</span></label>)}</div> : <p className="mt-3 text-sm leading-6 text-muted-foreground">Créez une playlist dans l’onglet Playlists pour pouvoir y placer cette rediffusion.</p>}</fieldset>
