@@ -6,8 +6,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Unbounded", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -57,7 +57,7 @@
 @layer base {
   * { @apply border-border outline-ring/50; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-  body { @apply bg-background text-foreground antialiased; font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { @apply bg-background text-foreground antialiased; font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif; }
   button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [type="button"]:not(:disabled), [type="submit"]:not(:disabled), [type="reset"]:not(:disabled), a[href], select:not(:disabled), input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled) { @apply cursor-pointer; }
 }
 
@@ -68,7 +68,7 @@
   @media (min-width: 1024px) { .container { padding-left: 2rem; padding-right: 2rem; max-width: 1280px; } }
 }
 
-.font-mono { font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 600; }
+.font-mono { font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 600; }
 @media (max-width: 639px) {
   .home-channel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .375rem; }
   .home-channel-grid > a { min-width: 0; justify-content: center; gap: .35rem; border-radius: .5rem; padding: .45rem .4rem; font-size: 9px; }
@@ -76,8 +76,8 @@
   .home-channel-grid > a svg:last-child { width: .75rem; height: .75rem; }
 }
 
-h1, h2 { font-family: "Barlow Condensed", "Barlow", system-ui, sans-serif; font-weight: 700; letter-spacing: -.012em !important; line-height: 1.12; }
-h3, h4 { font-family: "Barlow", system-ui, sans-serif; font-weight: 700; letter-spacing: -.015em !important; }
+h1, h2, h3, h4, .font-display, .text-4xl, .text-5xl, .text-6xl, .text-7xl, .text-8xl, .text-9xl { font-family: "Unbounded", system-ui, sans-serif; font-weight: 700; letter-spacing: -.035em !important; line-height: 1.12; }
+.ticker, .marquee, [class*="ticker"], [class*="marquee"] { font-family: "Unbounded", system-ui, sans-serif; }
 .brand-display { font-family: "MADE Soulmaze", "Barlow", sans-serif; font-weight: 400; letter-spacing: .015em; text-shadow: 0 0 24px rgb(0 255 194 / .18); }
 button, input, textarea, select { font-family: inherit; }
 .grid-fade { background-image: linear-gradient(to right, rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.06) 1px, transparent 1px); background-size: 56px 56px; mask-image: linear-gradient(to bottom, black, transparent 88%); }
@@ -143,7 +143,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   border: 1px solid transparent;
   color: white;
   padding: .48rem .38rem;
-  font-family: "Dubai Medium", "Dubai", "Barlow", system-ui, sans-serif;
+  font-family: "Manrope", system-ui, sans-serif;
   font-size: 1.16rem;
   font-weight: 500;
   font-synthesis: none;
@@ -151,11 +151,11 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   letter-spacing: .035em;
 }
 
-.social-links-rail-button { font-family: "Dubai Medium", "Dubai", "Barlow", system-ui, sans-serif; font-weight: 500; font-synthesis: none; letter-spacing: .035em; border-radius: 999px; }
+.social-links-rail-button { font-family: "Manrope", system-ui, sans-serif; font-weight: 600; font-synthesis: none; letter-spacing: .02em; border-radius: 999px; }
 
 .public-mobile-nav-link {
   color: white !important;
-  font-family: "Dubai Medium", "Dubai", "Barlow", system-ui, sans-serif;
+  font-family: "Manrope", system-ui, sans-serif;
   font-size: 1.12rem;
   font-weight: 500;
   font-synthesis: none;

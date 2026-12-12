@@ -115,7 +115,7 @@
 }
 .modern-media-card { padding: 12px; }
 .modern-media-card .modern-card-image { border-radius: 12px; border-color: rgb(255 255 255 / .08); }
-.modern-media-card h2, .modern-media-card h3 { font-family: "Barlow", system-ui, sans-serif; font-size: 17px; line-height: 1.45; letter-spacing: -.015em; }
+.modern-media-card h2, .modern-media-card h3 { font-family: "Unbounded", system-ui, sans-serif; font-size: 17px; line-height: 1.45; letter-spacing: -.035em; }
 .modern-media-card > p, .modern-media-card > a + p { font-size: 12px; color: #aaaab3; }
 .modern-media-card [aria-label="Jeu et playlists de cette vidéo"] { gap: 6px; }
 .modern-media-card [aria-label="Jeu et playlists de cette vidéo"] a,
@@ -131,7 +131,7 @@
   border-color: rgb(255 255 255 / .14);
 }
 .modern-feature-card > div:last-child { display: flex; flex: 1; height: auto; flex-direction: column; justify-content: space-between; gap: 56px; }
-.modern-feature-card h2, .modern-feature-card h3 { font-family: "Barlow", system-ui, sans-serif; font-size: clamp(1.3rem, 1rem + .8vw, 1.8rem); line-height: 1.25; }
+.modern-feature-card h2, .modern-feature-card h3 { font-family: "Unbounded", system-ui, sans-serif; font-size: clamp(1.3rem, 1rem + .8vw, 1.8rem); line-height: 1.25; letter-spacing: -.035em; }
 .modern-content-card { border-color: rgb(255 255 255 / .1); }
 .modern-content-card > .relative > span.absolute { display: none; }
 .modern-continue-card { border-radius: 20px; }

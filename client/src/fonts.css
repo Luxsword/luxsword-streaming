@@ -149,3 +149,7 @@
 @font-face { font-family: "Copperplate CC"; src: url("/fonts/copperplate-cc-bold.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
 
 @font-face { font-family: "MADE Soulmaze"; src: url("/fonts/made-soulmaze-regular.otf") format("opentype"); font-style: normal; font-weight: 400; font-display: swap; }
+
+@font-face { font-family: "Unbounded"; src: url("/fonts/unbounded-latin.woff2") format("woff2"); font-style: normal; font-weight: 400 800; font-display: swap; }
+
+@font-face { font-family: "Manrope"; src: url("/fonts/manrope-latin.woff2") format("woff2"); font-style: normal; font-weight: 400 800; font-display: swap; }
