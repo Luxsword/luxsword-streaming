@@ -21,6 +21,7 @@ export default function PublicHeader() {
 
   return (
     <>
+      <a href="#contenu" className="skip-link">Aller au contenu</a>
       <header className="public-site-header sticky top-0 z-40 border-b border-white/10 bg-black/90 text-white shadow-[0_12px_36px_rgba(0,0,0,.24)] backdrop-blur-md">
         <div className="public-header-inner">
           <div className="public-header-brand flex items-center gap-2">
@@ -69,7 +70,7 @@ export default function PublicHeader() {
                 value={query}
                 onChange={event => setQuery(event.target.value)}
                 placeholder="Rechercher"
-                className="min-w-0 flex-1 bg-transparent font-mono text-[10px] uppercase tracking-[.07em] text-white outline-none placeholder:text-zinc-400"
+                className="min-w-0 flex-1 bg-transparent lbl text-white outline-none placeholder:text-zinc-400"
               />
               <button
                 type="submit"
@@ -117,7 +118,7 @@ export default function PublicHeader() {
                 value={query}
                 onChange={event => setQuery(event.target.value)}
                 placeholder="Rechercher"
-                className="w-32 bg-transparent font-mono text-[12px] uppercase tracking-[.08em] text-white outline-none placeholder:text-zinc-300 xl:w-32"
+                className="w-32 bg-transparent lbl text-white outline-none placeholder:text-zinc-300 xl:w-32"
               />
               <button
                 type="submit"

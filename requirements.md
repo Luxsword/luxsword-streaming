@@ -20,6 +20,12 @@ Conserver les favoris et la liste « À regarder plus tard », les tris existant
 
 Le domaine officiel reste https://luxsword-streaming.com. Ne pas modifier les redirections, les réglages SEO, les données de collection ni les accès administrateur pour cette évolution.
 
+## Présentation publique fusionnée
+
+Retenir de l’archive améliorée les libellés plus lisibles, les durées plus visibles sur les miniatures, les textes simplifiés et les accès directs « Voir les rediffusions » et « Ma collection » sur l’accueil. Retirer les numéros décoratifs redondants des miniatures, sans enlever les badges Nouveau/Pas vu, les vues ou la progression. Préserver l’image et le logo d’accueil.
+
+Conserver la barre mobile compacte, avec le nom complet masqué sur les petites et moyennes largeurs pour laisser la recherche utilisable. Les onglets restent blancs en Dubai Medium 500, sans nouvel accent vert ni remplacement de leur police. Ajouter un accès clavier « Aller au contenu » fonctionnel sur les pages publiques, y compris leurs chargements, sans modifier les connexions ou l’inventaire.
+
 ## Compatibilité de rendu
 
 Firefox et les autres navigateurs récents doivent conserver le même design, les mêmes polices d’origine, les couleurs et les proportions. Les polices publiques sont servies localement, sans dépendre de Google Fonts ; les onglets utilisent la vraie graisse Dubai Medium, sans faux gras généré différemment selon le moteur. Préserver les images originales sans accentuation artificielle.

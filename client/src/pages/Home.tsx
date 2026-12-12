@@ -70,7 +70,7 @@ export default function Home() {
   return (
     <div className="mobile-home min-h-screen overflow-x-clip bg-background text-foreground">
       <PublicHeader />
-      <main>
+      <main tabIndex={-1} id="contenu">
         <section className="relative isolate overflow-hidden border-b border-white/10">
           <img
             src="/manus-storage/trois-guerriers-accueil_8bcd2785.webp"
@@ -96,12 +96,21 @@ export default function Home() {
                 />
               </div>
               <p className="mt-7 max-w-md text-base leading-7 text-zinc-300">
-                Le point de rendez-vous pour les lives, rediffusions, playlists,
-                annonces et tous les liens officiels de Luxsword.
+                Tous les lives, rediffusions et liens officiels de Luxsword,
+                au même endroit.
               </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/rediffusions" className="inline-flex min-h-12 items-center gap-2 bg-white px-6 text-base font-bold text-black transition hover:bg-zinc-200">
+                  <Play className="h-4 w-4 fill-current" />
+                  Voir les rediffusions
+                </Link>
+                <Link href="/collection" className="inline-flex min-h-12 items-center border border-white/40 px-6 text-base font-semibold text-white transition hover:border-white hover:bg-white/10">
+                  Ma collection
+                </Link>
+              </div>
               <div className="mt-6 max-w-2xl">
-                <p className="mb-3 font-mono text-[10px] uppercase tracking-[.18em] text-zinc-400">
-                  Mes chaînes
+                <p className="mb-3 lbl text-zinc-400">
+                  Retrouve-moi aussi sur
                 </p>
                 <SocialChannels
                   variant="compact"
@@ -109,12 +118,11 @@ export default function Home() {
                 />
               </div>
             </div>
-            <div className="justify-self-end border-l border-white/30 pb-1 pl-5 font-mono text-[10px] uppercase tracking-[.15em] text-zinc-300">
-              <p>Bibliothèque</p>
-              <p className="mt-1 text-3xl tracking-[-.1em] text-white">
-                {String(replaysQuery.data?.length ?? 0).padStart(2, "0")}
+            <div className="justify-self-end border-l-2 border-white/60 pb-1 pl-5 text-zinc-300">
+              <p className="font-display text-5xl font-bold leading-none tabular-nums text-white">
+                {replaysQuery.data?.length ?? 0}
               </p>
-              <p className="mt-1">Rediffusions disponibles</p>
+              <p className="mt-2 text-sm">rediffusions en ligne</p>
             </div>
           </div>
         </section>
@@ -129,17 +137,17 @@ export default function Home() {
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">
-                  Ta dernière session
+                  Reprends où tu t’es arrêté
                 </p>
                 <h2 id="continue-title" className="mt-2 text-3xl sm:text-4xl">
-                  Continuer le visionnage
+                  Tes vidéos en cours
                 </h2>
               </div>
               <Link
                 href="/rediffusions?liste=encours"
                 className="text-sm text-zinc-300 underline underline-offset-4 hover:text-white"
               >
-                Tout retrouver
+                Tout voir
               </Link>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -178,7 +186,7 @@ export default function Home() {
                       {replay.title}
                     </h3>
                     <p className="mt-2 text-xs text-zinc-400">
-                      Position enregistrée sur cet appareil
+                      Ta position est sauvegardée sur cet appareil
                     </p>
                   </div>
                 </Link>
@@ -189,11 +197,11 @@ export default function Home() {
 
         <section id="une" className="scroll-mt-5 container py-10 sm:py-14">
           <div className="mb-7">
-            <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.18em] text-muted-foreground">
+            <p className="flex items-center gap-2 lbl text-muted-foreground">
               <Sparkles className="h-3.5 w-3.5 text-white" />
               Sélections
             </p>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-[-.06em] sm:text-4xl">
+            <h2 className="mt-1 section-title">
               À la une
             </h2>
           </div>
@@ -209,16 +217,15 @@ export default function Home() {
             </div>
           ) : (
             <div className="border border-dashed border-white/20 p-6 sm:p-8">
-              <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">
+              <p className="flex items-center gap-2 lbl text-muted-foreground">
                 <Sparkles className="h-3.5 w-3.5 text-white" />À la une
               </p>
-              <h2 className="mt-3 text-2xl font-bold tracking-[-.05em]">
-                La prochaine sélection arrive bientôt.
+              <h2 className="mt-3 text-2xl">
+                Rien à la une pour le moment.
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-6 text-zinc-400">
-                Depuis l’administration, publiez puis choisissez une annonce,
-                une rediffusion ou une playlist à épingler en premier ou à
-                mettre à la une.
+                Les nouvelles rediffusions et annonces mises en avant
+                apparaîtront ici.
               </p>
             </div>
           )}
@@ -230,13 +237,13 @@ export default function Home() {
         >
           <div className="container py-8 sm:py-10">
             <div className="mb-5 flex items-end justify-between gap-4">
-              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">
+              <div className="flex items-center gap-2 lbl text-muted-foreground">
                 <Bell className="h-3.5 w-3.5 text-white" />
                 Annonces
               </div>
               {announcements.length > 2 && (
-                <span className="font-mono text-[9px] uppercase tracking-[.13em] text-muted-foreground">
-                  Les 2 plus récentes
+                <span className="lbl text-muted-foreground">
+                  2 dernières annonces
                 </span>
               )}
             </div>
@@ -254,7 +261,7 @@ export default function Home() {
                 <div className="mt-6 flex justify-center">
                   <Link
                     href="/annonces"
-                    className="inline-flex items-center gap-2 border border-white/25 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[.14em] text-white transition hover:border-white hover:bg-white hover:text-black"
+                    className="inline-flex items-center gap-2 border border-white/25 px-4 py-2.5 lbl text-white transition hover:border-white hover:bg-white hover:text-black"
                   >
                     Voir toutes les annonces ({announcements.length})
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -263,7 +270,7 @@ export default function Home() {
               </>
             ) : (
               <div className="border border-dashed border-white/20 p-5 text-sm text-zinc-400">
-                Les prochaines annonces de Luxsword seront affichées ici.
+                Aucune annonce pour le moment. Les prochaines apparaîtront ici.
               </div>
             )}
           </div>
@@ -275,15 +282,15 @@ export default function Home() {
         >
           <div className="mb-8 flex items-end justify-between">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[.18em] text-muted-foreground">
+              <p className="lbl text-muted-foreground">
                 Nouveautés
               </p>
-              <h2 className="mt-2 text-3xl font-extrabold tracking-[-.06em] sm:text-4xl">
+              <h2 className="mt-1 section-title">
                 Dernières rediffusions
               </h2>
             </div>
-            <span className="hidden font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground sm:block">
-              Les 6 plus récentes
+            <span className="hidden lbl text-muted-foreground sm:block">
+              6 dernières
             </span>
           </div>
           {replaysQuery.isLoading ? (
@@ -302,8 +309,8 @@ export default function Home() {
               </div>
             </>
           ) : highlights.length ? (
-            <p className="font-mono text-xs uppercase tracking-[.14em] text-muted-foreground">
-              Les rediffusions disponibles sont déjà dans les sélections.
+            <p className="lbl text-muted-foreground">
+              Toutes les rediffusions sont déjà à la une.
             </p>
           ) : (
             <EmptyReplays />
@@ -311,7 +318,7 @@ export default function Home() {
           <div className="mt-9 flex justify-center">
             <Link
               href="/rediffusions"
-              className="inline-flex items-center gap-3 border border-white/25 px-5 py-3 font-mono text-[10px] uppercase tracking-[.15em] text-white transition hover:border-white hover:bg-white hover:text-black"
+              className="inline-flex items-center gap-3 border border-white/25 px-5 py-3 lbl text-white transition hover:border-white hover:bg-white hover:text-black"
             >
               Voir toutes les rediffusions
               <ArrowUpRight className="h-4 w-4" />
@@ -325,12 +332,12 @@ export default function Home() {
         >
           <div className="container py-12 sm:py-16">
             <div className="mb-8">
-              <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.18em] text-muted-foreground">
+              <p className="flex items-center gap-2 lbl text-muted-foreground">
                 <ListVideo className="h-3.5 w-3.5 text-white" />
                 Playlists
               </p>
-              <h2 className="mt-2 text-3xl font-extrabold tracking-[-.06em] sm:text-4xl">
-                Regarder par collection
+              <h2 className="mt-1 section-title">
+                Parcourir les playlists
               </h2>
             </div>
             {playlistsQuery.data?.length ? (
@@ -357,7 +364,7 @@ export default function Home() {
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/10" />
                     <div className="relative flex h-full flex-col justify-between">
-                      <div className="flex justify-between font-mono text-[10px] uppercase tracking-[.14em] text-white">
+                      <div className="flex justify-between lbl text-white">
                         <span>
                           {playlist.isPinned
                             ? "À la une"
@@ -376,7 +383,7 @@ export default function Home() {
                             {playlist.description}
                           </p>
                         )}
-                        <p className="mt-4 inline-flex items-center gap-1.5 border border-white/35 bg-black/35 px-2 py-1 font-mono text-[9px] uppercase tracking-[.12em] text-white">
+                        <p className="mt-4 inline-flex items-center gap-1.5 border border-white/35 bg-black/35 px-2 py-1 lbl text-white">
                           <ListVideo className="h-3 w-3" />
                           {playlist.replayIds.length} vidéo
                           {playlist.replayIds.length > 1 ? "s" : ""}
@@ -389,8 +396,8 @@ export default function Home() {
             ) : (
               <div className="border border-dashed border-white/20 py-14 text-center">
                 <ListVideo className="mx-auto h-7 w-7 text-zinc-500" />
-                <p className="mt-4 font-mono text-xs uppercase tracking-[.16em] text-muted-foreground">
-                  Les playlists de Luxsword arriveront ici.
+                <p className="mt-4 lbl text-muted-foreground">
+                  Les playlists arrivent bientôt.
                 </p>
               </div>
             )}
@@ -398,7 +405,7 @@ export default function Home() {
         </section>
       </main>
       <footer className="border-t border-white/10">
-        <div className="container flex flex-col gap-4 py-7 font-mono text-[10px] uppercase tracking-[.14em] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="container flex flex-col gap-4 py-7 lbl text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <span className="flex items-center gap-2">
             <img
               src="/manus-storage/lx-official-transparent_61ce594e.webp"
@@ -413,7 +420,7 @@ export default function Home() {
             Luxsword Streaming
           </span>
           <span className="inline-flex items-center gap-2">
-            VOD accessible publiquement <Command className="h-3 w-3" />
+            Rediffusions en accès libre <Command className="h-3 w-3" />
           </span>
         </div>
       </footer>
@@ -472,7 +479,7 @@ function AnnouncementCard({
         <span
           className={`absolute left-0 top-0 h-full w-0.5 ${announcement.isPinned ? "bg-white" : "bg-white/25"}`}
         />
-        <p className="font-mono text-[10px] uppercase tracking-[.13em] text-muted-foreground">
+        <p className="lbl text-muted-foreground">
           {announcement.isPinned
             ? "À la une"
             : announcement.isFeatured
@@ -493,7 +500,7 @@ function AnnouncementCard({
             href={liveUrl}
             target="_blank"
             rel="noreferrer"
-            className="mt-5 inline-flex items-center gap-2 bg-white px-4 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[.13em] text-black transition hover:bg-violet-200"
+            className="mt-5 inline-flex items-center gap-2 bg-white px-4 py-2.5 lbl font-semibold text-black transition hover:bg-violet-200"
           >
             <CirclePlay className="h-4 w-4" />
             Voir le live sur Twitch
@@ -544,11 +551,11 @@ function HighlightCard({
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/10" />
       <div className="relative flex h-full flex-col justify-between">
         <div className="flex items-center justify-between gap-3">
-          <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.15em] text-white">
+          <p className="flex items-center gap-2 lbl text-white">
             <Sparkles className="h-3.5 w-3.5" />
             {status}
           </p>
-          <span className="border border-white/30 bg-black/35 px-2 py-1 font-mono text-[9px] uppercase tracking-[.12em] text-white">
+          <span className="border border-white/30 bg-black/35 px-2 py-1 lbl text-white">
             {label}
           </span>
         </div>
@@ -561,7 +568,7 @@ function HighlightCard({
               {highlight.description}
             </p>
           )}
-          <div className="mt-5 flex items-center justify-between font-mono text-[10px] uppercase tracking-[.13em] text-zinc-300">
+          <div className="mt-5 flex items-center justify-between lbl text-zinc-300">
             {duration ? (
               <span className="flex items-center gap-1.5">
                 <Clock3 className="h-3.5 w-3.5" />
@@ -622,17 +629,12 @@ function ReplayCard({
             <Play className="h-3.5 w-3.5 fill-current" />
           </div>
           {recent && (
-            <span className="absolute left-3 top-3 border border-emerald-200/60 bg-black/70 px-2 py-1 font-mono text-[9px] uppercase tracking-[.15em] text-emerald-100">
+            <span className="absolute left-3 top-3 border border-emerald-200/60 bg-black/70 px-2 py-1 lbl text-emerald-100">
               Nouveau
             </span>
           )}
-          <span className="absolute right-3 top-3 font-mono text-[9px] uppercase tracking-[.15em] text-white/80">
-            Replay {String(index + 1).padStart(2, "0")}
-          </span>
           {duration && (
-            <span className="absolute bottom-3 right-3 flex items-center gap-1.5 border border-white/35 bg-black/80 px-2.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[.1em] text-white shadow-lg">
-              <Clock3 className="h-3.5 w-3.5" />
-              {duration}
+            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded bg-black/85 px-2.5 py-1.5 text-sm font-bold tabular-nums text-white shadow-lg"><Clock3 className="h-4 w-4" />{duration}
             </span>
           )}
         </div>
@@ -642,7 +644,7 @@ function ReplayCard({
             <h3 className="text-lg font-bold leading-5 tracking-[-.045em] transition group-hover:text-zinc-300">
               {replay.title}
             </h3>
-            <p className="mt-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.14em] text-muted-foreground">
+            <p className="mt-2 flex items-center gap-2 lbl text-muted-foreground">
               <span>
                 {formatReplayDate(replay.publishedAt ?? replay.createdAt)}
               </span>
@@ -663,8 +665,8 @@ function EmptyReplays() {
   return (
     <div className="border border-dashed border-white/20 py-20 text-center">
       <CirclePlay className="mx-auto h-7 w-7 text-zinc-500" />
-      <p className="mt-4 font-mono text-xs uppercase tracking-[.16em] text-muted-foreground">
-        Les premières rediffusions arriveront ici.
+      <p className="mt-4 lbl text-muted-foreground">
+        Les premières rediffusions arrivent bientôt.
       </p>
     </div>
   );

@@ -1,21 +1,25 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 describe("optimisations PageSpeed et navigation", () => {
   const css = readFileSync(resolve(process.cwd(), "client/src/index.css"), "utf8");
+  const fonts = readFileSync(resolve(process.cwd(), "client/src/fonts.css"), "utf8");
   const html = readFileSync(resolve(process.cwd(), "client/index.html"), "utf8");
   const home = readFileSync(resolve(process.cwd(), "client/src/pages/Home.tsx"), "utf8");
 
   it("utilise Dubai Medium localement pour la barre", () => {
     expect(css).toContain('font-family: "Dubai Medium"');
-    expect(css).toContain("Dubai-Medium_90e3acfc.woff2");
+    expect(fonts).toContain('/fonts/dubai-medium.woff2');
+    expect(existsSync(resolve(process.cwd(), 'client/public/fonts/dubai-medium.woff2'))).toBe(true);
   });
 
   it("conserve le zoom accessible et charge les polices sans bloquer le rendu", () => {
     expect(html).not.toContain("maximum-scale=1");
-    expect(html).toContain('rel="preload" as="style"');
-    expect(html).toContain("media=\"print\" onload=\"this.media='all'\"");
+    expect(css).toContain('@import "./fonts.css"');
+    expect(html).toContain('rel="preload" as="font" type="font/woff2"');
+    expect(fonts).toContain('font-display: swap');
+    expect(html + css + fonts).not.toContain('fonts.googleapis.com');
   });
 
   it("déclare les recherches et variantes de marque Luxsword pour le référencement", () => {

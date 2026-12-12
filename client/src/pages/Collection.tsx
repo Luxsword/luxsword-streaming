@@ -671,7 +671,7 @@ export default function CollectionPage() {
       {!opening && (
         <>
           <PublicHeader />
-          <main className="relative isolate pb-28 pt-10 sm:pt-14">
+          <main tabIndex={-1} id="contenu" className="relative isolate pb-28 pt-10 sm:pt-14">
             <div
               className="pointer-events-none absolute inset-0 -z-10 bg-cover bg-fixed bg-center opacity-30"
               style={{
@@ -987,7 +987,7 @@ export default function CollectionPage() {
 }
 function TwitchCollectionGate() {
   return (
-    <main className="grid min-h-screen place-items-center bg-black px-5 text-white">
+    <main tabIndex={-1} id="contenu" className="grid min-h-screen place-items-center bg-black px-5 text-white">
       <section className="w-full max-w-lg border border-violet-400/30 bg-white/[.035] p-7 text-center shadow-[0_25px_80px_rgba(0,0,0,.5)] sm:p-10">
         <div className="mx-auto grid h-14 w-14 place-items-center border border-violet-400/40 bg-[#9146FF] text-white">
           <svg

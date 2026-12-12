@@ -73,10 +73,10 @@ function PublicPage({
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PublicHeader />
-      <main className="container pb-20 pt-10 sm:pt-14">
+      <main tabIndex={-1} id="contenu" className="container pb-20 pt-10 sm:pt-14">
         <div className="grid-fade pointer-events-none absolute inset-x-0 top-[73px] h-64 opacity-50" />
         <div className="relative border-b border-white/10 pb-8">
-          <p className="font-mono text-[10px] uppercase tracking-[.18em] text-muted-foreground">
+          <p className="lbl text-muted-foreground">
             {eyebrow}
           </p>
           <h1 className="mt-3 text-4xl font-extrabold tracking-[-.065em] sm:text-6xl">
@@ -119,8 +119,8 @@ function ReplayGrid({ replays }: { replays: ReplayCardData[] }) {
                   <CirclePlay className="h-4 w-4" />
                 </div>
                 {duration && (
-                  <span className="absolute bottom-3 right-3 flex items-center gap-1 bg-black/65 px-2 py-1 font-mono text-[9px] uppercase tracking-[.1em] text-white">
-                    <Clock3 className="h-3 w-3" />
+                  <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded bg-black/85 px-2.5 py-1.5 text-sm font-bold tabular-nums text-white shadow-lg">
+                    <Clock3 className="h-4 w-4" />
                     {duration}
                   </span>
                 )}
@@ -128,7 +128,7 @@ function ReplayGrid({ replays }: { replays: ReplayCardData[] }) {
               <h2 className="mt-4 text-lg font-bold leading-5 tracking-[-.045em] transition group-hover:text-zinc-300">
                 {replay.title}
               </h2>
-              <p className="mt-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.14em] text-muted-foreground">
+              <p className="mt-2 flex items-center gap-2 lbl text-muted-foreground">
                 <span>
                   {formatReplayDate(replay.publishedAt ?? replay.createdAt)}
                 </span>
@@ -142,7 +142,7 @@ function ReplayGrid({ replays }: { replays: ReplayCardData[] }) {
       })}
     </div>
   ) : (
-    <div className="mt-9 border border-dashed border-white/20 py-14 text-center font-mono text-xs uppercase tracking-[.14em] text-muted-foreground">
+    <div className="mt-9 border border-dashed border-white/20 py-14 text-center lbl text-muted-foreground">
       Aucun résultat pour le moment.
     </div>
   );
@@ -170,7 +170,7 @@ function PlaylistGrid({ playlists }: { playlists: PlaylistCardData[] }) {
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/10" />
           <div className="relative flex h-full flex-col justify-between">
-            <p className="font-mono text-[10px] uppercase tracking-[.14em] text-white">
+            <p className="lbl text-white">
               {playlist.isPinned
                 ? "Épinglée"
                 : playlist.isFeatured
@@ -184,7 +184,7 @@ function PlaylistGrid({ playlists }: { playlists: PlaylistCardData[] }) {
               <p className="mt-2 line-clamp-2 text-sm leading-6 text-zinc-200">
                 {playlist.description}
               </p>
-              <p className="mt-4 inline-flex items-center gap-1.5 border border-white/35 bg-black/35 px-2 py-1 font-mono text-[9px] uppercase tracking-[.12em] text-white">
+              <p className="mt-4 inline-flex items-center gap-1.5 border border-white/35 bg-black/35 px-2 py-1 lbl text-white">
                 <ListVideo className="h-3 w-3" />
                 {playlist.replayIds?.length ?? 0} vidéo
                 {(playlist.replayIds?.length ?? 0) > 1 ? "s" : ""}
@@ -221,7 +221,7 @@ export function FeaturedPage() {
           </div>
         ) : (
           <div className="border border-dashed border-white/20 p-8">
-            <p className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">
+            <p className="lbl text-muted-foreground">
               Aucune sélection pour le moment
             </p>
             <p className="mt-3 text-sm leading-6 text-zinc-400">
@@ -260,13 +260,13 @@ function PublicHighlightCard({ highlight }: { highlight: PublicHighlight }) {
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/10" />
       <div className="relative flex h-full flex-col justify-between">
         <div className="flex items-center justify-between">
-          <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.15em] text-white">
+          <p className="flex items-center gap-2 lbl text-white">
             <Sparkles className="h-3.5 w-3.5" />
             {highlight.kind === "pinned"
               ? "Épinglé · Premier"
               : "À la une · Second"}
           </p>
-          <span className="border border-white/30 bg-black/35 px-2 py-1 font-mono text-[9px] uppercase tracking-[.12em] text-white">
+          <span className="border border-white/30 bg-black/35 px-2 py-1 lbl text-white">
             {typeLabel}
           </span>
         </div>
@@ -279,7 +279,7 @@ function PublicHighlightCard({ highlight }: { highlight: PublicHighlight }) {
               {highlight.description}
             </p>
           )}
-          <div className="mt-5 flex items-center justify-between font-mono text-[10px] uppercase tracking-[.13em] text-zinc-300">
+          <div className="mt-5 flex items-center justify-between lbl text-zinc-300">
             {duration ? (
               <span className="flex items-center gap-1.5">
                 <Clock3 className="h-3.5 w-3.5" />
@@ -341,7 +341,7 @@ export function AnnouncementsPage() {
                   <span
                     className={`absolute bottom-0 left-0 top-0 w-0.5 ${announcement.isPinned ? "bg-white" : "bg-white/25"}`}
                   />
-                  <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.14em] text-muted-foreground">
+                  <p className="flex items-center gap-2 lbl text-muted-foreground">
                     <Bell className="h-3.5 w-3.5" />
                     {announcement.isPinned
                       ? "Épinglée"
@@ -360,7 +360,7 @@ export function AnnouncementsPage() {
                       href={getLiveAnnouncementUrl(announcement)!}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-5 inline-flex items-center gap-2 bg-white px-4 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[.13em] text-black transition hover:bg-violet-200"
+                      className="mt-5 inline-flex items-center gap-2 bg-white px-4 py-2.5 lbl font-semibold text-black transition hover:bg-violet-200"
                     >
                       <CirclePlay className="h-4 w-4" />
                       Voir le live sur Twitch
@@ -399,7 +399,7 @@ export function PlaylistsPage() {
         {playlists.length ? (
           <PlaylistGrid playlists={playlists} />
         ) : (
-          <div className="col-span-full border border-dashed border-white/20 py-14 text-center font-mono text-xs uppercase tracking-[.16em] text-muted-foreground">
+          <div className="col-span-full border border-dashed border-white/20 py-14 text-center lbl text-muted-foreground">
             Les playlists de Luxsword arriveront ici.
           </div>
         )}
@@ -461,7 +461,7 @@ export function ChannelsPage() {
             </div>
           ))}
         </div>
-        <p className="mt-8 text-center font-mono text-[10px] uppercase leading-5 tracking-[.12em] text-muted-foreground">
+        <p className="mt-8 text-center lbl leading-5 text-muted-foreground">
           Lives, vidéos, moments & communauté · Liens officiels
         </p>
       </section>
@@ -531,13 +531,13 @@ export function SearchPage() {
         </div>
         <button
           type="submit"
-          className="bg-white px-5 font-mono text-[10px] uppercase tracking-[.13em] text-black"
+          className="bg-white px-5 lbl text-black"
         >
           Rechercher
         </button>
       </form>
       {initialQuery ? (
-        <p className="mt-6 font-mono text-[10px] uppercase tracking-[.14em] text-muted-foreground">
+        <p className="mt-6 lbl text-muted-foreground">
           {total} résultat{total > 1 ? "s" : ""} pour « {initialQuery} »
         </p>
       ) : (
@@ -560,7 +560,7 @@ export function SearchPage() {
                   href="/annonces"
                   className="border border-white/10 p-5 transition hover:border-white"
                 >
-                  <p className="font-mono text-[10px] uppercase tracking-[.14em] text-muted-foreground">
+                  <p className="lbl text-muted-foreground">
                     Annonce
                   </p>
                   <h2 className="mt-2 text-xl font-bold">{item.title}</h2>
@@ -581,7 +581,7 @@ export function SearchPage() {
                   href={`/playlist/${item.slug}`}
                   className="border border-white/10 p-5 transition hover:border-white"
                 >
-                  <p className="font-mono text-[10px] uppercase tracking-[.14em] text-muted-foreground">
+                  <p className="lbl text-muted-foreground">
                     Playlist
                   </p>
                   <h2 className="mt-2 text-xl font-bold">{item.title}</h2>
@@ -619,7 +619,7 @@ function SearchGroup({
 }) {
   return (
     <section>
-      <p className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">
+      <p className="lbl text-muted-foreground">
         {label}
       </p>
       {children}
