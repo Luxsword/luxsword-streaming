@@ -19,7 +19,7 @@
 }
 .public-site-header.modern-header .public-header-nav > a {
   border-radius: 10px;
-  transition: background-color .18s ease, border-color .18s ease;
+  transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 .public-site-header.modern-header .public-header-nav > a[aria-current="page"] {
   background: rgb(255 255 255 / .09);
@@ -30,6 +30,15 @@
   padding-inline: .72rem !important;
   border-radius: 14px;
   box-shadow: 0 0 0 1px rgb(255 255 255 / .05), 0 8px 22px rgb(0 0 0 / .22);
+}
+.public-site-header.modern-header .public-header-nav > a:hover,
+.public-site-header.modern-header .public-header-nav > a:focus-visible {
+  background: rgb(255 255 255 / .16);
+  border-color: rgb(255 255 255 / .3);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 8px 22px rgb(0 0 0 / .28);
+  transform: scale(1.08);
+  z-index: 2;
 }
 .public-site-header.modern-header .public-header-brand > button,
 .public-site-header.modern-header .public-header-actions > a { border-radius: 12px; }
