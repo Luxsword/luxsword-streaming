@@ -1508,7 +1508,7 @@ function CardViewer({
         <button
           type="button"
           onClick={() => void downloadCard()}
-          className="mt-4 inline-flex h-11 items-center gap-2 rounded-full border border-fuchsia-200/70 bg-gradient-to-r from-fuchsia-200 to-violet-200 px-5 font-mono text-[10px] font-black uppercase tracking-[.12em] text-black shadow-[0_0_24px_rgba(232,121,249,.2)] transition hover:scale-[1.02] hover:from-white hover:to-fuchsia-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-[.98]"
+          className="mt-4 inline-flex h-11 items-center gap-2 rounded-full border border-fuchsia-200/70 bg-gradient-to-r from-fuchsia-200 to-violet-200 px-5 font-sans text-[11px] font-extrabold uppercase tracking-[.08em] text-black shadow-[0_0_24px_rgba(232,121,249,.2)] transition hover:scale-[1.02] hover:from-white hover:to-fuchsia-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-[.98]"
           aria-label={`Télécharger l’image de ${card.name}`}
         >
           <Download className="h-4 w-4" />
