@@ -40,7 +40,7 @@ describe("live Twitch uniquement dans le bloc du haut", () => {
     await expect(getCurrentTwitchLive()).resolves.toEqual({ status: "live", stream: {
       streamId: stream.id, startedAt: Date.parse(stream.started_at), title: stream.title,
       game: "Dragon Ball", login: "luxsword", url: "https://twitch.tv/luxsword",
-      imageUrl: "/manus-storage/public/RejoinslelivesurTwitch_230d43e7.png",
+      imageUrl: "/twitch-live-banner.png",
     } });
   });
   it("partage la vérification entre vingt requêtes simultanées et réutilise le cache", async () => {

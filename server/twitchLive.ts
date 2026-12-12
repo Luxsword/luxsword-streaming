@@ -1,7 +1,7 @@
 import * as db from "./db";
 import type { PublicTwitchLive } from "../shared/twitchLive";
 
-const LIVE_IMAGE_URL = "/manus-storage/public/RejoinslelivesurTwitch_230d43e7.png";
+const LIVE_IMAGE_URL = "/twitch-live-banner.png";
 let appToken: { value: string; expiresAt: number } | null = null;
 type LiveResult = {
   status: "live" | "offline" | "unavailable";
