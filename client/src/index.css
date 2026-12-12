@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./fonts.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -54,6 +55,7 @@
 
 @layer base {
   * { @apply border-border outline-ring/50; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body { @apply bg-background text-foreground antialiased; font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif; }
   button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [type="button"]:not(:disabled), [type="submit"]:not(:disabled), [type="reset"]:not(:disabled), a[href], select:not(:disabled), input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled) { @apply cursor-pointer; }
 }
@@ -73,9 +75,6 @@
   .home-channel-grid > a svg:last-child { width: .75rem; height: .75rem; }
 }
 
-@font-face { font-family: "MADE Soulmaze"; src: url("/manus-storage/made-soulmaze-regular_03f32c91.otf") format("opentype"); font-style: normal; font-weight: 400; font-display: swap; }
-@font-face { font-family: "Copperplate CC"; src: url("/manus-storage/copperplate-cc-bold_f11df3e5.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
-@font-face { font-family: "Dubai Medium"; src: url("/manus-storage/Dubai-Medium_90e3acfc.woff2") format("woff2"); font-style: normal; font-weight: 500; font-display: swap; }
 h1, h2 { font-family: "Barlow Condensed", "Barlow", system-ui, sans-serif; font-weight: 700; letter-spacing: -.012em !important; line-height: 1.12; }
 h3, h4 { font-family: "Barlow", system-ui, sans-serif; font-weight: 700; letter-spacing: -.015em !important; }
 .brand-display { font-family: "MADE Soulmaze", "Barlow", sans-serif; font-weight: 400; letter-spacing: .015em; text-shadow: 0 0 24px rgb(0 255 194 / .18); }
@@ -115,7 +114,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   .public-header-inner { grid-template-columns: max-content minmax(0, 1fr) max-content; column-gap: .35rem; }
   .public-header-nav { justify-content: center; gap: clamp(.08rem, .35vw, .35rem); overflow: visible; flex-wrap: wrap; row-gap: 0; }
   .public-site-header .public-header-nav > a { min-height: 48px; padding-inline: .18rem; font-size: clamp(.7rem, .95vw, .86rem); letter-spacing: .01em; }
-  .public-header-inner:has(.public-header-actions > a) .public-site-header .public-header-nav > a { font-size: clamp(.67rem, .88vw, .8rem); }
+  .public-site-header .public-header-inner:has(.public-header-actions > a) .public-header-nav > a { font-size: clamp(.67rem, .88vw, .8rem); }
   .public-header-actions { gap: .3rem; }
   .public-header-actions > form { max-width: 9rem; }
   .public-header-actions > form input { width: 5.2rem; }
@@ -124,7 +123,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   .public-header-inner { min-height: 72px; }
   .public-header-nav { gap: 0; }
   .public-site-header .public-header-nav > a { min-height: 42px; font-size: clamp(.62rem, .82vw, .74rem); }
-  .public-header-inner:has(.public-header-actions > a) .public-site-header .public-header-nav > a { font-size: clamp(.59rem, .76vw, .7rem); }
+  .public-site-header .public-header-inner:has(.public-header-actions > a) .public-header-nav > a { font-size: clamp(.59rem, .76vw, .7rem); }
 }
 @media (min-width: 1440px) {
   .public-header-inner { --public-header-side: 180px; column-gap: .75rem; }
@@ -145,18 +144,20 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   padding: .48rem .38rem;
   font-family: "Dubai Medium", "Dubai", "Barlow", system-ui, sans-serif;
   font-size: 1.16rem;
-  font-weight: 600;
+  font-weight: 500;
+  font-synthesis: none;
   line-height: 1.15;
   letter-spacing: .035em;
 }
 
-.social-links-rail-button { font-family: "Dubai Medium", "Dubai", "Barlow", system-ui, sans-serif; font-weight: 600; letter-spacing: .035em; border-radius: 999px; }
+.social-links-rail-button { font-family: "Dubai Medium", "Dubai", "Barlow", system-ui, sans-serif; font-weight: 500; font-synthesis: none; letter-spacing: .035em; border-radius: 999px; }
 
 .public-mobile-nav-link {
   color: white !important;
   font-family: "Dubai Medium", "Dubai", "Barlow", system-ui, sans-serif;
   font-size: 1.12rem;
-  font-weight: 600;
+  font-weight: 500;
+  font-synthesis: none;
   line-height: 1.3;
   letter-spacing: .025em;
 }

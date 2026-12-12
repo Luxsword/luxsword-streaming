@@ -351,7 +351,8 @@ export default function Home() {
                       />
                     ) : (
                       <div
-                        className={`absolute inset-0 bg-[radial-gradient(circle_at_${25 + index * 15}%_35%,#7c3aed_0%,#1d4ed8_34%,#09090b_78%)]`}
+                        className="absolute inset-0"
+                        style={{ backgroundImage: `radial-gradient(circle at ${25 + index * 15}% 35%, #7c3aed 0%, #1d4ed8 34%, #09090b 78%)` }}
                       />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/10" />
@@ -637,7 +638,7 @@ function ReplayCard({
         </div>
         <div className="mt-4 flex gap-3">
           <span className="mt-1 h-px w-5 shrink-0 bg-white/60 transition group-hover:w-9" />
-          <div>
+          <div className="min-w-0">
             <h3 className="text-lg font-bold leading-5 tracking-[-.045em] transition group-hover:text-zinc-300">
               {replay.title}
             </h3>
