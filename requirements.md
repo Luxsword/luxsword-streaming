@@ -26,6 +26,12 @@ Retenir de l’archive améliorée les libellés plus lisibles, les durées plus
 
 Conserver la barre mobile compacte, avec le nom complet masqué sur les petites et moyennes largeurs pour laisser la recherche utilisable. Les onglets restent blancs en Dubai Medium 500, sans nouvel accent vert ni remplacement de leur police. Ajouter un accès clavier « Aller au contenu » fonctionnel sur les pages publiques, y compris leurs chargements, sans modifier les connexions ou l’inventaire.
 
+## Rafraîchissement moderne
+
+Moderniser l’ensemble de la présentation publique : accueil cinématique plus compact, surfaces anthracite, cartes et champs aux angles adoucis, boutons plus soignés, hiérarchie des titres et espacements cohérents. Conserver le logo et les personnages de fond fournis, les miniatures en couleur, les couleurs officielles des chaînes et le violet de la Collection. Les accès directs de l’accueil, les listes personnelles et les filtres restent immédiatement utilisables. Les mouvements de survol sont discrets et désactivés si l’utilisateur préfère réduire les animations.
+
+Ce rafraîchissement est uniquement visuel : aucun remplacement du pack HTML, aucune retouche des cartes authentiques ou de leur rendu, aucun changement de la connexion Twitch, des quotas, de la base, des URLs ou de l’administration. La recherche mobile conserve sa largeur ; tous les onglets restent visibles sur ordinateur et accessibles dans le menu sur téléphone.
+
 ## Compatibilité de rendu
 
 Firefox et les autres navigateurs récents doivent conserver le même design, les mêmes polices d’origine, les couleurs et les proportions. Les polices publiques sont servies localement, sans dépendre de Google Fonts ; les onglets utilisent la vraie graisse Dubai Medium, sans faux gras généré différemment selon le moteur. Préserver les images originales sans accentuation artificielle.

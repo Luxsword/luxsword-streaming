@@ -1,0 +1,225 @@
+/* Public presentation only. No selectors target collection cards, pack frames or admin. */
+.modern-home {
+  --public-surface: #101012;
+  --public-line: rgb(255 255 255 / .11);
+  background: #050506;
+}
+
+/* Preserve the existing header grid, fonts and compact-search measurements. */
+.public-site-header.modern-header {
+  background: rgb(5 5 6 / .92);
+  border-bottom-color: rgb(255 255 255 / .09);
+  box-shadow: 0 6px 28px rgb(0 0 0 / .15);
+}
+.public-site-header.modern-header form { border-radius: 12px; }
+.public-site-header.modern-header .public-header-compact-search > div > button {
+  border-radius: 0 12px 12px 0;
+  border-color: transparent;
+  background: transparent;
+}
+.public-site-header.modern-header .public-header-nav > a {
+  border-radius: 10px;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.public-site-header.modern-header .public-header-nav > a[aria-current="page"] {
+  background: rgb(255 255 255 / .09);
+  border-color: rgb(255 255 255 / .14);
+  box-shadow: none;
+  color: #fff;
+}
+.public-site-header.modern-header .public-header-brand > button,
+.public-site-header.modern-header .public-header-actions > a { border-radius: 12px; }
+
+/* Immersive artwork, tighter composition: the original logo remains an intact image. */
+.modern-home .home-hero {
+  width: calc(100% - 40px);
+  max-width: 1720px;
+  margin: 22px auto 0;
+  border: 1px solid rgb(255 255 255 / .12);
+  border-radius: 26px;
+  background: #101012;
+}
+.modern-home .home-hero-shade {
+  background: linear-gradient(90deg, rgb(0 0 0 / .76) 0%, rgb(0 0 0 / .56) 42%, rgb(0 0 0 / .12) 78%), linear-gradient(0deg, rgb(0 0 0 / .84), transparent 60%);
+}
+.modern-home .home-hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 24px;
+  min-height: 620px;
+  padding: 40px clamp(28px, 4vw, 64px);
+}
+.modern-home .home-hero-copy { min-width: 0; max-width: 650px; }
+.modern-home .home-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  margin: 0;
+  border: 1px solid rgb(255 255 255 / .2);
+  border-radius: 999px;
+  background: rgb(0 0 0 / .38);
+  color: #eee;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+.modern-home .home-hero-kicker > span { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.modern-home .home-hero-wordmark {
+  max-width: 470px;
+  margin-top: 0;
+  line-height: 0;
+}
+.modern-home .home-hero-description { max-width: 390px; margin-top: -4px; }
+.modern-home .home-hero-actions { margin-top: 24px; }
+.modern-home .home-hero-social { max-width: 570px; margin-top: 28px; }
+.modern-home .home-hero-social .home-channel-grid { gap: 8px; }
+.modern-home .home-hero-social .home-channel-grid > a {
+  min-height: 44px;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid rgb(255 255 255 / .16);
+  border-radius: 10px;
+  font-size: 12px;
+}
+.modern-home .home-hero-social .home-channel-grid > a > svg:first-child { width: 22px; height: 22px; filter: none; }
+.modern-home .home-hero-count {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid rgb(255 255 255 / .18);
+  border-radius: 18px;
+  background: rgb(8 8 10 / .8);
+}
+.modern-home .home-hero-count p { margin: 0; }
+.modern-home .home-hero-count p + p { margin-top: 4px; }
+
+/* Shared public surfaces: explicit hooks keep the album and pack rendering untouched. */
+.public-page { position: relative; padding-bottom: 96px; }
+.public-page .public-page-heading {
+  padding: 24px 0 32px;
+  border-bottom: 1px solid rgb(255 255 255 / .1);
+}
+.public-page .public-page-heading h1 { max-width: 900px; line-height: 1.05; }
+.public-page .public-page-heading > p:last-child { color: #b4b4bc; font-size: 15px; line-height: 1.8; }
+.modern-home .public-eyebrow, .public-page .public-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  padding: 4px 10px;
+  border: 1px solid rgb(255 255 255 / .12);
+  border-radius: 999px;
+  background: rgb(255 255 255 / .035);
+  color: #bcbcc4;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .03em;
+}
+.modern-home .section-title { margin-top: 12px; font-size: clamp(2rem, 1.5rem + 1.7vw, 3rem); }
+.modern-home .modern-section { padding-top: 52px; padding-bottom: 52px; }
+.modern-home .modern-announcements, .modern-home .modern-playlists { background: #0a0a0c; border-color: rgb(255 255 255 / .07); }
+
+.modern-media-card, .modern-content-card, .modern-continue-card {
+  min-width: 0;
+  border: 1px solid rgb(255 255 255 / .1);
+  border-radius: 20px;
+  background: #101012;
+}
+.modern-media-card { padding: 12px; }
+.modern-media-card .modern-card-image { border-radius: 12px; border-color: rgb(255 255 255 / .08); }
+.modern-media-card h2, .modern-media-card h3 { font-family: "Barlow", system-ui, sans-serif; font-size: 17px; line-height: 1.45; letter-spacing: -.015em; }
+.modern-media-card > p, .modern-media-card > a + p { font-size: 12px; color: #aaaab3; }
+.modern-media-card [aria-label="Jeu et playlists de cette vidéo"] { gap: 6px; }
+.modern-media-card [aria-label="Jeu et playlists de cette vidéo"] a,
+.modern-media-card [aria-label="Jeu et playlists de cette vidéo"] > span { border-radius: 9px; font-size: 11px; }
+.modern-media-card [aria-label="Listes personnelles"] { padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .07); }
+.modern-media-card [aria-label="Listes personnelles"] button { border-radius: 10px; font-size: 12px; }
+.modern-feature-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 320px;
+  border-radius: 20px;
+  border-color: rgb(255 255 255 / .14);
+}
+.modern-feature-card > div:last-child { display: flex; flex: 1; height: auto; flex-direction: column; justify-content: space-between; gap: 56px; }
+.modern-feature-card h2, .modern-feature-card h3 { font-family: "Barlow", system-ui, sans-serif; font-size: clamp(1.3rem, 1rem + .8vw, 1.8rem); line-height: 1.25; }
+.modern-content-card { border-color: rgb(255 255 255 / .1); }
+.modern-content-card > .relative > span.absolute { display: none; }
+.modern-continue-card { border-radius: 20px; }
+.modern-pill { border-radius: 999px; padding: 6px 10px; font-size: 11px; background: rgb(0 0 0 / .55); }
+.modern-button { min-height: 46px; justify-content: center; border-radius: 12px; font-size: 13px; font-weight: 600; }
+.modern-button-primary { box-shadow: 0 4px 18px rgb(0 0 0 / .2); }
+.modern-button-secondary { background: rgb(0 0 0 / .38); }
+
+.public-page .public-filter-panel { padding: 22px; border-color: rgb(255 255 255 / .1); border-radius: 20px; background: #101012; }
+.public-page .public-list-tabs { gap: 8px; }
+.public-page .public-list-tabs > button { border-radius: 999px; font-size: 13px; min-height: 44px; }
+.public-page .public-filter-panel input, .public-page .public-filter-panel select { border-radius: 10px; border-color: rgb(255 255 255 / .15); background: #080809; }
+.public-page .public-filter-panel > p { font-size: 12px; color: #a9a9b2; }
+.public-page .public-filter-panel .public-filter-grid { gap: 16px; }
+.public-page .public-filter-grid > button { border-radius: 10px; min-height: 44px; font-size: 12px; }
+.public-page form input { border-radius: 12px; }
+.modern-home .modern-footer { background: #080809; }
+.modern-home .modern-footer > div { min-height: 90px; }
+
+/* Keep interaction crisp without idle animations or permanent 3D layers. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .modern-media-card, .modern-feature-card, .modern-continue-card { transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+  .modern-media-card:hover, .modern-feature-card:hover, .modern-continue-card:hover { border-color: rgb(255 255 255 / .28); box-shadow: 0 12px 28px rgb(0 0 0 / .24); transform: translateY(-3px); }
+  .modern-button { transition: background-color .18s ease, border-color .18s ease, transform .18s ease; }
+  .modern-button:hover { transform: translateY(-1px); }
+}
+@media (min-width: 1440px) { .modern-home .home-hero-layout { min-height: 650px; } }
+@media (max-width: 900px) {
+  .modern-home .home-hero-layout { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 32px; }
+  .modern-home .home-hero-count { justify-self: start; }
+  .modern-home .home-hero-shade { background: linear-gradient(90deg, rgb(0 0 0 / .66), rgb(0 0 0 / .2)), linear-gradient(0deg, rgb(0 0 0 / .9), transparent); }
+}
+@media (max-width: 639px) {
+  .modern-home .home-hero { width: calc(100% - 24px); margin-top: 12px; border-radius: 20px; }
+  .modern-home.mobile-home main > section.home-hero:first-child .home-hero-layout { display: block; min-height: 0; padding: 26px 20px 22px; }
+  .modern-home .home-hero-kicker { font-size: 10px; padding: 6px 10px; }
+  .modern-home .home-hero-wordmark { width: 100%; max-width: 380px; margin-top: 4px; }
+  .modern-home .home-hero-description { font-size: 14px; line-height: 1.8; margin-top: 4px; }
+  .modern-home .home-hero-actions { margin-top: 20px; gap: 8px; }
+  .modern-home .home-hero-actions > a { min-height: 46px; font-size: 12px; padding-inline: 15px; }
+  .modern-home .home-hero-social { margin-top: 24px; }
+  .modern-home.mobile-home main > section.home-hero:first-child .home-channel-grid > a { width: 100%; min-height: 44px; padding: 8px; font-size: 11px; }
+  .modern-home .home-hero-count { margin-top: 24px; padding: 12px 14px; border-radius: 14px; }
+  .modern-home .home-hero-count > svg { margin-left: auto; }
+  .modern-home .home-hero-count .text-4xl { font-size: 30px; }
+  .modern-home .modern-section { padding-top: 36px; padding-bottom: 36px; }
+  .modern-media-card { padding: 10px; border-radius: 17px; }
+  .modern-feature-card { min-height: 300px; padding: 22px; border-radius: 17px; }
+  .public-page .public-page-heading { padding-top: 8px; }
+  .public-page .public-page-heading h1 { font-size: clamp(2.25rem, 9vw, 3.3rem); }
+  .public-page .public-filter-panel { padding: 16px; border-radius: 17px; }
+  .public-page .public-list-tabs { gap: 6px; }
+  .public-page .public-list-tabs > button { padding-inline: 12px; font-size: 12px; }
+}
+@media (max-width: 359px) {
+  .modern-home .home-hero-actions > a { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modern-home *, .public-page *, .public-site-header.modern-header * { transition: none !important; }
+  .modern-media-card:hover, .modern-feature-card:hover, .modern-continue-card:hover { transform: none !important; }
+}
+
+.public-page .modern-player-frame { border-radius: 18px; }
+.public-page .modern-navigation-card { border-radius: 14px; background: rgb(255 255 255 / .025); }
+.public-page .modern-navigation-card:hover { background: #fff; }
+.public-page > section > .modern-card-image { border-radius: 18px; }
+
+/* Fit all eight tabs between the balanced side columns at laptop widths. */
+@media (min-width: 1440px) and (max-width: 1759px) {
+  .public-site-header.modern-header .public-header-nav { gap: .5rem; }
+  .public-site-header.modern-header .public-header-nav > a { font-size: clamp(1rem, 1.05vw, 1.1rem); padding-inline: .4rem; }
+}
+
+.modern-home .modern-live-surface { border-radius: 20px; }
+.modern-home .modern-live-surface a, .modern-home .modern-live-surface button { border-radius: 12px; }
+.public-page > .grid-fade { display: none; }

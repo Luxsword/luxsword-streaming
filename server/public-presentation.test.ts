@@ -44,4 +44,15 @@ describe("fusion sélective de la présentation publique", () => {
       }
     }
   });
+
+  it("habille les surfaces publiques sans cibler les cartes de collection ou les packs", () => {
+    const css = source("public-modern.css");
+    expect(source("index.css")).toContain('@import "./public-modern.css"');
+    expect(css).toContain(".modern-media-card");
+    expect(css).toContain(".modern-feature-card");
+    expect(css).toContain("prefers-reduced-motion: reduce");
+    expect(css).not.toMatch(/\.(?:template-card|pack-screen|collection-card)\b/);
+    expect(source("pages/Home.tsx")).toContain('className="home-hero relative isolate overflow-hidden"');
+    expect(source("pages/Replays.tsx")).toContain('public-filter-panel');
+  });
 });

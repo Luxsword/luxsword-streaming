@@ -30,7 +30,7 @@ export default function TwitchLiveNow() {
   const [permission, setPermission] = useState<string>(() => typeof Notification === "undefined" ? "unsupported" : Notification.permission);
   if (!stream) return null;
   return <section aria-labelledby="live-now-title" className="container py-8 sm:py-10">
-    <div className="overflow-hidden rounded-xl border border-violet-300/35 bg-gradient-to-br from-violet-950/70 via-zinc-950 to-zinc-950 lg:grid lg:grid-cols-[1fr_320px]">
+    <div className="modern-live-surface overflow-hidden rounded-xl border border-violet-300/35 bg-gradient-to-br from-violet-950/70 via-zinc-950 to-zinc-950 lg:grid lg:grid-cols-[1fr_320px]">
       <div className="p-5 sm:p-8">
         <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[.16em] text-rose-200"><span className="h-2.5 w-2.5 rounded-full bg-red-400" />En ce moment · En direct sur Twitch</p>
         <h2 id="live-now-title" className="text-2xl font-extrabold tracking-tight sm:text-4xl">{stream.title || `Le live de ${stream.login}`}</h2>

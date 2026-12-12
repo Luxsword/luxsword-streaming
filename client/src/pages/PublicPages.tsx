@@ -73,13 +73,13 @@ function PublicPage({
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PublicHeader />
-      <main tabIndex={-1} id="contenu" className="container pb-20 pt-10 sm:pt-14">
+      <main tabIndex={-1} id="contenu" className="public-page container pb-20 pt-10 sm:pt-14">
         <div className="grid-fade pointer-events-none absolute inset-x-0 top-[73px] h-64 opacity-50" />
-        <div className="relative border-b border-white/10 pb-8">
-          <p className="lbl text-muted-foreground">
+        <div className="public-page-heading relative border-b border-white/10 pb-8">
+          <p className="public-eyebrow lbl text-muted-foreground">
             {eyebrow}
           </p>
-          <h1 className="mt-3 text-4xl font-extrabold tracking-[-.065em] sm:text-6xl">
+          <h1 className="mt-3 text-4xl font-extrabold tracking-[-.04em] sm:text-6xl">
             {title}
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-400">
@@ -99,17 +99,19 @@ function ReplayGrid({ replays }: { replays: ReplayCardData[] }) {
       {replays.map(replay => {
         const duration = formatReplayDuration(replay.durationSeconds);
         return (
-          <div key={replay.id}><Link
+          <div key={replay.id} className="modern-media-card min-w-0"><Link
             href={`/watch/${replay.slug}`}
             className="group block"
           >
             <article>
-              <div className="relative aspect-video overflow-hidden border border-white/10 bg-zinc-900">
+              <div className="modern-card-image relative aspect-video overflow-hidden border border-white/10 bg-zinc-900">
                 {replay.thumbnailUrl ? (
                   <img
                     src={replay.thumbnailUrl}
                     alt=""
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
                   />
                 ) : (
                   <div className="h-full w-full bg-[radial-gradient(circle_at_30%_45%,#717171_0%,#202020_28%,#080808_68%)]" />
@@ -125,7 +127,7 @@ function ReplayGrid({ replays }: { replays: ReplayCardData[] }) {
                   </span>
                 )}
               </div>
-              <h2 className="mt-4 text-lg font-bold leading-5 tracking-[-.045em] transition group-hover:text-zinc-300">
+              <h2 className="mt-4 text-xl font-semibold leading-7 tracking-[-.02em] transition group-hover:text-zinc-300">
                 {replay.title}
               </h2>
               <p className="mt-2 flex items-center gap-2 lbl text-muted-foreground">
@@ -155,13 +157,15 @@ function PlaylistGrid({ playlists }: { playlists: PlaylistCardData[] }) {
         <Link
           key={playlist.id}
           href={`/playlist/${playlist.slug}`}
-          className="group relative min-h-64 overflow-hidden border border-white/20 bg-black p-6 transition hover:-translate-y-1 hover:border-white/70"
+          className="modern-feature-card group relative overflow-hidden border border-white/20 bg-black p-6 transition hover:border-white/40 motion-reduce:transition-none"
         >
           {playlist.thumbnailUrl ? (
             <img
               src={playlist.thumbnailUrl}
               alt=""
-              className="absolute inset-0 h-full w-full object-cover opacity-75 transition duration-500 group-hover:scale-[1.04] group-hover:opacity-100"
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover opacity-75 transition duration-300 group-hover:scale-[1.03] group-hover:opacity-100 motion-reduce:transform-none motion-reduce:transition-none"
             />
           ) : (
             <div
@@ -184,7 +188,7 @@ function PlaylistGrid({ playlists }: { playlists: PlaylistCardData[] }) {
               <p className="mt-2 line-clamp-2 text-sm leading-6 text-zinc-200">
                 {playlist.description}
               </p>
-              <p className="mt-4 inline-flex items-center gap-1.5 border border-white/35 bg-black/35 px-2 py-1 lbl text-white">
+              <p className="modern-pill mt-4 inline-flex items-center gap-1.5 border border-white/35 bg-black/35 px-2 py-1 lbl text-white">
                 <ListVideo className="h-3 w-3" />
                 {playlist.replayIds?.length ?? 0} vidéo
                 {(playlist.replayIds?.length ?? 0) > 1 ? "s" : ""}
@@ -246,13 +250,15 @@ function PublicHighlightCard({ highlight }: { highlight: PublicHighlight }) {
   return (
     <Link
       href={highlight.href}
-      className="group relative min-h-72 overflow-hidden border border-white/20 bg-black p-6 transition hover:-translate-y-1 hover:border-white/70"
+      className="modern-feature-card group relative overflow-hidden border border-white/20 bg-black p-6 transition hover:border-white/40 motion-reduce:transition-none"
     >
       {highlight.thumbnailUrl ? (
         <img
           src={highlight.thumbnailUrl}
           alt=""
-          className="absolute inset-0 h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-[1.04] group-hover:opacity-90"
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover opacity-70 transition duration-300 group-hover:scale-[1.03] group-hover:opacity-90 motion-reduce:transform-none motion-reduce:transition-none"
         />
       ) : (
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,#353535_0%,#111_48%,#000_100%)]" />
@@ -266,7 +272,7 @@ function PublicHighlightCard({ highlight }: { highlight: PublicHighlight }) {
               ? "Épinglé · Premier"
               : "À la une · Second"}
           </p>
-          <span className="border border-white/30 bg-black/35 px-2 py-1 lbl text-white">
+          <span className="modern-pill border border-white/30 bg-black/35 px-2 py-1 lbl text-white">
             {typeLabel}
           </span>
         </div>
@@ -316,7 +322,7 @@ export function AnnouncementsPage() {
             return (
               <article
                 key={announcement.id}
-                className={`announcement-page-card overflow-hidden border ${announcement.isPinned ? "border-white/35 bg-white/[.06]" : "border-white/10 bg-black/20"}`}
+                className={`modern-content-card announcement-page-card overflow-hidden border ${announcement.isPinned ? "border-white/35 bg-white/[.06]" : "border-white/10 bg-black/20"}`}
               >
                 {images.length ? (
                   <div
@@ -327,6 +333,8 @@ export function AnnouncementsPage() {
                         key={`${image.url}-${index}`}
                         src={image.url}
                         alt=""
+                        loading="lazy"
+                        decoding="async"
                         className={`${images.length === 1 ? "aspect-[16/7]" : "aspect-square"} announcement-page-image w-full object-cover filter-none`}
                       />
                     ))}
@@ -360,7 +368,7 @@ export function AnnouncementsPage() {
                       href={getLiveAnnouncementUrl(announcement)!}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-5 inline-flex items-center gap-2 bg-white px-4 py-2.5 lbl font-semibold text-black transition hover:bg-violet-200"
+                      className="modern-button mt-5 inline-flex items-center gap-2 bg-white px-4 py-2.5 lbl font-semibold text-black transition hover:bg-zinc-200"
                     >
                       <CirclePlay className="h-4 w-4" />
                       Voir le live sur Twitch
@@ -519,19 +527,19 @@ export function SearchPage() {
       title="Trouver sur le site"
       description="Recherche une rediffusion, une annonce, une playlist ou une chaîne officielle."
     >
-      <form onSubmit={submit} className="mt-8 flex gap-2">
-        <div className="relative flex-1">
+      <form onSubmit={submit} className="public-filter-panel mt-8 flex flex-wrap gap-3 p-4 sm:p-5">
+        <div className="relative min-w-0 basis-full flex-1 sm:basis-0">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
             onChange={event => setQuery(event.target.value)}
-            className="h-12 pl-11"
+            className="h-12 rounded-xl border-white/20 bg-zinc-950 pl-11"
             placeholder="Ex. Dragon Ball, annonce, Twitch…"
           />
         </div>
         <button
           type="submit"
-          className="bg-white px-5 lbl text-black"
+          className="modern-button min-h-12 w-full bg-white px-5 lbl text-black sm:w-auto"
         >
           Rechercher
         </button>
@@ -558,7 +566,7 @@ export function SearchPage() {
                 <Link
                   key={item.id}
                   href="/annonces"
-                  className="border border-white/10 p-5 transition hover:border-white"
+                  className="modern-content-card border border-white/10 p-5 transition hover:border-white/40 motion-reduce:transition-none"
                 >
                   <p className="lbl text-muted-foreground">
                     Annonce
@@ -579,7 +587,7 @@ export function SearchPage() {
                 <Link
                   key={item.id}
                   href={`/playlist/${item.slug}`}
-                  className="border border-white/10 p-5 transition hover:border-white"
+                  className="modern-content-card border border-white/10 p-5 transition hover:border-white/40 motion-reduce:transition-none"
                 >
                   <p className="lbl text-muted-foreground">
                     Playlist
