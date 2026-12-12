@@ -26,6 +26,10 @@
   border-color: rgb(255 255 255 / .14);
   box-shadow: none;
   color: #fff;
+  margin-inline: -.2rem;
+  padding-inline: .72rem !important;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .05), 0 8px 22px rgb(0 0 0 / .22);
 }
 .public-site-header.modern-header .public-header-brand > button,
 .public-site-header.modern-header .public-header-actions > a { border-radius: 12px; }
@@ -223,6 +227,7 @@
     height: 54px;
     object-fit: contain;
     object-position: center;
+    transform: translate(-2px, -5px);
   }
 }
 
