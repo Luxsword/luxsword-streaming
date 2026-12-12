@@ -321,7 +321,7 @@ export function AnnouncementsPage() {
             return (
               <article
                 key={announcement.id}
-                className={`modern-content-card home-announcement-card overflow-hidden border ${announcement.isPinned ? "border-white/35 bg-white/[.06]" : "border-white/10 bg-black/20"}`}
+                className={`modern-content-card home-announcement-card home-announcement-card-compact max-h-[30rem] overflow-y-auto border ${announcement.isPinned ? "border-white/35 bg-white/[.06]" : "border-white/10 bg-black/20"}`}
               >
                 {images.length ? (
                   <div
@@ -334,7 +334,7 @@ export function AnnouncementsPage() {
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        className={`${images.length === 1 ? "aspect-[16/7] object-cover" : "aspect-square object-cover"} w-full filter-none transition duration-500`}
+                        className="h-auto aspect-auto w-full object-contain filter-none transition duration-500"
                       />
                     ))}
                   </div>
