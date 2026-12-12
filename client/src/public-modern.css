@@ -204,7 +204,7 @@
     width: 100%;
     display: flex;
     justify-content: space-between;
-    gap: clamp(.5rem, 1vw, 1.25rem);
+    gap: clamp(.75rem, 1.25vw, 1.6rem);
     overflow: visible;
     align-items: stretch;
   }
@@ -229,7 +229,7 @@
     object-fit: contain;
     object-position: center;
     margin-left: -2.4rem;
-    transform: translate(-6px, -34px);
+    transform: translate(-6px, -46px);
   }
 }
 
