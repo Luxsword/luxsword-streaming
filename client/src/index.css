@@ -98,7 +98,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   gap: clamp(.5rem, 1.2vw, 1rem);
 }
 .public-header-brand { flex-shrink: 0; }
-.public-header-brand-name { display: none; }
+.public-header-brand-logo { display: none; width: 150px; height: 32px; object-fit: contain; }
 .public-header-compact-search { flex: 1; max-width: 480px; }
 .public-header-nav, .public-header-actions { display: none; }
 @media (min-width: 1024px) {
@@ -135,7 +135,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   .public-header-inner:has(.public-header-actions > a) .public-header-nav { gap: clamp(.3rem, .55vw, .65rem); }
 }
 @media (min-width: 1680px) {
-  .public-header-brand-name { display: inline; }
+  .public-header-brand-logo { display: inline-block; }
   .public-header-inner, .public-header-inner:has(.public-header-actions > a) { --public-header-side: 240px; }
 }
 

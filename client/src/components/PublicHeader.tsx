@@ -54,9 +54,11 @@ export default function PublicHeader() {
                 alt="Photo de profil de Luxsword"
                 className="h-8 w-8 rounded-full border border-white/50 object-cover"
               />
-              <span className="public-header-brand-name">
-                LUXSWORD STREAMING
-              </span>
+              <img
+                src="/luxsword-streaming-metal.png"
+                alt="Luxsword Streaming"
+                className="public-header-brand-logo"
+              />
             </Link>
           </div>
           <div className="public-header-compact-search relative min-w-0">
