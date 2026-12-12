@@ -22,4 +22,6 @@ Le domaine officiel reste https://luxsword-streaming.com. Ne pas modifier les re
 
 Firefox et les autres navigateurs récents doivent conserver le même design, les mêmes polices d’origine, les couleurs et les proportions. Les polices publiques sont servies localement, sans dépendre de Google Fonts ; les onglets utilisent la vraie graisse Dubai Medium, sans faux gras généré différemment selon le moteur. Préserver les images originales sans accentuation artificielle.
 
+Les cartes des packs, révélées ou agrandies, sont rendues à leur taille d’affichage plutôt que par agrandissement permanent d’une petite surface 3D. Conserver le fichier HTML original, le retournement, les mouvements, les effets de rang, les proportions et les images authentiques entières. Le bouton Skip disparaît après la révélation et « Voir ma collection » reste juste sous la carte ; les sons ne sont pas modifiés.
+
 Les lecteurs vidéos gardent un cadre stable et ne doivent pas rester en chargement infini si un service externe est bloqué. Proposer alors un accès direct à YouTube. La résolution des vidéos YouTube/Twitch reste contrôlée par ces services et les qualités réellement disponibles ; aucune amélioration artificielle ni garantie de résolution n’est annoncée.
