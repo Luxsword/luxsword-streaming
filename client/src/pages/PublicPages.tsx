@@ -2,7 +2,6 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import {
   ArrowUpRight,
-  Bell,
   CirclePlay,
   Clock3,
   ExternalLink,
@@ -311,7 +310,7 @@ export function AnnouncementsPage() {
       title="Annonces"
       description="Toutes les nouvelles, informations et publications de Luxsword."
     >
-      <section className="announcement-page-grid mt-7 grid gap-3 lg:grid-cols-2">
+      <section className="announcement-page-grid mt-7 grid gap-3 md:grid-cols-2">
         {announcements.length ? (
           announcements.map(announcement => {
             const images = getAnnouncementImages(
@@ -322,7 +321,7 @@ export function AnnouncementsPage() {
             return (
               <article
                 key={announcement.id}
-                className={`modern-content-card announcement-page-card overflow-hidden border ${announcement.isPinned ? "border-white/35 bg-white/[.06]" : "border-white/10 bg-black/20"}`}
+                className={`modern-content-card home-announcement-card overflow-hidden border ${announcement.isPinned ? "border-white/35 bg-white/[.06]" : "border-white/10 bg-black/20"}`}
               >
                 {images.length ? (
                   <div
@@ -335,32 +334,34 @@ export function AnnouncementsPage() {
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        className={`${images.length === 1 ? "aspect-[16/7]" : "aspect-square"} announcement-page-image w-full object-cover filter-none`}
+                        className={`${images.length === 1 ? "aspect-[16/7] object-cover" : "aspect-square object-cover"} w-full filter-none transition duration-500`}
                       />
                     ))}
                   </div>
                 ) : null}
                 {videos.length ? (
-                  <div className="grid gap-3 bg-black p-3">
+                  <div className="grid gap-2 bg-black p-2">
                     {videos.map((video, index) => <AnnouncementVideo key={`${video.url}-${index}`} video={video} index={index} />)}
                   </div>
                 ) : null}
-                <div className="relative p-4 sm:p-5">
+                <div className="relative p-5">
                   <span
                     className={`absolute bottom-0 left-0 top-0 w-0.5 ${announcement.isPinned ? "bg-white" : "bg-white/25"}`}
                   />
-                  <p className="flex items-center gap-2 lbl text-muted-foreground">
-                    <Bell className="h-3.5 w-3.5" />
+                  <p className="lbl text-muted-foreground">
                     {announcement.isPinned
-                      ? "Épinglée"
+                      ? "À la une"
                       : announcement.isFeatured
                         ? "À la une"
-                        : "Annonce"}
+                        : "Nouveauté"}
+                    {images.length
+                      ? ` · ${images.length} image${images.length > 1 ? "s" : ""}`
+                      : ""}
                   </p>
-                  <h2 className="mt-3 text-2xl font-extrabold tracking-[-.055em]">
+                  <h2 className="mt-2 text-xl font-bold tracking-[-.04em]">
                     {announcement.title}
                   </h2>
-                  <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-zinc-300">
+                  <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-400">
                     {announcement.content}
                   </p>
                   {getLiveAnnouncementUrl(announcement) && (
@@ -368,7 +369,7 @@ export function AnnouncementsPage() {
                       href={getLiveAnnouncementUrl(announcement)!}
                       target="_blank"
                       rel="noreferrer"
-                      className="modern-button mt-5 inline-flex items-center gap-2 bg-white px-4 py-2.5 lbl font-semibold text-black transition hover:bg-zinc-200"
+                      className="mt-5 inline-flex items-center gap-2 bg-white px-4 py-2.5 lbl font-semibold text-black transition hover:bg-violet-200"
                     >
                       <CirclePlay className="h-4 w-4" />
                       Voir le live sur Twitch
