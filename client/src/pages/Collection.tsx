@@ -1460,6 +1460,27 @@ function CardViewer({
   onClose: () => void;
 }) {
   const fileName = `${card.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-rang-${card.rank}.png`;
+  const downloadCard = async () => {
+    try {
+      const response = await fetch(card.imageUrl, { mode: "cors" });
+      if (!response.ok) throw new Error("Image indisponible");
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    } catch {
+      const link = document.createElement("a");
+      link.href = card.imageUrl;
+      link.download = fileName;
+      link.rel = "noreferrer";
+      link.click();
+    }
+  };
   return (
     <div
       className="fixed inset-0 z-[120] flex items-center justify-center bg-black/95 p-5"
@@ -1484,16 +1505,17 @@ function CardViewer({
         <p className="mt-4 text-center text-sm font-bold text-white">
           {card.name} · Rang {rankLabel(card.rank)}
         </p>
-        <a
-          href={card.imageUrl}
-          download={fileName}
-          className="mt-4 inline-flex h-11 items-center gap-2 border border-white bg-white px-5 font-mono text-[10px] uppercase tracking-[.14em] text-black hover:bg-zinc-200"
+        <button
+          type="button"
+          onClick={() => void downloadCard()}
+          className="mt-4 inline-flex h-11 items-center gap-2 rounded-full border border-fuchsia-200/70 bg-gradient-to-r from-fuchsia-200 to-violet-200 px-5 font-mono text-[10px] font-black uppercase tracking-[.12em] text-black shadow-[0_0_24px_rgba(232,121,249,.2)] transition hover:scale-[1.02] hover:from-white hover:to-fuchsia-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-[.98]"
+          aria-label={`Télécharger l’image de ${card.name}`}
         >
           <Download className="h-4 w-4" />
           {card.rank === "unique"
             ? "Télécharger la carte Unique"
             : "Télécharger la carte"}
-        </a>
+        </button>
       </div>
     </div>
   );
