@@ -198,16 +198,16 @@
   .public-site-header.modern-header .public-header-nav {
     min-width: 0;
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: clamp(.06rem, .18vw, .2rem);
+    display: flex;
+    justify-content: space-between;
+    gap: clamp(.35rem, .8vw, 1rem);
     overflow: hidden;
     align-items: stretch;
   }
   .public-site-header.modern-header .public-header-nav > a {
-    min-width: 0;
-    width: 100%;
-    padding-inline: clamp(.12rem, .25vw, .3rem);
+    min-width: max-content;
+    width: auto;
+    padding-inline: 0;
     font-size: clamp(.68rem, .78vw, .95rem) !important;
     letter-spacing: 0 !important;
     overflow: hidden;
@@ -219,8 +219,10 @@
 @media (min-width: 1024px) {
   .public-header-brand-logo {
     display: inline-block !important;
-    width: clamp(125px, 13vw, 205px);
-    height: 36px;
+    width: clamp(175px, 17vw, 260px);
+    height: 48px;
+    object-fit: cover;
+    object-position: center;
   }
 }
 
