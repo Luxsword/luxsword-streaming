@@ -1738,17 +1738,6 @@ export function PackOpening({
               allow="autoplay"
               sandbox="allow-scripts"
             />
-            {packRevealed && (
-              <button
-                type="button"
-                onClick={onCollection}
-                className="collection-view-button fixed z-[200] inline-flex -translate-x-1/2 items-center gap-2 rounded-full border px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em]"
-                style={{ left: "50vw", top: collectionButtonPosition?.top ?? "calc(50% + min(30vw, 240px))" }}
-              >
-                Voir ma collection
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            )}
           </div>
         )}
         {stage === "charge" && (
@@ -1906,6 +1895,17 @@ export function PackOpening({
           </div>
         )}
       </div>
+      {stage === "pack" && packRevealed && (
+        <button
+          type="button"
+          onClick={onCollection}
+          className="collection-view-button fixed left-1/2 z-[200] inline-flex -translate-x-1/2 items-center gap-2 rounded-full border px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em]"
+          style={{ top: collectionButtonPosition?.top ?? "calc(50% + min(30vw, 240px))" }}
+        >
+          Voir ma collection
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      )}
       <p className="absolute bottom-6 left-0 right-0 text-center font-mono text-[9px] uppercase tracking-[.16em] text-zinc-600">
         {stage === "burst"
           ? "Continue uniquement avec le bouton"
