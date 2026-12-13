@@ -1742,7 +1742,7 @@ export function PackOpening({
               <button
                 type="button"
                 onClick={onCollection}
-                className="fixed z-[200] inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-white bg-white px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em] text-black shadow-[0_0_24px_rgba(255,255,255,.35)]"
+                className="collection-view-button fixed z-[200] inline-flex -translate-x-1/2 items-center gap-2 rounded-full border px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em]"
                 style={{ left: collectionButtonPosition?.left ?? "50%", top: collectionButtonPosition?.top ?? "calc(50% + min(30vw, 240px))" }}
               >
                 Voir ma collection
@@ -1850,7 +1850,7 @@ export function PackOpening({
             <button
               type="button"
               onClick={onCollection}
-              className="mt-8 inline-flex h-12 items-center gap-3 border border-white bg-white px-7 font-mono text-[10px] uppercase tracking-[.16em] text-black transition hover:bg-zinc-200"
+                className="collection-view-button mt-8 inline-flex h-12 items-center gap-3 border px-7 font-mono text-[10px] uppercase tracking-[.16em]"
             >
               <Package className="h-4 w-4" />
               Voir ma collection

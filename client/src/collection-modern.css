@@ -37,6 +37,25 @@
 .collection-pack-contents { border-color: #ffffff12; border-radius: 14px; background: #08080b80; }
 .collection-pack-contents > div:first-child { flex-shrink: 0; border-radius: 10px; background: #c4b5fd; }
 .collection-open-button { min-height: 50px; border-radius: 12px; font-size: 13px !important; font-weight: 700; letter-spacing: 0 !important; text-transform: none; }
+.collection-view-button {
+  border-color: rgb(196 181 253 / .8) !important;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #f5f3ff 0%, #c4b5fd 42%, #8b5cf6 100%);
+  color: #120b22 !important;
+  font-family: "Manrope", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: .08em;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .12), 0 10px 28px rgb(139 92 246 / .34);
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.collection-view-button:hover,
+.collection-view-button:focus-visible {
+  filter: brightness(1.08);
+  transform: translateY(-3px) scale(1.035);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .24), 0 14px 36px rgb(139 92 246 / .52);
+}
+.collection-view-button.fixed:hover,
+.collection-view-button.fixed:focus-visible { transform: translate(-50%, -3px) scale(1.035); }
 .collection-pack-count { padding-block: 13px; border-color: #a78bfa26; border-radius: 12px; background: #a78bfa0c; }
 .collection-pack-count > span { display: block; margin: 5px 0 0; font-size: 11px; }
 .collection-cards-heading { padding: 0 0 18px; border-bottom: 1px solid #ffffff12; }
