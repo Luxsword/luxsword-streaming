@@ -1743,7 +1743,7 @@ export function PackOpening({
                 type="button"
                 onClick={onCollection}
                 className="collection-view-button fixed z-[200] inline-flex -translate-x-1/2 items-center gap-2 rounded-full border px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em]"
-                style={{ left: collectionButtonPosition?.left ?? "50%", top: collectionButtonPosition?.top ?? "calc(50% + min(30vw, 240px))" }}
+                style={{ left: "50vw", top: collectionButtonPosition?.top ?? "calc(50% + min(30vw, 240px))" }}
               >
                 Voir ma collection
                 <ChevronRight className="h-4 w-4" />
