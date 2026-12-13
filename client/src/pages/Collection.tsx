@@ -1674,7 +1674,7 @@ export function PackOpening({
         rank: entry.result,
       }))
     );
-    return `${packTemplateHtml}<style>${packCardRenderingStyles}</style><style>html,body{overflow:hidden!important;width:100vw!important;height:100vh!important}body{gap:0!important}.stage{width:100vw!important;height:100vh!important;max-width:none!important}.front{padding:0!important;background:#050309!important;justify-content:center!important}.front img{width:100%!important;height:100%!important;object-fit:contain!important}.front i{font-size:clamp(42px,10vw,72px)}.front b{display:none!important}.btns{position:fixed!important;left:50%!important;bottom:24px!important;z-index:100!important;transform:translateX(-50%)!important}@media(max-width:600px){:root{--pw:min(62vw,250px)}}@media(min-width:601px){:root{--pw:min(32vw,390px)}}</style><script>(()=>{const d=${payload};const s=document.getElementById('stage');function r(){const cards=document.getElementById('cards'),first=cards&&cards.querySelector('.card');if(!cards||!first)return;while(cards.querySelectorAll('.card').length<d.length)cards.appendChild(first.cloneNode(true));cards.querySelectorAll('.card').forEach((c,i)=>{const x=d[i]||d[0],f=c.querySelector('.front');if(!f||!x)return;const rk=String(x.rank||'empty').toLowerCase(),tone={empty:['#6b7280','#1a1d22'],e:['#9aa3ad','#262b31'],d:['#5ad1ff','#0d3a52'],c:['#4ade80','#0f4a26'],b:['#ffd24a','#5a4308'],a:['#ff7a2f','#6b2200'],s:['#ff4df0','#3a0a52'],reward:['#ffd24a','#5a4308']}[rk]||['#6b7280','#1a1d22'];c.className='card '+(x.rank&&x.rank!=='empty'&&x.rank!=='reward'?'r-'+rk:'');c.style.setProperty('--c',tone[0]);c.style.setProperty('--c2',tone[1]);c.style.setProperty('--x','calc(var(--cw) * '+((i-(d.length-1)/2)*0.72).toFixed(2)+')');c.style.setProperty('--y',Math.abs(i-(d.length-1)/2)*9+'px');c.style.setProperty('--r',(i-(d.length-1)/2)*8+'deg');if(x.image){f.innerHTML='<s></s><img src="'+x.image+'" alt="">'}else{f.innerHTML='<s></s><i style="font-size:17px;font-weight:700;line-height:1.25;filter:none;color:#9ca3af">Aucune<br>carte</i><span></span>'}})}new MutationObserver(()=>{if(s&&s.classList.contains('fan')){const bs=[...cs.querySelectorAll('.card')].map(c=>c.getBoundingClientRect()),left=bs.length?(Math.min(...bs.map(b=>b.left))+Math.max(...bs.map(b=>b.right)))/2:innerWidth/2,top=bs.length?Math.max(...bs.map(b=>b.bottom))+16:innerHeight-72;parent.postMessage({type:'pack-template-ready',left,top},'*')}}).observe(s,{attributes:true,attributeFilter:['class']});document.addEventListener('pointerdown',()=>{try{A()}catch(e){}},{once:true,passive:true});parent.postMessage({type:'pack-template-loaded'},'*');setTimeout(r,0)})()</script>`;
+    return `${packTemplateHtml}<style>${packCardRenderingStyles}</style><style>html,body{overflow:hidden!important;width:100vw!important;height:100vh!important}body{gap:0!important}.stage{width:100vw!important;height:100vh!important;max-width:none!important}.front{padding:0!important;background:#050309!important;justify-content:center!important}.front img{width:100%!important;height:100%!important;object-fit:contain!important}.front i{font-size:clamp(42px,10vw,72px)}.front b{display:none!important}.btns{position:fixed!important;left:50%!important;bottom:24px!important;z-index:100!important;transform:translateX(-50%)!important}@media(max-width:600px){:root{--pw:min(62vw,250px)}}@media(min-width:601px){:root{--pw:min(32vw,390px)}}</style><script>(()=>{const d=${payload};const s=document.getElementById('stage');function r(){const cards=document.getElementById('cards'),first=cards&&cards.querySelector('.card');if(!cards||!first)return;while(cards.querySelectorAll('.card').length<d.length)cards.appendChild(first.cloneNode(true));cards.querySelectorAll('.card').forEach((c,i)=>{const x=d[i]||d[0],f=c.querySelector('.front');if(!f||!x)return;const rk=String(x.rank||'empty').toLowerCase(),tone={empty:['#6b7280','#1a1d22'],e:['#9aa3ad','#262b31'],d:['#5ad1ff','#0d3a52'],c:['#4ade80','#0f4a26'],b:['#ffd24a','#5a4308'],a:['#ff7a2f','#6b2200'],s:['#ff4df0','#3a0a52'],reward:['#ffd24a','#5a4308']}[rk]||['#6b7280','#1a1d22'];c.className='card '+(x.rank&&x.rank!=='empty'&&x.rank!=='reward'?'r-'+rk:'');c.style.setProperty('--c',tone[0]);c.style.setProperty('--c2',tone[1]);c.style.setProperty('--x','calc(var(--cw) * '+((i-(d.length-1)/2)*0.72).toFixed(2)+')');c.style.setProperty('--y',Math.abs(i-(d.length-1)/2)*9+'px');c.style.setProperty('--r',(i-(d.length-1)/2)*8+'deg');if(x.image){f.innerHTML='<s></s><img src="'+x.image+'" alt="">'}else{f.innerHTML='<s></s><i style="font-size:17px;font-weight:700;line-height:1.25;filter:none;color:#9ca3af">Aucune<br>carte</i><span></span>'}})}new MutationObserver(()=>{if(s&&s.classList.contains('fan')){const q=cs.firstChild?.getBoundingClientRect();parent.postMessage({type:'pack-template-ready',left:q?q.left+q.width/2:innerWidth/2,top:q?q.bottom+16:innerHeight-72},'*')}}).observe(s,{attributes:true,attributeFilter:['class']});document.addEventListener('pointerdown',()=>{try{A()}catch(e){}},{once:true,passive:true});parent.postMessage({type:'pack-template-loaded'},'*');setTimeout(r,0)})()</script>`;
   }, [revealCards]);
   useEffect(() => {
     setPackTemplateReady(false);
@@ -1738,6 +1738,17 @@ export function PackOpening({
               allow="autoplay"
               sandbox="allow-scripts"
             />
+            {packRevealed && (
+              <button
+                type="button"
+                onClick={onCollection}
+                className="collection-view-button fixed z-[200] inline-flex -translate-x-1/2 items-center gap-2 rounded-full border px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em]"
+                style={{ left: collectionButtonPosition?.left ?? "50%", top: collectionButtonPosition?.top ?? "calc(50% + min(30vw, 240px))" }}
+              >
+                Voir ma collection
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            )}
           </div>
         )}
         {stage === "charge" && (
@@ -1895,17 +1906,6 @@ export function PackOpening({
           </div>
         )}
       </div>
-      {stage === "pack" && packRevealed && (
-        <button
-          type="button"
-          onClick={onCollection}
-          className="collection-view-button fixed left-1/2 z-[200] inline-flex -translate-x-1/2 items-center gap-2 rounded-full border px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em]"
-          style={{ top: collectionButtonPosition?.top ?? "calc(50% + min(30vw, 240px))" }}
-        >
-          Voir ma collection
-          <ChevronRight className="h-4 w-4" />
-        </button>
-      )}
       <p className="absolute bottom-6 left-0 right-0 text-center font-mono text-[9px] uppercase tracking-[.16em] text-zinc-600">
         {stage === "burst"
           ? "Continue uniquement avec le bouton"
