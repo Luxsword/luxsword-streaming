@@ -54,8 +54,12 @@
   transform: translateY(-3px) scale(1.035);
   box-shadow: 0 0 0 1px rgb(255 255 255 / .24), 0 14px 36px rgb(139 92 246 / .52);
 }
+.collection-view-button.fixed {
+  transform: translateX(-50%);
+  transform-origin: center;
+}
 .collection-view-button.fixed:hover,
-.collection-view-button.fixed:focus-visible { transform: translate(-50%, -3px) scale(1.035); }
+.collection-view-button.fixed:focus-visible { transform: translate(-50%, -3px) scale(1.06) !important; }
 .collection-pack-count { padding-block: 13px; border-color: #a78bfa26; border-radius: 12px; background: #a78bfa0c; }
 .collection-pack-count > span { display: block; margin: 5px 0 0; font-size: 11px; }
 .collection-cards-heading { padding: 0 0 18px; border-bottom: 1px solid #ffffff12; }
