@@ -1,0 +1,25 @@
+/* Préférences locales : le panneau reste indépendant des pages et des données métier. */
+.public-settings { position: fixed; left: max(1rem, env(safe-area-inset-left)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 70; display: flex; flex-direction: column; align-items: flex-start; gap: .7rem; pointer-events: none; }
+.public-settings > * { pointer-events: auto; }
+.public-settings-trigger { display: grid; height: 3rem; width: 3rem; place-items: center; border: 1px solid rgb(255 255 255 / .28); border-radius: 999px; background: #17171c; color: #fff; box-shadow: 0 12px 32px rgb(0 0 0 / .45); transition: transform .2s ease, background .2s ease, border-color .2s ease; }
+.public-settings-trigger:hover, .public-settings-trigger:focus-visible { transform: translateY(-2px); border-color: rgb(196 181 253 / .7); background: #27212f; }
+.public-settings-panel { width: min(390px, calc(100vw - 2rem)); overflow: hidden; border: 1px solid rgb(255 255 255 / .16); border-radius: 1rem; background: #0d0d10; color: #fff; box-shadow: 0 22px 70px rgb(0 0 0 / .65); }
+.public-settings-header { display: flex; min-height: 4.25rem; align-items: center; justify-content: space-between; border-bottom: 1px solid rgb(255 255 255 / .1); background: linear-gradient(135deg, rgb(124 58 237 / .22), transparent); padding: .75rem 1rem; }
+.public-settings-header h2 { margin: 0; font: 700 .86rem/1.2 "Unbounded", sans-serif; letter-spacing: -.02em; }
+.public-settings-avatar { display: grid; height: 2.25rem; width: 2.25rem; place-items: center; border: 1px solid rgb(196 181 253 / .45); border-radius: .7rem; background: rgb(124 58 237 / .32); color: #ddd6fe; }
+.public-settings-close { display: grid; height: 2.5rem; width: 2.5rem; place-items: center; border: 1px solid rgb(255 255 255 / .18); border-radius: .65rem; color: #fff; }
+.public-settings-close:hover, .public-settings-close:focus-visible { background: rgb(255 255 255 / .1); }
+.public-settings-body { padding: .75rem 1rem 1rem; }
+.public-settings-intro { margin: 0 0 .6rem; color: rgb(161 161 170); font-size: .72rem; line-height: 1.4; }
+.public-settings-row { display: flex; min-height: 4.35rem; align-items: center; gap: .7rem; border-top: 1px solid rgb(255 255 255 / .09); padding: .7rem 0; cursor: pointer; }
+.public-settings-row-icon { display: grid; height: 2rem; width: 2rem; flex: 0 0 auto; place-items: center; border-radius: .6rem; background: rgb(255 255 255 / .08); color: rgb(196 181 253); }
+.public-settings-label, .public-settings-description { display: block; }
+.public-settings-label { font-size: .8rem; font-weight: 700; }
+.public-settings-description { margin-top: .18rem; color: rgb(161 161 170); font-size: .68rem; line-height: 1.35; }
+.public-settings-switch { display: grid; height: 1.55rem; width: 2.7rem; flex: 0 0 auto; place-items: center; border-radius: 999px; background: #3f3f46; padding: .18rem; transition: background .2s ease; }
+.public-settings-switch > span { display: grid; height: 1.2rem; width: 1.2rem; place-items: center; transform: translateX(-.52rem); border-radius: 999px; background: #e4e4e7; color: #18181b; transition: transform .2s ease, background .2s ease; }
+.public-settings-switch.is-on { background: #7c3aed; }
+.public-settings-switch.is-on > span { transform: translateX(.52rem); background: #fff; }
+.user-reduced-motion *, .user-reduced-motion *::before, .user-reduced-motion *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+@media (max-width: 520px) { .public-settings { left: .65rem; bottom: max(.65rem, env(safe-area-inset-bottom)); } .public-settings-panel { width: min(390px, calc(100vw - 1.3rem)); } }
+@media (prefers-reduced-motion: reduce) { .public-settings-trigger, .public-settings-switch, .public-settings-switch > span { transition: none; } .public-settings-trigger:hover { transform: none; } }

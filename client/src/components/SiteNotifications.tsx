@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { useTwitchLive } from "@/components/TwitchLiveNow";
 import { addSeenLive } from "@shared/twitchLive";
+import { useUserPreferences } from "@/contexts/UserPreferencesContext";
 
 const replaySnapshotKey = "luxsword:notifications:replays";
 const cycleSnapshotKey = "luxsword:notifications:pack-cycle";
@@ -22,6 +23,7 @@ function notify(title: string, body: string) {
 }
 
 export default function SiteNotifications() {
+  const { siteNotificationsEnabled } = useUserPreferences();
   const replaysQuery = trpc.replays.listPublished.useQuery(undefined, { refetchInterval: 60_000 });
   const firstRun = useRef(true);
   const liveQuery = useTwitchLive();
@@ -39,6 +41,7 @@ export default function SiteNotifications() {
       isNew = seen.isNew;
     } catch { /* In-memory deduplication remains available without storage. */ }
     if (!isNew) return;
+    if (!siteNotificationsEnabled) return;
     toast("Luxsword est en live sur Twitch", {
       description: stream.title,
       action: { label: "Voir le live", onClick: () => { window.open(stream.url, "_blank", "noopener,noreferrer"); } },
@@ -53,7 +56,7 @@ export default function SiteNotifications() {
         notification.onclick = () => { window.open(stream.url, "_blank", "noopener,noreferrer"); notification.close(); };
       } catch { /* Some mobile browsers only support service-worker notifications. */ }
     }
-  }, [liveQuery.data]);
+  }, [liveQuery.data, siteNotificationsEnabled]);
 
   useEffect(() => {
     const replays = replaysQuery.data ?? [];
@@ -61,18 +64,18 @@ export default function SiteNotifications() {
     const latest = replays.slice(0, 5).map(item => item.id).join(",");
     const previous = window.localStorage.getItem(replaySnapshotKey);
     window.localStorage.setItem(replaySnapshotKey, latest);
-    if (!firstRun.current && previous && latest !== previous) {
+    if (siteNotificationsEnabled && !firstRun.current && previous && latest !== previous) {
       const newest = replays[0];
       if (newest) notify("Nouvelle rediffusion publiée", newest.title);
     }
     firstRun.current = false;
-  }, [replaysQuery.data]);
+  }, [replaysQuery.data, siteNotificationsEnabled]);
 
   useEffect(() => {
     const current = packCycleKey();
     const previous = window.localStorage.getItem(cycleSnapshotKey);
     window.localStorage.setItem(cycleSnapshotKey, current);
-    if (previous && previous !== current) {
+    if (siteNotificationsEnabled && previous && previous !== current) {
       notify("Packs renouvelés", "Tes 50 ouvertures quotidiennes sont disponibles pour le nouveau cycle.");
     }
     const timer = window.setInterval(() => {
@@ -80,11 +83,11 @@ export default function SiteNotifications() {
       const saved = window.localStorage.getItem(cycleSnapshotKey);
       if (saved !== next) {
         window.localStorage.setItem(cycleSnapshotKey, next);
-        notify("Packs renouvelés", "Tes 50 ouvertures quotidiennes sont disponibles.");
+        if (siteNotificationsEnabled) notify("Packs renouvelés", "Tes 50 ouvertures quotidiennes sont disponibles.");
       }
     }, 60_000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [siteNotificationsEnabled]);
 
   return null;
 }

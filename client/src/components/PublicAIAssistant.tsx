@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { AIChatBox } from "@/components/AIChatBox";
 import { trpc } from "@/lib/trpc";
+import { useUserPreferences } from "@/contexts/UserPreferencesContext";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -13,11 +14,14 @@ const suggestions = [
 ];
 
 export default function PublicAIAssistant() {
+  const { aiEnabled } = useUserPreferences();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const chat = trpc.ai.chat.useMutation({
     onError: error => toast.error(error.message),
   });
+
+  if (!aiEnabled) return null;
 
   const sendMessage = (content: string) => {
     const userMessage: ChatMessage = { role: "user", content };

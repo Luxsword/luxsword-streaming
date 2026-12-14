@@ -7,6 +7,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import LoadingLogo from "./components/LoadingLogo";
 import SiteNotifications from "./components/SiteNotifications";
+import { UserPreferencesProvider } from "./contexts/UserPreferencesContext";
 import Home from "./pages/Home";
 
 const Admin = lazy(() => import("./pages/Admin"));
@@ -68,11 +69,13 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="dark">
-        <TooltipProvider>
-          <Toaster />
-          <SiteNotifications />
-          <Router />
-        </TooltipProvider>
+        <UserPreferencesProvider>
+          <TooltipProvider>
+            <Toaster />
+            <SiteNotifications />
+            <Router />
+          </TooltipProvider>
+        </UserPreferencesProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );

@@ -3,6 +3,7 @@
 @import "./fonts.css";
 @import "./public-modern.css";
 @import "./public-ai.css";
+@import "./public-settings.css";
 
 @custom-variant dark (&:is(.dark *));
 
