@@ -36,7 +36,9 @@
 .collection-pack-panel select { height: 44px; border-radius: 10px; }
 .collection-pack-contents { border-color: #ffffff12; border-radius: 14px; background: #08080b80; }
 .collection-pack-contents > div:first-child { flex-shrink: 0; border-radius: 10px; background: #c4b5fd; }
-.collection-open-button { min-height: 50px; border-radius: 12px; font-size: 13px !important; font-weight: 700; letter-spacing: 0 !important; text-transform: none; }
+.collection-open-button { min-height: 56px; border: 1px solid #f2eaff; border-radius: 16px; background: linear-gradient(110deg, #fff 0%, #ead7ff 42%, #9b5cff 100%) !important; color: #160b2a !important; font-family: "Unbounded", sans-serif; font-size: 12px !important; font-weight: 700; letter-spacing: .035em !important; text-transform: none; box-shadow: 0 0 20px #c084fc55, 0 10px 26px #0007, inset 0 1px 0 #fff; transition: transform .22s ease, box-shadow .22s ease, filter .22s ease; }
+.collection-open-button:hover { background: linear-gradient(110deg, #fff 0%, #f1e5ff 42%, #ad7aff 100%) !important; transform: translateY(-2px) scale(1.02); filter: saturate(1.08) brightness(1.04); box-shadow: 0 0 30px #c084fca8, 0 14px 30px #0008, inset 0 1px 0 #fff; }
+.collection-open-button:active { transform: translateY(0) scale(.99); }
 .collection-pack-count { padding-block: 13px; border-color: #a78bfa26; border-radius: 12px; background: #a78bfa0c; }
 .collection-pack-count > span { display: block; margin: 5px 0 0; font-size: 11px; }
 .collection-cards-heading { padding: 0 0 18px; border-bottom: 1px solid #ffffff12; }
