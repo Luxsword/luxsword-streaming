@@ -15,6 +15,7 @@ import { replayRouter } from "./routers/replays";
 import { twitchRouter } from "./routers/twitch";
 import { isManusOwner } from "./adminAccess";
 import { replayLibraryRouter } from "./routers/replayLibrary";
+import { aiRouter } from "./routers/ai";
 
 function webAuthnSettings(req: Parameters<typeof getSessionCookieOptions>[0]) {
   const forwardedHost = req.headers["x-forwarded-host"];
@@ -131,6 +132,7 @@ export const appRouter = router({
   featured: featuredRouter,
   twitch: twitchRouter,
   replayLibrary: replayLibraryRouter,
+  ai: aiRouter,
   stats: router({
     replayOverview: adminProcedure.query(() => db.getAdminReplayStats()),
   }),

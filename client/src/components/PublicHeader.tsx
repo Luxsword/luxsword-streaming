@@ -5,6 +5,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { publicNavigation } from "@shared/publicNavigation";
 import MobileTabsMenu from "@/components/MobileTabsMenu";
 import { SocialChannels } from "@/components/SocialChannels";
+import PublicAIAssistant from "@/components/PublicAIAssistant";
 
 export default function PublicHeader() {
   const { user } = useAuth();
@@ -143,6 +144,7 @@ export default function PublicHeader() {
         </div>
       </header>
       <SocialChannels variant="rail" />
+      <PublicAIAssistant />
     </>
   );
 }
