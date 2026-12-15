@@ -19,6 +19,12 @@
 .public-settings-tabs button.is-active { border-color: #a78bfa; color: #fff; }
 .public-settings-advanced-link { display: flex; min-height: 4.35rem; align-items: center; justify-content: space-between; gap: .7rem; border-top: 1px solid rgb(255 255 255 / .09); padding: .7rem 0; color: #fff; }
 .public-settings-advanced-link:hover, .public-settings-advanced-link:focus-visible { color: #c4b5fd; }
+.public-settings-choice-block { border-top: 1px solid rgb(255 255 255 / .09); padding: .8rem 0; }
+.public-settings-choice-title { display: flex; align-items: center; gap: .55rem; color: #fff; font-size: .8rem; font-weight: 700; }
+.public-settings-choice-options { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .65rem; }
+.public-settings-choice-options button { min-height: 2.25rem; border: 1px solid rgb(255 255 255 / .2); border-radius: .55rem; background: rgb(255 255 255 / .06); padding: .35rem .7rem; color: rgb(212 212 216); font-size: .72rem; font-weight: 700; transition: border-color .2s ease, color .2s ease, background .2s ease; }
+.public-settings-choice-options button:hover, .public-settings-choice-options button:focus-visible { border-color: rgb(196 181 253 / .75); color: #fff; }
+.public-settings-choice-options button.is-selected { border-color: #a78bfa; background: rgb(124 58 237 / .35); color: #fff; box-shadow: 0 0 0 1px rgb(167 139 250 / .2); }
 .public-settings-intro { margin: 0 0 .6rem; color: rgb(161 161 170); font-size: .72rem; line-height: 1.4; }
 .public-settings-row { display: flex; min-height: 4.35rem; align-items: center; gap: .7rem; border-top: 1px solid rgb(255 255 255 / .09); padding: .7rem 0; cursor: pointer; }
 .public-settings-row-icon { display: grid; height: 2rem; width: 2rem; flex: 0 0 auto; place-items: center; border-radius: .6rem; background: rgb(255 255 255 / .08); color: rgb(196 181 253); }
