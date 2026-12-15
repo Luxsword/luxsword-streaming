@@ -430,9 +430,10 @@ export function ChannelsPage() {
       description="Retrouve Luxsword sur les plateformes officielles. Choisis ta plateforme et rejoins la communauté."
     >
       <section
-        aria-label="Les quatre chaînes officielles de Luxsword"
+        aria-label="Mes réseaux officiels Luxsword"
         className="relative mx-auto mt-9 max-w-5xl pb-4 sm:mt-12"
       >
+        <h2 className="mb-5 font-[Unbounded] text-lg font-bold uppercase tracking-tight text-white sm:text-xl">Mes réseaux</h2>
         <div className="grid grid-cols-2 items-stretch gap-x-3 gap-y-6 sm:gap-x-6 lg:grid-cols-[minmax(0,1fr)_224px_minmax(0,1fr)] lg:gap-x-8 lg:gap-y-8">
           {officialChannels.slice(0, 2).map((channel, index) => (
             <div
@@ -604,7 +605,7 @@ export function SearchPage() {
           </SearchGroup>
         ) : null}
         {results.channels.length ? (
-          <SearchGroup label="Réseaux sociaux">
+          <SearchGroup label="Mes réseaux">
             <div className="mt-4">
               <SocialChannels variant="compact" channels={results.channels} />
             </div>
