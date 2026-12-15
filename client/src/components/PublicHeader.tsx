@@ -136,7 +136,6 @@ export default function PublicHeader() {
                 {ui.search}
               </button>
             </form>
-            <PublicUserSettings inHeader />
             {user?.isOwner && (
               <Link
                 href="/admin"
@@ -147,6 +146,7 @@ export default function PublicHeader() {
               </Link>
             )}
           </div>
+          <PublicUserSettings inHeader />
         </div>
       </header>
       <SocialChannels variant="rail" />

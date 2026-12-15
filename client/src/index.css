@@ -98,7 +98,9 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   align-items: center;
   justify-content: center;
   gap: clamp(.5rem, 1.2vw, 1rem);
+  position: relative;
 }
+.public-site-header .public-settings-in-header { position: absolute; top: 50%; right: .75rem; transform: translateY(-50%); }
 .public-header-brand { flex-shrink: 0; }
 .public-header-brand-logo { display: none; width: 205px; height: 42px; object-fit: contain; transform: translate(-4px, 6px); }
 .public-header-compact-search { flex: 1; max-width: 480px; }
@@ -111,7 +113,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   .public-header-nav { display: flex; grid-column: 2; grid-row: 1; min-width: 0; max-width: 100%; align-items: center; justify-content: safe center; flex-wrap: nowrap; gap: clamp(.35rem, .8vw, .9rem); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .public-header-nav::-webkit-scrollbar { display: none; }
   .public-site-header .public-header-nav > a { display: inline-flex; flex: 0 0 auto; min-height: 52px; align-items: center; justify-content: center; padding-inline: .34rem; }
-  .public-header-actions { display: flex; grid-column: 3; grid-row: 1; align-items: center; justify-content: flex-end; gap: .75rem; }
+  .public-header-actions { display: flex; grid-column: 3; grid-row: 1; align-items: center; justify-content: flex-end; gap: .75rem; padding-right: 3.5rem; }
 }
 @media (min-width: 1024px) and (max-width: 1439px) {
   .public-header-inner { grid-template-columns: max-content minmax(0, 1fr) max-content; column-gap: .35rem; }
@@ -209,7 +211,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   .mobile-home header a[href="/admin"] { font-size: 0; }
   .public-site-header .public-header-actions { display: flex; height: 100%; align-items: center; align-self: center; gap: .35rem; }
   .public-site-header .public-header-actions > form { display: none; }
-  .public-site-header .public-settings-in-header { position: absolute !important; top: 50%; right: 0; left: auto; align-self: auto; transform: translateY(-50%); }
+  .public-site-header .public-settings-in-header { position: absolute !important; top: 50%; right: .75rem; left: auto; align-self: auto; transform: translateY(-50%); }
   .public-site-header .public-settings-in-header .public-settings-trigger { height: 2.75rem; width: 2.75rem; transform: none; }
   .mobile-home main > section:first-child .container { display: block; min-height: 0; padding-top: 5.75rem; padding-bottom: 2.75rem; }
   .mobile-home main > section:first-child h1 { font-size: clamp(3.35rem, 17vw, 4.35rem); letter-spacing: -.08em; }
