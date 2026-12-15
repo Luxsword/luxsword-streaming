@@ -1,4 +1,4 @@
-import { Bell, Bot, Check, Settings2, Sparkles, X } from "lucide-react";
+import { Bell, Bot, Check, Settings, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useUserPreferences } from "@/contexts/UserPreferencesContext";
@@ -26,7 +26,7 @@ export default function PublicUserSettings() {
       {open && (
         <section className="public-settings-panel" aria-label="Paramètres utilisateur">
           <div className="public-settings-header">
-            <div className="flex items-center gap-3"><span className="public-settings-avatar"><Settings2 className="h-4 w-4" /></span><div><p className="public-ai-eyebrow">PERSONNALISATION</p><h2>Paramètres</h2></div></div>
+            <div className="flex items-center gap-3"><span className="public-settings-avatar"><Settings className="h-4 w-4" /></span><div><p className="public-ai-eyebrow">PERSONNALISATION</p><h2>Paramètres</h2></div></div>
             <button type="button" className="public-settings-close" onClick={() => setOpen(false)} aria-label="Fermer les paramètres"><X className="h-4 w-4" /></button>
           </div>
           <div className="public-settings-body">
@@ -38,7 +38,7 @@ export default function PublicUserSettings() {
         </section>
       )}
       <button type="button" className="public-settings-trigger" onClick={() => setOpen(current => !current)} aria-expanded={open} aria-label="Ouvrir les paramètres utilisateur">
-        {open ? <X className="h-5 w-5" /> : <Settings2 className="h-5 w-5" />}
+        {open ? <X className="h-5 w-5" /> : <Settings className="h-5 w-5" />}
       </button>
     </div>
   );
