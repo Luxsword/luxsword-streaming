@@ -208,7 +208,7 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   .public-site-header .public-header-actions { display: flex; height: 100%; align-items: center; align-self: center; gap: .35rem; }
   .public-site-header .public-header-actions > form { display: none; }
   .public-site-header .public-settings-in-header { align-self: center; }
-  .public-site-header .public-settings-in-header .public-settings-trigger { height: 2.75rem; width: 2.75rem; transform: translateY(0); }
+  .public-site-header .public-settings-in-header .public-settings-trigger { height: 2.75rem; width: 2.75rem; transform: translateY(1rem); }
   .mobile-home main > section:first-child .container { display: block; min-height: 0; padding-top: 5.75rem; padding-bottom: 2.75rem; }
   .mobile-home main > section:first-child h1 { font-size: clamp(3.35rem, 17vw, 4.35rem); letter-spacing: -.08em; }
   .mobile-home main > section:first-child p { max-width: 19rem; }
