@@ -2,7 +2,8 @@ import { FormEvent, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ArrowLeft, Search, Settings2 } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { publicNavigation } from "@shared/publicNavigation";
+import { localizedPublicNavigation } from "@shared/publicNavigation";
+import { useUserPreferences } from "@/contexts/UserPreferencesContext";
 import MobileTabsMenu from "@/components/MobileTabsMenu";
 import { SocialChannels } from "@/components/SocialChannels";
 import PublicAIAssistant from "@/components/PublicAIAssistant";
@@ -10,9 +11,12 @@ import PublicUserSettings from "@/components/PublicUserSettings";
 
 export default function PublicHeader() {
   const { user } = useAuth();
+  const { language } = useUserPreferences();
   const [location, setLocation] = useLocation();
   const [query, setQuery] = useState("");
   const currentPath = location.split("?")[0];
+  const navigation = localizedPublicNavigation(language);
+  const ui = language === "en" ? { search: "Search", searchSite: "Search the site", back: "Back", admin: "Administration" } : language === "es" ? { search: "Buscar", searchSite: "Buscar en el sitio", back: "Volver", admin: "Administración" } : { search: "Rechercher", searchSite: "Rechercher sur le site", back: "Retour", admin: "Administration" };
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const term = query.trim();
@@ -35,7 +39,7 @@ export default function PublicHeader() {
                   else setLocation("/");
                 }}
                 className="grid h-11 w-11 shrink-0 place-items-center border border-white/25 text-white sm:hidden"
-                aria-label="Retour"
+                aria-label={ui.back}
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
@@ -70,10 +74,10 @@ export default function PublicHeader() {
             >
               <Search className="mr-2 h-4 w-4 shrink-0 text-zinc-300" />
               <input
-                aria-label="Rechercher sur le site"
+                aria-label={ui.searchSite}
                 value={query}
                 onChange={event => setQuery(event.target.value)}
-                placeholder="Rechercher"
+                placeholder={ui.search}
                 className="min-w-0 flex-1 bg-transparent lbl text-white outline-none placeholder:text-zinc-400"
               />
               <button
@@ -81,7 +85,7 @@ export default function PublicHeader() {
                 aria-label="Lancer la recherche"
                 className="sr-only"
               >
-                Rechercher
+                {ui.search}
               </button>
             </form>
             <MobileTabsMenu embedded showAdmin={user?.isOwner === true} />
@@ -100,7 +104,7 @@ export default function PublicHeader() {
                 });
             }}
           >
-            {publicNavigation.map(item => (
+            {navigation.map(item => (
               <Link
                 key={item.id}
                 href={item.href}
@@ -118,10 +122,10 @@ export default function PublicHeader() {
             >
               <Search className="mr-2 h-5 w-5 text-zinc-200" />
               <input
-                aria-label="Rechercher sur le site"
+                aria-label={ui.searchSite}
                 value={query}
                 onChange={event => setQuery(event.target.value)}
-                placeholder="Rechercher"
+                placeholder={ui.search}
                 className="w-32 bg-transparent lbl text-white outline-none placeholder:text-zinc-300 xl:w-32"
               />
               <button
@@ -129,14 +133,14 @@ export default function PublicHeader() {
                 aria-label="Lancer la recherche"
                 className="sr-only"
               >
-                Rechercher
+                {ui.search}
               </button>
             </form>
             <PublicUserSettings inHeader />
             {user?.isOwner && (
               <Link
                 href="/admin"
-                aria-label="Administration"
+                aria-label={ui.admin}
                 className="inline-flex h-12 shrink-0 items-center justify-center border border-white/35 px-2 text-white transition hover:border-white focus-visible:outline focus-visible:outline-white"
               >
                 <Settings2 className="h-3.5 w-3.5" />
