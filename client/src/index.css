@@ -194,6 +194,10 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 .public-site-header form input::placeholder { color: rgb(212 212 216); }
 
 @media (max-width: 639px) {
+  .public-site-header .public-header-inner { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; min-height: 4.25rem; align-items: center; gap: .4rem; }
+  .public-site-header .public-header-brand { grid-column: 1; grid-row: 1; }
+  .public-site-header .public-header-compact-search { grid-column: 2; grid-row: 1; min-width: 0; padding-right: 2.75rem; }
+  .public-site-header .public-header-actions { grid-column: 3; grid-row: 1; min-width: 2.75rem; justify-content: center; }
   .mobile-home header .container { height: 4.25rem; padding-left: .75rem; padding-right: .75rem; }
   .mobile-home > header > .container > div:last-child { display: none; }
   .mobile-home header .container > div { gap: .5rem; }
