@@ -13,6 +13,9 @@ export type UserPreferences = {
   autoplay: boolean;
   confirmPackOpening: boolean;
   detailedCardInfo: boolean;
+  showCollectionProgress: boolean;
+  showPackCounter: boolean;
+  showReplayMetadata: boolean;
   compactLayout: boolean;
   highContrast: boolean;
   largeText: boolean;
@@ -36,6 +39,9 @@ export const defaults: UserPreferences = {
   autoplay: false,
   confirmPackOpening: false,
   detailedCardInfo: true,
+  showCollectionProgress: true,
+  showPackCounter: true,
+  showReplayMetadata: true,
   compactLayout: false,
   highContrast: false,
   largeText: false,

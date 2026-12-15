@@ -24,6 +24,7 @@ import {
 } from "@shared/replays";
 import { formatReplayDuration } from "@shared/replayDisplay";
 import ReplayMetadata from "@/components/ReplayMetadata";
+import { useUserPreferences } from "@/contexts/UserPreferencesContext";
 
 type ReplayCardData = {
   id: number;
@@ -94,6 +95,7 @@ function PublicPage({
 }
 
 function ReplayGrid({ replays }: { replays: ReplayCardData[] }) {
+  const { showReplayMetadata } = useUserPreferences();
   const playlistsQuery = trpc.playlists.listPublished.useQuery();
   return replays.length ? (
     <div className="mt-9 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
@@ -140,7 +142,7 @@ function ReplayGrid({ replays }: { replays: ReplayCardData[] }) {
                 </span>
               </p>
             </article>
-          </Link><ReplayMetadata game={replay.game} playlists={(playlistsQuery.data ?? []).filter(playlist => playlist.replayIds.includes(replay.id))} /></div>
+          </Link>{showReplayMetadata && <ReplayMetadata game={replay.game} playlists={(playlistsQuery.data ?? []).filter(playlist => playlist.replayIds.includes(replay.id))} />}</div>
         );
       })}
     </div>

@@ -321,7 +321,7 @@ function playRevealSound(result: Result, enabled = true) {
 }
 
 export default function CollectionPage() {
-  const { packSoundsEnabled, cardDisplayMode, confirmPackOpening, setPreference } = useUserPreferences();
+  const { packSoundsEnabled, cardDisplayMode, confirmPackOpening, showCollectionProgress, showPackCounter, setPreference } = useUserPreferences();
   const configQuery = trpc.collection.getConfig.useQuery();
   const twitchStatus = trpc.twitch.userStatus.useQuery();
   const twitchUserId = twitchStatus.data?.twitchUserId ?? null;
@@ -715,7 +715,7 @@ export default function CollectionPage() {
                   Changer de compte Twitch
                 </a>
               </div>
-              <section className="collection-overview" aria-label="Aperçu de ta collection">
+              {showCollectionProgress && <section className="collection-overview" aria-label="Aperçu de ta collection">
                 <div className="collection-overview-main">
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
@@ -736,7 +736,7 @@ export default function CollectionPage() {
                     <p className="collection-cycle-note">Renouvellement à 20 h</p>
                   </div>
                 </div>
-              </section>
+              </section>}
               {pendingReward && (
                 <div className="collection-reward-notice mt-7 flex items-start gap-4 border border-amber-200/50 bg-amber-950/35 p-4 shadow-[0_0_35px_rgba(251,191,36,.16)]">
                   <div className="grid h-10 w-10 shrink-0 place-items-center border border-amber-200/50 bg-amber-200 text-black">
@@ -841,13 +841,13 @@ export default function CollectionPage() {
                         ? "Carte récompense garantie · sans utiliser un pack quotidien"
                         : `${emptyRate}% de chance que le pack soit vide · doublons autorisés`}
                     </p>
-                    <p
+                    {showPackCounter && <p
                       aria-live="polite"
                       className={`collection-pack-count mt-3 border border-white/15 bg-black/60 px-3 py-2 text-center font-mono text-[11px] font-bold uppercase tracking-[.12em] ${packsRemaining === 0 ? "text-red-300" : "text-fuchsia-100"}`}
                     >
                       {packsRemaining} pack{packsRemaining > 1 ? "s" : ""} restant{packsRemaining > 1 ? "s" : ""}
                       <span className="ml-2 font-normal text-zinc-400">/ 35 · nouveau cycle à 20 h</span>
-                    </p>
+                    </p>}
                   </div>
                 </aside>
                 <section className="collection-cards-panel min-w-0">
@@ -969,7 +969,7 @@ export default function CollectionPage() {
           className="collection-mobile-pack fixed inset-x-4 bottom-4 z-40 flex min-h-14 items-center justify-center gap-3 border border-fuchsia-200/60 bg-fuchsia-300 px-5 font-mono text-[11px] font-bold uppercase tracking-[.14em] text-black shadow-[0_0_28px_rgba(232,121,249,.32)] transition active:scale-[.98] disabled:opacity-50 md:hidden"
         >
           <PackageOpen className="h-4 w-4" />
-          {pendingReward ? "Ouvrir la récompense" : `Ouvrir un pack · ${packsRemaining} restant${packsRemaining > 1 ? "s" : ""}`}
+          {pendingReward ? "Ouvrir la récompense" : showPackCounter ? `Ouvrir un pack · ${packsRemaining} restant${packsRemaining > 1 ? "s" : ""}` : "Ouvrir un pack"}
         </button>
       )}
       {selectedCard && (
