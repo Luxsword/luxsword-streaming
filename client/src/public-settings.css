@@ -36,5 +36,9 @@
 .public-settings-switch.is-on { background: #7c3aed; }
 .public-settings-switch.is-on > span { transform: translateX(.52rem); background: #fff; }
 .user-reduced-motion *, .user-reduced-motion *::before, .user-reduced-motion *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+.user-high-contrast .text-zinc-400, .user-high-contrast .text-zinc-500, .user-high-contrast .text-zinc-600 { color: rgb(244 244 245) !important; }
+.user-high-contrast button, .user-high-contrast a, .user-high-contrast input, .user-high-contrast select { outline-offset: 3px; }
+.user-compact-layout .public-site-header, .user-compact-layout main { --compact-gap: .75rem; }
+.user-compact-layout .public-site-header { min-height: 3.5rem; }
 @media (max-width: 520px) { .public-settings { left: .65rem; bottom: max(.65rem, env(safe-area-inset-bottom)); } .public-settings-panel { width: min(390px, calc(100vw - 1.3rem)); } }
 @media (prefers-reduced-motion: reduce) { .public-settings-trigger, .public-settings-switch, .public-settings-switch > span { transition: none; } .public-settings-trigger:hover { transform: none; } }

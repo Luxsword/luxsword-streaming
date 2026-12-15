@@ -11,6 +11,11 @@ export type UserPreferences = {
   packSoundsEnabled: boolean;
   dataSaver: boolean;
   autoplay: boolean;
+  confirmPackOpening: boolean;
+  detailedCardInfo: boolean;
+  compactLayout: boolean;
+  highContrast: boolean;
+  rememberAdvancedTab: boolean;
   cardDisplayMode: CardDisplayMode;
   language: Language;
   notifications: NotificationPreferences;
@@ -28,6 +33,11 @@ export const defaults: UserPreferences = {
   packSoundsEnabled: true,
   dataSaver: false,
   autoplay: false,
+  confirmPackOpening: false,
+  detailedCardInfo: true,
+  compactLayout: false,
+  highContrast: false,
+  rememberAdvancedTab: true,
   cardDisplayMode: "authentic",
   language: "fr",
   notifications: { live: true, replays: true, packs: true, rewards: true },
@@ -54,6 +64,8 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
   const [preferences, setPreferences] = useState<UserPreferences>(readPreferences);
   useEffect(() => {
     document.documentElement.classList.toggle("user-reduced-motion", preferences.reducedMotion);
+    document.documentElement.classList.toggle("user-high-contrast", preferences.highContrast);
+    document.documentElement.classList.toggle("user-compact-layout", preferences.compactLayout);
     document.documentElement.lang = preferences.language;
     try { window.localStorage.setItem(storageKey, JSON.stringify(preferences)); } catch { /* stockage facultatif */ }
   }, [preferences]);

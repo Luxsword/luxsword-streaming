@@ -321,7 +321,7 @@ function playRevealSound(result: Result, enabled = true) {
 }
 
 export default function CollectionPage() {
-  const { packSoundsEnabled, cardDisplayMode, setPreference } = useUserPreferences();
+  const { packSoundsEnabled, cardDisplayMode, confirmPackOpening, setPreference } = useUserPreferences();
   const configQuery = trpc.collection.getConfig.useQuery();
   const twitchStatus = trpc.twitch.userStatus.useQuery();
   const twitchUserId = twitchStatus.data?.twitchUserId ?? null;
@@ -582,6 +582,7 @@ export default function CollectionPage() {
   if (twitchStatus.data?.connected !== true || twitchStatus.isError)
     return <TwitchCollectionGate />;
   const openPack = async () => {
+    if (confirmPackOpening && !window.confirm("Ouvrir un pack maintenant ?")) return;
     playMobilePackOpeningAudio(packSoundsEnabled);
     if (
       opening ||
