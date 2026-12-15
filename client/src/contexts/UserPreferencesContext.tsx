@@ -1,21 +1,36 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 const storageKey = "luxsword:user-preferences";
-
-type UserPreferences = {
+export type Language = "fr" | "en" | "es";
+export type CardDisplayMode = "authentic" | "rank";
+export type NotificationPreferences = { live: boolean; replays: boolean; packs: boolean; rewards: boolean };
+export type UserPreferences = {
   aiEnabled: boolean;
   siteNotificationsEnabled: boolean;
   reducedMotion: boolean;
+  packSoundsEnabled: boolean;
+  dataSaver: boolean;
+  autoplay: boolean;
+  cardDisplayMode: CardDisplayMode;
+  language: Language;
+  notifications: NotificationPreferences;
 };
 
 type UserPreferencesContextValue = UserPreferences & {
   setPreference: <K extends keyof UserPreferences>(key: K, value: UserPreferences[K]) => void;
+  resetPreferences: () => void;
 };
 
-const defaults: UserPreferences = {
+export const defaults: UserPreferences = {
   aiEnabled: true,
   siteNotificationsEnabled: true,
   reducedMotion: false,
+  packSoundsEnabled: true,
+  dataSaver: false,
+  autoplay: false,
+  cardDisplayMode: "authentic",
+  language: "fr",
+  notifications: { live: true, replays: true, packs: true, rewards: true },
 };
 
 const UserPreferencesContext = createContext<UserPreferencesContextValue | null>(null);
@@ -24,40 +39,34 @@ function readPreferences(): UserPreferences {
   if (typeof window === "undefined") return defaults;
   try {
     const parsed = JSON.parse(window.localStorage.getItem(storageKey) ?? "null") as Partial<UserPreferences> | null;
+    const notifications = parsed?.notifications as Partial<NotificationPreferences> | undefined;
     return {
-      aiEnabled: parsed?.aiEnabled !== false,
-      siteNotificationsEnabled: parsed?.siteNotificationsEnabled !== false,
-      reducedMotion: parsed?.reducedMotion === true,
+      ...defaults,
+      ...parsed,
+      language: parsed?.language === "en" || parsed?.language === "es" ? parsed.language : "fr",
+      cardDisplayMode: parsed?.cardDisplayMode === "rank" ? "rank" : "authentic",
+      notifications: { ...defaults.notifications, ...notifications },
     };
-  } catch {
-    return defaults;
-  }
+  } catch { return defaults; }
 }
 
 export function UserPreferencesProvider({ children }: { children: ReactNode }) {
   const [preferences, setPreferences] = useState<UserPreferences>(readPreferences);
-
   useEffect(() => {
-    const applyMotionPreference = () => {
-      document.documentElement.classList.toggle("user-reduced-motion", preferences.reducedMotion);
-    };
-    applyMotionPreference();
-    try { window.localStorage.setItem(storageKey, JSON.stringify(preferences)); } catch { /* Le site reste utilisable sans stockage. */ }
+    document.documentElement.classList.toggle("user-reduced-motion", preferences.reducedMotion);
+    document.documentElement.lang = preferences.language;
+    try { window.localStorage.setItem(storageKey, JSON.stringify(preferences)); } catch { /* stockage facultatif */ }
   }, [preferences]);
-
   useEffect(() => {
     const onPreferencesChanged = () => setPreferences(readPreferences());
     window.addEventListener("storage", onPreferencesChanged);
     return () => window.removeEventListener("storage", onPreferencesChanged);
   }, []);
-
   const value = useMemo<UserPreferencesContextValue>(() => ({
     ...preferences,
-    setPreference: (key, value) => {
-      setPreferences(current => ({ ...current, [key]: value }));
-    },
+    setPreference: (key, value) => setPreferences(current => ({ ...current, [key]: value })),
+    resetPreferences: () => setPreferences(defaults),
   }), [preferences]);
-
   return <UserPreferencesContext.Provider value={value}>{children}</UserPreferencesContext.Provider>;
 }
 

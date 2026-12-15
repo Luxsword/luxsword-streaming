@@ -27,6 +27,7 @@ import LoadingLogo from "@/components/LoadingLogo";
 import MissingCardRecommendations from "@/components/MissingCardRecommendations";
 import TomeMilestones from "@/components/TomeMilestones";
 import { collectionSummary } from "@shared/collectionInsights";
+import { useUserPreferences } from "@/contexts/UserPreferencesContext";
 import packTemplateHtml from "./Ouverture_du_pack_LX.html?raw";
 import { packCardRenderingStyles } from "@/lib/packCardRendering";
 import {
@@ -91,7 +92,8 @@ const cardRegistryKey = "luxsword:collection:card-registry";
 const dailyPackLimit = 35;
 const packResetHour = 20;
 
-function playMobilePackOpeningAudio() {
+function playMobilePackOpeningAudio(enabled = true) {
+  if (!enabled) return;
   if (typeof window === "undefined" || !window.matchMedia("(max-width: 768px)").matches) return;
   try {
     const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -283,7 +285,8 @@ function roll(
   const card = options[Math.floor(Math.random() * options.length)];
   return { result: card.rank, card };
 }
-function playRevealSound(result: Result) {
+function playRevealSound(result: Result, enabled = true) {
+  if (!enabled) return;
   if (typeof window === "undefined" || !window.AudioContext) return;
   try {
     const context = new window.AudioContext();
@@ -318,6 +321,7 @@ function playRevealSound(result: Result) {
 }
 
 export default function CollectionPage() {
+  const { packSoundsEnabled, cardDisplayMode, setPreference } = useUserPreferences();
   const configQuery = trpc.collection.getConfig.useQuery();
   const twitchStatus = trpc.twitch.userStatus.useQuery();
   const twitchUserId = twitchStatus.data?.twitchUserId ?? null;
@@ -578,7 +582,7 @@ export default function CollectionPage() {
   if (twitchStatus.data?.connected !== true || twitchStatus.isError)
     return <TwitchCollectionGate />;
   const openPack = async () => {
-    playMobilePackOpeningAudio();
+    playMobilePackOpeningAudio(packSoundsEnabled);
     if (
       opening ||
       openingRequest.current ||
@@ -986,12 +990,12 @@ export default function CollectionPage() {
           cards={wonCards}
           nothingItem={nothingItem}
           onReveal={() => {
-            playRevealSound(result);
+            playRevealSound(result, packSoundsEnabled);
             setStage("charge");
             window.setTimeout(() => setStage("burst"), 1050);
           }}
           onSkip={() => {
-            playRevealSound(result);
+            playRevealSound(result, packSoundsEnabled);
             setStage("burst");
           }}
           onCollection={() => setOpening(false)}
@@ -1126,7 +1130,8 @@ export function CollectionAlbum({
   onClose: () => void;
   onOpenCard: (card: DisplayCard) => void;
 }) {
-  const [displayMode, setDisplayMode] = useState<CardDisplayMode>("authentic");
+  const { cardDisplayMode, setPreference } = useUserPreferences();
+  const [displayMode, setDisplayMode] = useState<CardDisplayMode>(cardDisplayMode);
   const [filters, setFilters] = useState<CollectionFilters>({ status: "all", rank: "all", search: "" });
   const [tomeId, setTomeId] = useState(config.tomes[0]?.id ?? "");
   const tome = config.tomes.find(item => item.id === tomeId) ?? config.tomes[0];
@@ -1153,14 +1158,7 @@ export function CollectionAlbum({
   const rewardCount = reward ? Number(inventory[reward.id] ?? 0) : 0;
   const rewardCard = reward && rewardCount > 0 ? reward : null;
 
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("luxsword:collection:card-display-mode");
-      if (saved === "authentic" || saved === "rank") setDisplayMode(saved);
-    } catch {
-      /* Le choix visuel reste disponible même si le stockage est bloqué. */
-    }
-  }, []);
+  useEffect(() => setDisplayMode(cardDisplayMode), [cardDisplayMode]);
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -1171,11 +1169,7 @@ export function CollectionAlbum({
 
   const selectDisplayMode = (mode: CardDisplayMode) => {
     setDisplayMode(mode);
-    try {
-      window.localStorage.setItem("luxsword:collection:card-display-mode", mode);
-    } catch {
-      /* Le choix visuel reste valable pour la session courante. */
-    }
+    setPreference("cardDisplayMode", mode);
   };
 
   return (
