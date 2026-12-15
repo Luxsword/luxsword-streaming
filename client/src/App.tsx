@@ -29,6 +29,7 @@ const CollectionPage = lazy(() => import("./pages/Collection"));
 const CollectionProfile = lazy(() => import("./pages/CollectionProfile"));
 const Replays = lazy(() => import("./pages/Replays"));
 const Watch = lazy(() => import("./pages/Watch"));
+const AdvancedSettingsPage = lazy(() => import("./pages/AdvancedSettingsPage"));
 
 function LoadingRoute() {
   return <LoadingLogo label="Chargement de la page…" fullScreen />;
@@ -47,6 +48,7 @@ function Router() {
         <Route path={"/collection/profil"} component={CollectionProfile} />
         <Route path={"/mes-chaines"} component={ChannelsPage} />
         <Route path={"/communaute"} component={CommunityPage} />
+        <Route path={"/parametres-avances"} component={AdvancedSettingsPage} />
         <Route path={"/recherche"} component={SearchPage} />
         <Route path={"/watch/:slug"} component={Watch} />
         <Route path={"/playlist/:slug"} component={Playlist} />
