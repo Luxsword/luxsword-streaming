@@ -195,6 +195,8 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
 
 @media (max-width: 639px) {
   .public-site-header .public-header-inner { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; min-height: 4.25rem; align-items: center; gap: .4rem; }
+  .public-site-header { position: sticky; top: 0; z-index: 80; }
+  .public-site-header .public-header-inner { position: relative; }
   .public-site-header .public-header-brand { grid-column: 1; grid-row: 1; }
   .public-site-header .public-header-compact-search { grid-column: 2; grid-row: 1; min-width: 0; padding-right: 2.75rem; }
   .public-site-header .public-header-actions { grid-column: 3; grid-row: 1; min-width: 2.75rem; justify-content: center; }
@@ -207,8 +209,8 @@ header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
   .mobile-home header a[href="/admin"] { font-size: 0; }
   .public-site-header .public-header-actions { display: flex; height: 100%; align-items: center; align-self: center; gap: .35rem; }
   .public-site-header .public-header-actions > form { display: none; }
-  .public-site-header .public-settings-in-header { align-self: center; }
-  .public-site-header .public-settings-in-header .public-settings-trigger { height: 2.75rem; width: 2.75rem; transform: translateY(.5rem); }
+  .public-site-header .public-settings-in-header { position: absolute; top: 50%; right: .75rem; align-self: auto; transform: translateY(-50%); }
+  .public-site-header .public-settings-in-header .public-settings-trigger { height: 2.75rem; width: 2.75rem; transform: none; }
   .mobile-home main > section:first-child .container { display: block; min-height: 0; padding-top: 5.75rem; padding-bottom: 2.75rem; }
   .mobile-home main > section:first-child h1 { font-size: clamp(3.35rem, 17vw, 4.35rem); letter-spacing: -.08em; }
   .mobile-home main > section:first-child p { max-width: 19rem; }
