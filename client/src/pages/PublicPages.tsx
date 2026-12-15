@@ -426,7 +426,7 @@ export function ChannelsPage() {
   return (
     <PublicPage
       eyebrow="Communauté"
-      title="Mes chaînes"
+      title="Réseaux sociaux"
       description="Retrouve Luxsword sur les plateformes officielles. Choisis ta plateforme et rejoins la communauté."
     >
       <section
@@ -604,7 +604,7 @@ export function SearchPage() {
           </SearchGroup>
         ) : null}
         {results.channels.length ? (
-          <SearchGroup label="Mes chaînes">
+          <SearchGroup label="Réseaux sociaux">
             <div className="mt-4">
               <SocialChannels variant="compact" channels={results.channels} />
             </div>

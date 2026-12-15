@@ -7,7 +7,7 @@
     { "path": "/playlists", "title": "Playlists" },
     { "path": "/collection", "title": "Collection" },
     { "path": "/collection/profil", "title": "Profil Collection" },
-    { "path": "/mes-chaines", "title": "Mes chaînes" },
+    { "path": "/mes-chaines", "title": "Réseaux sociaux" },
     { "path": "/communaute", "title": "Communauté" },
     { "path": "/recherche", "title": "Recherche" },
     { "path": "/watch/:slug", "title": "Rediffusion" },
