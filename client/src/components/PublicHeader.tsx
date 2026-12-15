@@ -132,6 +132,7 @@ export default function PublicHeader() {
                 Rechercher
               </button>
             </form>
+            <PublicUserSettings inHeader />
             {user?.isOwner && (
               <Link
                 href="/admin"
@@ -145,7 +146,6 @@ export default function PublicHeader() {
         </div>
       </header>
       <SocialChannels variant="rail" />
-      <PublicUserSettings />
       <PublicAIAssistant />
     </>
   );

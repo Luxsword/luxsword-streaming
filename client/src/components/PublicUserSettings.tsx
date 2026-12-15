@@ -13,12 +13,12 @@ const copy = {
   es: { title: "Ajustes", intro: "Estos ajustes se guardan solo en este dispositivo.", ai: "Asistente IA", aiDesc: "Mostrar el botón de ayuda Luxsword.", notify: "Notificaciones del sitio", sounds: "Sonidos de los packs", data: "Ahorro de datos", auto: "Reproducción automática", cards: "Mostrar cartas", motion: "Reducir animaciones", reset: "Restablecer ajustes", language: "Idioma", live: "Directos de Twitch", replays: "Nuevas repeticiones", packs: "Renovación de packs", rewards: "Recompensas", close: "Cerrar ajustes" },
 } as const;
 
-export default function PublicUserSettings() {
+export default function PublicUserSettings({ inHeader = false }: { inHeader?: boolean }) {
   const [open, setOpen] = useState(false);
   const p = useUserPreferences();
   const t = copy[p.language];
   const setNotification = (key: keyof typeof p.notifications, value: boolean) => p.setPreference("notifications", { ...p.notifications, [key]: value });
-  return <div className="public-settings" aria-live="polite">
+  return <div className={`public-settings ${inHeader ? "public-settings-in-header" : ""}`} aria-live="polite">
     {open && <section className="public-settings-panel" aria-label={t.title}>
       <div className="public-settings-header"><div className="flex items-center gap-3"><span className="public-settings-avatar"><Settings className="h-4 w-4" /></span><div><p className="public-ai-eyebrow">PERSONNALISATION</p><h2>{t.title}</h2></div></div><button type="button" className="public-settings-close" onClick={() => setOpen(false)} aria-label={t.close}><X className="h-4 w-4" /></button></div>
       <div className="public-settings-body">

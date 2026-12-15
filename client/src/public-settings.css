@@ -3,6 +3,9 @@
 .public-settings > * { pointer-events: auto; }
 .public-settings-trigger { display: grid; height: 3rem; width: 3rem; place-items: center; border: 1px solid rgb(255 255 255 / .28); border-radius: 999px; background: #17171c; color: #fff; box-shadow: 0 12px 32px rgb(0 0 0 / .45); transition: transform .2s ease, background .2s ease, border-color .2s ease; }
 .public-settings-trigger:hover, .public-settings-trigger:focus-visible { transform: translateY(-2px); border-color: rgb(196 181 253 / .7); background: #27212f; }
+.public-settings-in-header { position: relative; left: auto; bottom: auto; z-index: 60; display: flex; align-items: center; gap: 0; }
+.public-settings-in-header .public-settings-trigger { height: 3rem; width: 3rem; border-radius: .7rem; }
+.public-settings-in-header .public-settings-panel { position: absolute; top: calc(100% + .7rem); right: 0; }
 .public-settings-panel { width: min(390px, calc(100vw - 2rem)); overflow: hidden; border: 1px solid rgb(255 255 255 / .16); border-radius: 1rem; background: #0d0d10; color: #fff; box-shadow: 0 22px 70px rgb(0 0 0 / .65); }
 .public-settings-header { display: flex; min-height: 4.25rem; align-items: center; justify-content: space-between; border-bottom: 1px solid rgb(255 255 255 / .1); background: linear-gradient(135deg, rgb(124 58 237 / .22), transparent); padding: .75rem 1rem; }
 .public-settings-header h2 { margin: 0; font: 700 .86rem/1.2 "Unbounded", sans-serif; letter-spacing: -.02em; }
