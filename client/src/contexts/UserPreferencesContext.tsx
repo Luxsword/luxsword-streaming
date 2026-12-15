@@ -15,6 +15,7 @@ export type UserPreferences = {
   detailedCardInfo: boolean;
   compactLayout: boolean;
   highContrast: boolean;
+  largeText: boolean;
   rememberAdvancedTab: boolean;
   cardDisplayMode: CardDisplayMode;
   language: Language;
@@ -37,6 +38,7 @@ export const defaults: UserPreferences = {
   detailedCardInfo: true,
   compactLayout: false,
   highContrast: false,
+  largeText: false,
   rememberAdvancedTab: true,
   cardDisplayMode: "authentic",
   language: "fr",
@@ -66,6 +68,7 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle("user-reduced-motion", preferences.reducedMotion);
     document.documentElement.classList.toggle("user-high-contrast", preferences.highContrast);
     document.documentElement.classList.toggle("user-compact-layout", preferences.compactLayout);
+    document.documentElement.classList.toggle("user-large-text", preferences.largeText);
     document.documentElement.lang = preferences.language;
     try { window.localStorage.setItem(storageKey, JSON.stringify(preferences)); } catch { /* stockage facultatif */ }
   }, [preferences]);
