@@ -22,6 +22,12 @@
 .advanced-setting-options { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
 .advanced-setting-options button { border: 1px solid rgba(255,255,255,.3); border-radius: .25rem; background: rgba(255,255,255,.06); padding: .6rem .85rem; color: #fff; font-size: .75rem; font-weight: 700; }
 .advanced-setting-options button.is-selected, .advanced-setting-options button:hover, .advanced-setting-options button:focus-visible { background: #fff; color: #09090b; border-color: #fff; }
+.advanced-setting-select { width: 100%; margin-top: .75rem; border: 1px solid rgba(255,255,255,.3); background: #09090b; padding: .7rem .75rem; color: #fff; font: 600 .78rem/1.2 "Manrope", sans-serif; }
+.advanced-settings-time-range { display: flex; flex-wrap: wrap; gap: .75rem; border-top: 1px solid rgba(255,255,255,.16); padding: .8rem .6rem; color: rgba(255,255,255,.72); font-size: .75rem; font-weight: 700; }
+.advanced-settings-time-range label { display: grid; gap: .3rem; }
+.advanced-settings-time-range input { min-height: 2.5rem; border: 1px solid rgba(255,255,255,.3); background: #09090b; padding: .45rem .6rem; color: #fff; }
+.advanced-settings-range { width: 100%; margin-top: 1rem; accent-color: #fff; }
+.advanced-settings-danger { margin-left: .6rem; border-color: rgba(248,113,113,.6); color: #fecaca; }
 .advanced-settings-reset { display: inline-flex; min-height: 2.8rem; align-items: center; gap: .55rem; margin-top: 1.5rem; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.06); padding: .65rem .9rem; color: #fff; font-size: .74rem; font-weight: 800; }
 .advanced-settings-reset:hover, .advanced-settings-reset:focus-visible { background: #fff; color: #09090b; }
 .advanced-settings-general-copy { max-width: 42rem; border-top: 1px solid rgba(255,255,255,.16); padding: 1rem .6rem; color: rgba(255,255,255,.72); font-size: .85rem; line-height: 1.6; }

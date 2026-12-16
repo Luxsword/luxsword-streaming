@@ -14,8 +14,36 @@ function packCycleKey(now = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-function notify(title: string, body: string) {
+function isInDoNotDisturb(start: string, end: string, now = new Date()) {
+  const current = now.getHours() * 60 + now.getMinutes();
+  const [startHour, startMinute] = start.split(":").map(Number);
+  const [endHour, endMinute] = end.split(":").map(Number);
+  const from = (startHour || 0) * 60 + (startMinute || 0);
+  const to = (endHour || 0) * 60 + (endMinute || 0);
+  return from === to ? false : from < to ? current >= from && current < to : current >= from || current < to;
+}
+
+function playNotificationSound() {
+  try {
+    const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextClass) return;
+    const context = new AudioContextClass();
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.frequency.value = 660;
+    gain.gain.setValueAtTime(0.0001, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.04, context.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.18);
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start();
+    oscillator.stop(context.currentTime + 0.2);
+    window.setTimeout(() => void context.close(), 300);
+  } catch { /* Le son est facultatif et peut être bloqué par le navigateur. */ }
+}
+
+function notify(title: string, body: string, sound: boolean) {
   toast(title, { description: body });
+  if (sound) playNotificationSound();
   if (typeof Notification !== "undefined" && Notification.permission === "granted") {
     try { new Notification(title, { body, icon: "/manus-storage/lx-official-transparent_61ce594e.webp" }); }
     catch { /* The site toast still works when native notifications are unsupported. */ }
@@ -23,7 +51,7 @@ function notify(title: string, body: string) {
 }
 
 export default function SiteNotifications() {
-  const { siteNotificationsEnabled } = useUserPreferences();
+  const { siteNotificationsEnabled, notifications, notificationSounds, doNotDisturb, doNotDisturbStart, doNotDisturbEnd } = useUserPreferences();
   const replaysQuery = trpc.replays.listPublished.useQuery(undefined, { refetchInterval: 60_000 });
   const firstRun = useRef(true);
   const liveQuery = useTwitchLive();
@@ -41,7 +69,7 @@ export default function SiteNotifications() {
       isNew = seen.isNew;
     } catch { /* In-memory deduplication remains available without storage. */ }
     if (!isNew) return;
-    if (!siteNotificationsEnabled) return;
+    if (!siteNotificationsEnabled || !notifications.live || (doNotDisturb && isInDoNotDisturb(doNotDisturbStart, doNotDisturbEnd))) return;
     toast("Luxsword est en live sur Twitch", {
       description: stream.title,
       action: { label: "Voir le live", onClick: () => { window.open(stream.url, "_blank", "noopener,noreferrer"); } },
@@ -56,7 +84,7 @@ export default function SiteNotifications() {
         notification.onclick = () => { window.open(stream.url, "_blank", "noopener,noreferrer"); notification.close(); };
       } catch { /* Some mobile browsers only support service-worker notifications. */ }
     }
-  }, [liveQuery.data, siteNotificationsEnabled]);
+  }, [doNotDisturb, doNotDisturbEnd, doNotDisturbStart, liveQuery.data, notificationSounds, notifications.live, siteNotificationsEnabled]);
 
   useEffect(() => {
     const replays = replaysQuery.data ?? [];
@@ -64,30 +92,30 @@ export default function SiteNotifications() {
     const latest = replays.slice(0, 5).map(item => item.id).join(",");
     const previous = window.localStorage.getItem(replaySnapshotKey);
     window.localStorage.setItem(replaySnapshotKey, latest);
-    if (siteNotificationsEnabled && !firstRun.current && previous && latest !== previous) {
+    if (siteNotificationsEnabled && notifications.replays && !firstRun.current && previous && latest !== previous && !(doNotDisturb && isInDoNotDisturb(doNotDisturbStart, doNotDisturbEnd))) {
       const newest = replays[0];
-      if (newest) notify("Nouvelle rediffusion publiée", newest.title);
+      if (newest) notify("Nouvelle rediffusion publiée", newest.title, notificationSounds);
     }
     firstRun.current = false;
-  }, [replaysQuery.data, siteNotificationsEnabled]);
+  }, [doNotDisturb, doNotDisturbEnd, doNotDisturbStart, notificationSounds, notifications.replays, replaysQuery.data, siteNotificationsEnabled]);
 
   useEffect(() => {
     const current = packCycleKey();
     const previous = window.localStorage.getItem(cycleSnapshotKey);
     window.localStorage.setItem(cycleSnapshotKey, current);
-    if (siteNotificationsEnabled && previous && previous !== current) {
-      notify("Packs renouvelés", "Tes 50 ouvertures quotidiennes sont disponibles pour le nouveau cycle.");
+    if (siteNotificationsEnabled && notifications.packs && previous && previous !== current && !(doNotDisturb && isInDoNotDisturb(doNotDisturbStart, doNotDisturbEnd))) {
+      notify("Packs renouvelés", "Tes 50 ouvertures quotidiennes sont disponibles pour le nouveau cycle.", notificationSounds);
     }
     const timer = window.setInterval(() => {
       const next = packCycleKey();
       const saved = window.localStorage.getItem(cycleSnapshotKey);
       if (saved !== next) {
         window.localStorage.setItem(cycleSnapshotKey, next);
-        if (siteNotificationsEnabled) notify("Packs renouvelés", "Tes 50 ouvertures quotidiennes sont disponibles.");
+        if (siteNotificationsEnabled && notifications.packs && !(doNotDisturb && isInDoNotDisturb(doNotDisturbStart, doNotDisturbEnd))) notify("Packs renouvelés", "Tes 50 ouvertures quotidiennes sont disponibles.", notificationSounds);
       }
     }, 60_000);
     return () => window.clearInterval(timer);
-  }, [siteNotificationsEnabled]);
+  }, [doNotDisturb, doNotDisturbEnd, doNotDisturbStart, notificationSounds, notifications.packs, siteNotificationsEnabled]);
 
   return null;
 }

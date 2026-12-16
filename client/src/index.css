@@ -85,6 +85,9 @@ button, input, textarea, select { font-family: inherit; }
 .grid-fade { background-image: linear-gradient(to right, rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.06) 1px, transparent 1px); background-size: 56px 56px; mask-image: linear-gradient(to bottom, black, transparent 88%); }
 header img[alt="Photo de profil de Luxsword_"] { width: 2.7rem; height: 2.7rem; box-shadow: 0 0 0 2px oklch(.095 0 0), 0 0 0 3px oklch(1 0 0 / 45%); }
 header img[alt="Logo Luxsword_ Streaming"] { filter: contrast(1.15); }
+.user-strong-focus :where(a, button, input, select, textarea):focus-visible { outline: 3px solid #fff !important; outline-offset: 3px !important; }
+.user-disable-hover :where(.group:hover, button:hover, a:hover) { transform: none !important; transition: none !important; }
+html { font-size: calc(100% * var(--user-font-scale, 1)); }
 @media (min-width: 640px) { header img[alt="Photo de profil de Luxsword_"] { width: 3.2rem; height: 3.2rem; } }
 @media (prefers-reduced-motion: no-preference) { a, button { transition-timing-function: cubic-bezier(.23, 1, .32, 1); } }
 

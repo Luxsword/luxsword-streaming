@@ -321,7 +321,7 @@ function playRevealSound(result: Result, enabled = true) {
 }
 
 export default function CollectionPage() {
-  const { packSoundsEnabled, cardDisplayMode, confirmPackOpening, showCollectionProgress, showPackCounter, setPreference } = useUserPreferences();
+  const { packSoundsEnabled, cardDisplayMode, confirmPackOpening, showCollectionProgress, showPackCounter, showDuplicates, showCollectionStats, setPreference } = useUserPreferences();
   const configQuery = trpc.collection.getConfig.useQuery();
   const twitchStatus = trpc.twitch.userStatus.useQuery();
   const twitchUserId = twitchStatus.data?.twitchUserId ?? null;
@@ -938,7 +938,7 @@ export default function CollectionPage() {
                   </p>
                 </div>
               </section>
-              <section className="collection-stats mt-8 grid gap-4 sm:grid-cols-3">
+              {showCollectionStats && <section className="collection-stats mt-8 grid gap-4 sm:grid-cols-3">
                 <Stat
                   icon={<Trophy />}
                   label="Rang maximum"
@@ -949,12 +949,12 @@ export default function CollectionPage() {
                   label="Cartes obtenues"
                   value={String(totalCards)}
                 />
-                <Stat
+                {showDuplicates && <Stat
                   icon={<Crown />}
                   label="Doublons"
                   value={String(summary.duplicates)}
-                />
-              </section>
+                />}
+              </section>}
               {inventoryReady && <MissingCardRecommendations cards={config.cards} drops={config.drops} packs={config.packs} inventory={inventory} />}
             </div>
           </main>
@@ -1390,7 +1390,7 @@ export function ImageSlot({
             <Lock className="h-5 w-5 text-violet-100 sm:h-6 sm:w-6" />
           </div>
           <p className="mt-3 font-mono text-[9px] font-bold uppercase leading-4 tracking-[.08em] text-white sm:mt-4 sm:text-[10px] sm:tracking-[.1em]">
-            À débloquer
+            Carte à débloquer
           </p>
           <p className="mt-2 line-clamp-2 break-words text-xs font-semibold leading-4 text-zinc-200 sm:text-sm" title={card.name}>
             {card.name}

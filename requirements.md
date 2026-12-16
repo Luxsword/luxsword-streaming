@@ -20,6 +20,10 @@ Conserver les favoris et la liste « À regarder plus tard », les tris existant
 
 Le domaine officiel reste https://luxsword-streaming.com. Ne pas modifier les redirections, les réglages SEO, les données de collection ni les accès administrateur pour cette évolution.
 
+## Préférences avancées locales
+
+Les réglages avancés restent stockés uniquement dans le navigateur de l’appareil. Ils peuvent contrôler la reprise de lecture, la qualité vidéo préférée, le passage à la rediffusion suivante, la lecture automatique mobile, la taille de grille, les métadonnées et statistiques visibles, les miniatures, les sons et horaires de notifications, la page de démarrage, la mémorisation des filtres et les options d’accessibilité. Les actions d’effacement local ne suppriment jamais l’inventaire Twitch, les cartes authentiques, les collections ni les données de production.
+
 ## Présentation publique fusionnée
 
 Retenir de l’archive améliorée les libellés plus lisibles, les durées plus visibles sur les miniatures, les textes simplifiés. L’accueil ne comporte plus le libellé « Le stream continue ici » ni les deux boutons « Voir les rediffusions » et « Ma collection » ; le logo, les réseaux et le compteur du catalogue sont conservés. Retirer les numéros décoratifs redondants des miniatures, sans enlever les badges Nouveau/Pas vu, les vues ou la progression. Préserver l’image et le logo d’accueil.

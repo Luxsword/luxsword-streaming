@@ -1,14 +1,15 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import LoadingLogo from "./components/LoadingLogo";
 import SiteNotifications from "./components/SiteNotifications";
 import { UserPreferencesProvider } from "./contexts/UserPreferencesContext";
 import Home from "./pages/Home";
+import { useUserPreferences } from "./contexts/UserPreferencesContext";
 
 const Admin = lazy(() => import("./pages/Admin"));
 const AdminAnnouncements = lazy(() => import("./pages/AdminAnnouncements"));
@@ -36,6 +37,15 @@ function LoadingRoute() {
 }
 
 function Router() {
+  const [location, setLocation] = useLocation();
+  const preferences = useUserPreferences();
+  useEffect(() => {
+    if (location === "/" && preferences.startPage !== "home") {
+      setLocation({ replays: "/rediffusions", collection: "/collection", community: "/communaute" }[preferences.startPage]);
+      return;
+    }
+    if (preferences.scrollToTopOnNavigation) window.scrollTo({ top: 0, behavior: preferences.reducedMotion ? "auto" : "smooth" });
+  }, [location, preferences.reducedMotion, preferences.scrollToTopOnNavigation, preferences.startPage, setLocation]);
   return (
     <Suspense fallback={<LoadingRoute />}>
       <Switch>
