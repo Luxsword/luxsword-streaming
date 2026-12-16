@@ -732,14 +732,13 @@ export default function CollectionPage() {
               <header className="collection-heading border-b border-white/10 pb-9">
                 <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.18em] text-muted-foreground">
                   <Package className="h-3.5 w-3.5" />
-                  Collection · Inventaire
+                  {t("collection.inventory")}
                 </p>
                 <h1 className="mt-3 text-4xl font-extrabold tracking-[-.065em] sm:text-6xl">
-                  Ta collection
+                  {t("collection.title")}
                 </h1>
                 <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-300">
-                  Tes cartes, tes tomes et ta prochaine surprise. Retrouve ici
-                  tout ton univers Collection.
+                  {t("collection.description")}
                 </p>
               </header>
               <div className="collection-account-actions mt-5 flex flex-wrap gap-2">
@@ -748,14 +747,14 @@ export default function CollectionPage() {
                   className="inline-flex items-center gap-2 border border-white/25 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[.12em] text-white transition hover:border-white hover:bg-white hover:text-black"
                 >
                   <Crown className="h-3.5 w-3.5" />
-                  Mon profil Collection
+                  {t("collection.profile")}
                 </a>
                 <a
                   href="/api/twitch/logout"
                   className="inline-flex items-center gap-2 border border-[#9146FF]/60 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[.12em] text-violet-200 transition hover:border-[#9146FF] hover:bg-[#9146FF] hover:text-white"
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  Changer de compte Twitch
+                  {t("collection.changeAccount")}
                 </a>
               </div>
               {showCollectionProgress && (
@@ -816,10 +815,10 @@ export default function CollectionPage() {
                   </div>
                   <div className="min-w-0">
                     <p className="font-mono text-[10px] uppercase tracking-[.16em] text-amber-200">
-                      Récompense disponible
+                      {t("collection.rewardAvailable")}
                     </p>
                     <p className="mt-1 text-sm font-semibold text-white">
-                      Une récompense vous attend.
+                      {t("collection.rewardWaiting")}
                     </p>
                     <p className="mt-1 text-xs leading-5 text-amber-100/70">
                       Ouvre un pack pour recevoir directement la carte de fin du{" "}
@@ -843,7 +842,7 @@ export default function CollectionPage() {
                   </div>
                   <div className="relative">
                     <p className="font-mono text-[10px] uppercase tracking-[.15em] text-fuchsia-200">
-                      Pack disponible
+                      {t("collection.packAvailable")}
                     </p>
                     <h2 className="mt-3 text-3xl font-extrabold tracking-[-.06em]">
                       Éveil cosmique
@@ -1507,7 +1506,7 @@ export function CollectionAlbum({
               {reward && !rewardCard && (
                 <p className="mt-3 text-xs leading-5 text-amber-100/80">
                   {tomeComplete
-                    ? "Récompense disponible : ouvre un pack pour découvrir la carte. Elle apparaîtra ensuite en première position."
+                    ? `${t("collection.rewardAvailable")} : ouvre un pack pour découvrir la carte. Elle apparaîtra ensuite en première position.`
                     : "Récompense verrouillée : termine ce tome pour découvrir ta surprise."}
                 </p>
               )}

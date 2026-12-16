@@ -471,7 +471,7 @@ export function PlaylistsPage() {
     <PublicPage
       eyebrow={t("public.playlist")}
       title={t("public.playlist")}
-      description="Explore les rediffusions de Luxsword par collection et par aventure."
+      description={t("public.playlistsDescription")}
       legacyPresentation
     >
       <section className="mt-9">
@@ -479,7 +479,7 @@ export function PlaylistsPage() {
           <PlaylistGrid playlists={playlists} />
         ) : (
           <div className="col-span-full border border-dashed border-white/20 py-14 text-center lbl text-muted-foreground">
-            Les playlists de Luxsword arriveront ici.
+            {t("public.playlistsEmpty")}
           </div>
         )}
       </section>
@@ -497,7 +497,7 @@ export function ChannelsPage() {
     <PublicPage
       eyebrow="Communauté"
       title="Réseaux sociaux"
-      description="Retrouve Luxsword sur les plateformes officielles. Choisis ta plateforme et rejoins la communauté."
+      description={t("public.channelsDescription")}
     >
       <section
         aria-label="Mes réseaux officiels Luxsword"
