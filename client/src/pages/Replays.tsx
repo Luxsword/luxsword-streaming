@@ -31,6 +31,7 @@ import ReplayMetadata from "@/components/ReplayMetadata";
 import type { LibraryFlags } from "@shared/replayLibrary";
 import { useUserPreferences } from "@/contexts/UserPreferencesContext";
 import { usePublicTranslation } from "@/hooks/usePublicTranslation";
+import { useAutoTranslatedTexts } from "@/hooks/useAutoTranslatedTexts";
 
 type ReplayData = {
   id: number;
@@ -458,6 +459,7 @@ function ReplayCard({
   playlists: Array<{ id: number; slug: string; title: string }>;
 }) {
   const t = usePublicTranslation();
+  const translatedEditorial = useAutoTranslatedTexts([replay.title]);
   const duration = formatReplayDuration(replay.durationSeconds);
   const downloadableSource = getVideoSources(
     replay.videoUrl,
@@ -520,7 +522,7 @@ function ReplayCard({
           )}
         </div>
         <h2 className="mt-4 text-xl font-semibold leading-7 tracking-[-.02em]">
-          {replay.title}
+          {translatedEditorial[0] || replay.title}
         </h2>
       </Link>
       <p className="mt-2 flex flex-wrap gap-2 text-sm text-zinc-300">

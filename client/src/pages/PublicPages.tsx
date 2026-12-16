@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import PublicHeader from "@/components/PublicHeader";
 import { usePublicTranslation } from "@/hooks/usePublicTranslation";
+import { useAutoTranslatedTexts } from "@/hooks/useAutoTranslatedTexts";
 import { SocialChannels } from "@/components/SocialChannels";
 import AnnouncementVideo from "@/components/AnnouncementVideo";
 import { Input } from "@/components/ui/input";
@@ -76,13 +77,39 @@ function PublicPage({
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PublicHeader />
-      <main tabIndex={-1} id="contenu" className={legacyPresentation ? "container pb-20 pt-10 sm:pt-14" : "public-page container pb-20 pt-10 sm:pt-14"}>
+      <main
+        tabIndex={-1}
+        id="contenu"
+        className={
+          legacyPresentation
+            ? "container pb-20 pt-10 sm:pt-14"
+            : "public-page container pb-20 pt-10 sm:pt-14"
+        }
+      >
         <div className="grid-fade pointer-events-none absolute inset-x-0 top-[73px] h-64 opacity-50" />
-        <div className={legacyPresentation ? "relative border-b border-white/10 pb-8" : "public-page-heading relative border-b border-white/10 pb-8"}>
-          <p className={legacyPresentation ? "lbl text-muted-foreground" : "public-eyebrow lbl text-muted-foreground"}>
+        <div
+          className={
+            legacyPresentation
+              ? "relative border-b border-white/10 pb-8"
+              : "public-page-heading relative border-b border-white/10 pb-8"
+          }
+        >
+          <p
+            className={
+              legacyPresentation
+                ? "lbl text-muted-foreground"
+                : "public-eyebrow lbl text-muted-foreground"
+            }
+          >
             {eyebrow}
           </p>
-          <h1 className={legacyPresentation ? "mt-3 text-4xl font-extrabold tracking-[-.065em] sm:text-6xl" : "mt-3 text-4xl font-extrabold tracking-[-.04em] sm:text-6xl"}>
+          <h1
+            className={
+              legacyPresentation
+                ? "mt-3 text-4xl font-extrabold tracking-[-.065em] sm:text-6xl"
+                : "mt-3 text-4xl font-extrabold tracking-[-.04em] sm:text-6xl"
+            }
+          >
             {title}
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-400">
@@ -103,47 +130,55 @@ function ReplayGrid({ replays }: { replays: ReplayCardData[] }) {
       {replays.map(replay => {
         const duration = formatReplayDuration(replay.durationSeconds);
         return (
-          <div key={replay.id} className="modern-media-card min-w-0"><Link
-            href={`/watch/${replay.slug}`}
-            className="group block"
-          >
-            <article>
-              <div className="modern-card-image relative aspect-video overflow-hidden border border-white/10 bg-zinc-900">
-                {replay.thumbnailUrl ? (
-                  <img
-                    src={replay.thumbnailUrl}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
-                  />
-                ) : (
-                  <div className="h-full w-full bg-[radial-gradient(circle_at_30%_45%,#717171_0%,#202020_28%,#080808_68%)]" />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-                <div className="absolute bottom-3 left-3 grid h-9 w-9 place-items-center rounded-full border border-white/45 bg-black/30">
-                  <CirclePlay className="h-4 w-4" />
+          <div key={replay.id} className="modern-media-card min-w-0">
+            <Link href={`/watch/${replay.slug}`} className="group block">
+              <article>
+                <div className="modern-card-image relative aspect-video overflow-hidden border border-white/10 bg-zinc-900">
+                  {replay.thumbnailUrl ? (
+                    <img
+                      src={replay.thumbnailUrl}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
+                    />
+                  ) : (
+                    <div className="h-full w-full bg-[radial-gradient(circle_at_30%_45%,#717171_0%,#202020_28%,#080808_68%)]" />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                  <div className="absolute bottom-3 left-3 grid h-9 w-9 place-items-center rounded-full border border-white/45 bg-black/30">
+                    <CirclePlay className="h-4 w-4" />
+                  </div>
+                  {duration && (
+                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded bg-black/85 px-2.5 py-1.5 text-sm font-bold tabular-nums text-white shadow-lg">
+                      <Clock3 className="h-4 w-4" />
+                      {duration}
+                    </span>
+                  )}
                 </div>
-                {duration && (
-                  <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded bg-black/85 px-2.5 py-1.5 text-sm font-bold tabular-nums text-white shadow-lg">
-                    <Clock3 className="h-4 w-4" />
-                    {duration}
+                <h2 className="mt-4 text-xl font-semibold leading-7 tracking-[-.02em] transition group-hover:text-zinc-300">
+                  {replay.title}
+                </h2>
+                <p className="mt-2 flex items-center gap-2 lbl text-muted-foreground">
+                  <span>
+                    {formatReplayDate(replay.publishedAt ?? replay.createdAt)}
                   </span>
+                  <span>
+                    · {replay.views ?? 0} vue
+                    {(replay.views ?? 0) > 1 ? "s" : ""}
+                  </span>
+                </p>
+              </article>
+            </Link>
+            {showReplayMetadata && (
+              <ReplayMetadata
+                game={replay.game}
+                playlists={(playlistsQuery.data ?? []).filter(playlist =>
+                  playlist.replayIds.includes(replay.id)
                 )}
-              </div>
-              <h2 className="mt-4 text-xl font-semibold leading-7 tracking-[-.02em] transition group-hover:text-zinc-300">
-                {replay.title}
-              </h2>
-              <p className="mt-2 flex items-center gap-2 lbl text-muted-foreground">
-                <span>
-                  {formatReplayDate(replay.publishedAt ?? replay.createdAt)}
-                </span>
-                <span>
-                  · {replay.views ?? 0} vue{(replay.views ?? 0) > 1 ? "s" : ""}
-                </span>
-              </p>
-            </article>
-          </Link>{showReplayMetadata && <ReplayMetadata game={replay.game} playlists={(playlistsQuery.data ?? []).filter(playlist => playlist.replayIds.includes(replay.id))} />}</div>
+              />
+            )}
+          </div>
         );
       })}
     </div>
@@ -245,6 +280,12 @@ export function FeaturedPage() {
 
 function PublicHighlightCard({ highlight }: { highlight: PublicHighlight }) {
   const t = usePublicTranslation();
+  const translatedEditorial = useAutoTranslatedTexts([
+    highlight.title,
+    highlight.description ?? "",
+  ]);
+  const displayTitle = translatedEditorial[0] || highlight.title;
+  const displayDescription = translatedEditorial[1] || highlight.description;
   const duration = formatReplayDuration(highlight.durationSeconds);
   const typeLabel =
     highlight.contentType === "replay"
@@ -255,7 +296,11 @@ function PublicHighlightCard({ highlight }: { highlight: PublicHighlight }) {
   return (
     <Link
       href={highlight.href}
-      className={highlight.contentType === "playlist" ? "group relative min-h-72 overflow-hidden border border-white/20 bg-black p-6 transition hover:-translate-y-1 hover:border-white/70" : "modern-feature-card group relative overflow-hidden border border-white/20 bg-black p-6 transition hover:border-white/40 motion-reduce:transition-none"}
+      className={
+        highlight.contentType === "playlist"
+          ? "group relative min-h-72 overflow-hidden border border-white/20 bg-black p-6 transition hover:-translate-y-1 hover:border-white/70"
+          : "modern-feature-card group relative overflow-hidden border border-white/20 bg-black p-6 transition hover:border-white/40 motion-reduce:transition-none"
+      }
     >
       {highlight.thumbnailUrl ? (
         <img
@@ -277,17 +322,23 @@ function PublicHighlightCard({ highlight }: { highlight: PublicHighlight }) {
               ? "Épinglé · Premier"
               : "À la une · Second"}
           </p>
-          <span className={highlight.contentType === "playlist" ? "border border-white/30 bg-black/35 px-2 py-1 lbl text-white" : "modern-pill border border-white/30 bg-black/35 px-2 py-1 lbl text-white"}>
+          <span
+            className={
+              highlight.contentType === "playlist"
+                ? "border border-white/30 bg-black/35 px-2 py-1 lbl text-white"
+                : "modern-pill border border-white/30 bg-black/35 px-2 py-1 lbl text-white"
+            }
+          >
             {typeLabel}
           </span>
         </div>
         <div>
           <h2 className="text-3xl font-extrabold tracking-[-.06em]">
-            {highlight.title}
+            {displayTitle}
           </h2>
-          {highlight.description && (
+          {displayDescription && (
             <p className="mt-3 line-clamp-3 text-sm leading-6 text-zinc-200">
-              {highlight.description}
+              {displayDescription}
             </p>
           )}
           <div className="mt-5 flex items-center justify-between lbl text-zinc-300">
@@ -347,7 +398,13 @@ export function AnnouncementsPage() {
                 ) : null}
                 {videos.length ? (
                   <div className="grid gap-2 bg-black p-2">
-                    {videos.map((video, index) => <AnnouncementVideo key={`${video.url}-${index}`} video={video} index={index} />)}
+                    {videos.map((video, index) => (
+                      <AnnouncementVideo
+                        key={`${video.url}-${index}`}
+                        video={video}
+                        index={index}
+                      />
+                    ))}
                   </div>
                 ) : null}
                 <div className="relative p-5">
@@ -396,9 +453,14 @@ export function AnnouncementsPage() {
   );
 }
 
-function getLiveAnnouncementUrl(announcement: { title: string; content: string }) {
+function getLiveAnnouncementUrl(announcement: {
+  title: string;
+  content: string;
+}) {
   if (!announcement.title.startsWith("🔴 En direct sur Twitch")) return null;
-  return announcement.content.match(/https:\/\/twitch\.tv\/[\w-]+/i)?.[0] ?? null;
+  return (
+    announcement.content.match(/https:\/\/twitch\.tv\/[\w-]+/i)?.[0] ?? null
+  );
 }
 
 export function PlaylistsPage() {
@@ -441,7 +503,9 @@ export function ChannelsPage() {
         aria-label="Mes réseaux officiels Luxsword"
         className="relative mx-auto mt-9 max-w-5xl pb-4 sm:mt-12"
       >
-        <h2 className="mb-5 font-[Unbounded] text-lg font-bold uppercase tracking-tight text-white sm:text-xl">Mes réseaux</h2>
+        <h2 className="mb-5 font-[Unbounded] text-lg font-bold uppercase tracking-tight text-white sm:text-xl">
+          Mes réseaux
+        </h2>
         <div className="grid grid-cols-2 items-stretch gap-x-3 gap-y-6 sm:gap-x-6 lg:grid-cols-[minmax(0,1fr)_224px_minmax(0,1fr)] lg:gap-x-8 lg:gap-y-8">
           {officialChannels.slice(0, 2).map((channel, index) => (
             <div
@@ -539,7 +603,10 @@ export function SearchPage() {
       title="Trouver sur le site"
       description="Recherche une rediffusion, une annonce, une playlist ou une chaîne officielle."
     >
-      <form onSubmit={submit} className="public-filter-panel mt-8 flex flex-wrap gap-3 p-4 sm:p-5">
+      <form
+        onSubmit={submit}
+        className="public-filter-panel mt-8 flex flex-wrap gap-3 p-4 sm:p-5"
+      >
         <div className="relative min-w-0 basis-full flex-1 sm:basis-0">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -580,9 +647,7 @@ export function SearchPage() {
                   href="/annonces"
                   className="modern-content-card border border-white/10 p-5 transition hover:border-white/40 motion-reduce:transition-none"
                 >
-                  <p className="lbl text-muted-foreground">
-                    Annonce
-                  </p>
+                  <p className="lbl text-muted-foreground">Annonce</p>
                   <h2 className="mt-2 text-xl font-bold">{item.title}</h2>
                   <p className="mt-2 line-clamp-2 text-sm leading-6 text-zinc-400">
                     {item.content}
@@ -601,9 +666,7 @@ export function SearchPage() {
                   href={`/playlist/${item.slug}`}
                   className="border border-white/10 p-5 transition hover:border-white"
                 >
-                  <p className="lbl text-muted-foreground">
-                    Playlist
-                  </p>
+                  <p className="lbl text-muted-foreground">Playlist</p>
                   <h2 className="mt-2 text-xl font-bold">{item.title}</h2>
                   <p className="mt-2 line-clamp-2 text-sm leading-6 text-zinc-400">
                     {item.description}
@@ -639,9 +702,7 @@ function SearchGroup({
 }) {
   return (
     <section>
-      <p className="lbl text-muted-foreground">
-        {label}
-      </p>
+      <p className="lbl text-muted-foreground">{label}</p>
       {children}
     </section>
   );

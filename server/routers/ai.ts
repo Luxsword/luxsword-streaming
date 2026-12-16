@@ -24,6 +24,11 @@ export const publicChatInputSchema = z.object({
   messages: z.array(publicChatMessageSchema).min(1).max(MAX_MESSAGES),
 });
 
+const translateInputSchema = z.object({
+  language: z.enum(["en", "es"]),
+  texts: z.array(z.string().trim().min(1).max(4000)).min(1).max(20),
+});
+
 const SYSTEM_PROMPT = `Tu es l'assistant officiel de Luxsword Streaming. Tu réponds en français, de façon claire, courte et chaleureuse, uniquement au sujet du site Luxsword Streaming.
 
 Tu peux aider sur : l'accueil, les rediffusions, les annonces, les playlists, la recherche, les chaînes Twitch, la communauté, la Collection, les cartes, les packs, la connexion Twitch, l'installation PWA et l'utilisation générale du site.
@@ -38,10 +43,17 @@ Règles importantes :
 
 const requestCounts = new Map<string, { count: number; resetAt: number }>();
 
-function getClientKey(req: { headers?: Record<string, unknown>; socket?: { remoteAddress?: string } }) {
+function getClientKey(req: {
+  headers?: Record<string, unknown>;
+  socket?: { remoteAddress?: string };
+}) {
   const forwarded = req.headers?.["x-forwarded-for"];
   const forwardedValue = Array.isArray(forwarded) ? forwarded[0] : forwarded;
-  return String(forwardedValue || req.socket?.remoteAddress || "public").split(",")[0].trim() || "public";
+  return (
+    String(forwardedValue || req.socket?.remoteAddress || "public")
+      .split(",")[0]
+      .trim() || "public"
+  );
 }
 
 export function consumePublicChatRateLimit(key: string, now = Date.now()) {
@@ -56,31 +68,96 @@ export function consumePublicChatRateLimit(key: string, now = Date.now()) {
 }
 
 export function getPublicChatMessages(messages: PublicChatMessage[]) {
-  return messages.map(message => ({ role: message.role, content: message.content.trim() as string }));
+  return messages.map(message => ({
+    role: message.role,
+    content: message.content.trim() as string,
+  }));
 }
 
 export const aiRouter = router({
-  chat: publicProcedure.input(publicChatInputSchema).mutation(async ({ ctx, input }) => {
-    if (!consumePublicChatRateLimit(getClientKey(ctx.req))) {
-      throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Tu as envoyé beaucoup de messages. Réessaie dans quelques minutes." });
-    }
+  chat: publicProcedure
+    .input(publicChatInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      if (!consumePublicChatRateLimit(getClientKey(ctx.req))) {
+        throw new TRPCError({
+          code: "TOO_MANY_REQUESTS",
+          message:
+            "Tu as envoyé beaucoup de messages. Réessaie dans quelques minutes.",
+        });
+      }
 
-    try {
-      const response = await invokeLLM({
-        model: LUXSWORD_AI_MODEL,
-        maxTokens: 700,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          ...getPublicChatMessages(input.messages),
-        ],
-      });
-      const content = response.choices[0]?.message.content;
-      const answer = typeof content === "string" ? content.trim() : "";
-      if (!answer) throw new Error("The assistant returned an empty response");
-      return { answer } as const;
-    } catch (error) {
-      console.warn("[Luxsword AI] assistant unavailable", error);
-      throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "L’assistant est momentanément indisponible. Tu peux réessayer dans un instant." });
-    }
-  }),
+      try {
+        const response = await invokeLLM({
+          model: LUXSWORD_AI_MODEL,
+          maxTokens: 700,
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            ...getPublicChatMessages(input.messages),
+          ],
+        });
+        const content = response.choices[0]?.message.content;
+        const answer = typeof content === "string" ? content.trim() : "";
+        if (!answer)
+          throw new Error("The assistant returned an empty response");
+        return { answer } as const;
+      } catch (error) {
+        console.warn("[Luxsword AI] assistant unavailable", error);
+        throw new TRPCError({
+          code: "SERVICE_UNAVAILABLE",
+          message:
+            "L’assistant est momentanément indisponible. Tu peux réessayer dans un instant.",
+        });
+      }
+    }),
+  translate: publicProcedure
+    .input(translateInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      if (!consumePublicChatRateLimit(`${getClientKey(ctx.req)}:translate`)) {
+        throw new TRPCError({
+          code: "TOO_MANY_REQUESTS",
+          message:
+            "Trop de traductions demandées. Réessaie dans quelques minutes.",
+        });
+      }
+      try {
+        const response = await invokeLLM({
+          model: LUXSWORD_AI_MODEL,
+          maxTokens: 2200,
+          messages: [
+            {
+              role: "system",
+              content: `Tu es le traducteur de Luxsword Streaming. Traduis chaque élément du tableau vers ${input.language === "en" ? "l’anglais" : "l’espagnol"}. Réponds uniquement avec un tableau JSON de chaînes, dans le même ordre et de la même longueur. Ne traduis pas les noms propres, noms de jeux, noms de cartes, noms de tomes, noms de chaînes ou URLs. Conserve le ton et les retours à la ligne.`,
+            },
+            { role: "user", content: JSON.stringify(input.texts) },
+          ],
+          response_format: { type: "json_object" },
+        });
+        const content = response.choices[0]?.message.content;
+        if (typeof content !== "string")
+          throw new Error("Empty translation response");
+        const parsed = JSON.parse(content) as
+          | { translations?: unknown }
+          | unknown[];
+        const translations = Array.isArray(parsed)
+          ? parsed
+          : parsed &&
+              typeof parsed === "object" &&
+              Array.isArray(parsed.translations)
+            ? parsed.translations
+            : null;
+        if (
+          !translations ||
+          translations.length !== input.texts.length ||
+          translations.some(item => typeof item !== "string")
+        )
+          throw new Error("Invalid translation response");
+        return { translations } as const;
+      } catch (error) {
+        console.warn("[Luxsword AI] translation unavailable", error);
+        throw new TRPCError({
+          code: "SERVICE_UNAVAILABLE",
+          message: "La traduction automatique est momentanément indisponible.",
+        });
+      }
+    }),
 });
