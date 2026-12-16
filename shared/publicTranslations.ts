@@ -169,6 +169,20 @@ const translations: Record<PublicLanguage, Record<string, TranslationValue>> = {
     "public.gallery": "Galerie validée",
     "collection.description":
       "Tes cartes, tes tomes et ta prochaine surprise. Retrouve ici tout ton univers Collection.",
+    "public.changeImage": "Changer l’image",
+    "public.message": "Ton message",
+    "public.optional": "facultatif",
+    "public.messagePlaceholder": "Ajoute un petit message (facultatif)…",
+    "public.characters": "caractères",
+    "public.moderation":
+      "Le bot publie automatiquement les partages sûrs et bloque les insultes ou le spam.",
+    "public.announcements": "Annonces",
+    "public.announcementsDescription":
+      "Toutes les nouvelles, informations et publications de Luxsword.",
+    "public.announcementsEmpty":
+      "Les prochaines annonces de Luxsword seront affichées ici.",
+    "public.image": "image",
+    "public.images": "images",
     "ai.siteHelp": "AIDE DU SITE",
     "ai.title": "Assistant Luxsword",
     "ai.close": "Fermer l’assistant",
@@ -380,6 +394,20 @@ const translations: Record<PublicLanguage, Record<string, TranslationValue>> = {
     "public.gallery": "Approved gallery",
     "collection.description":
       "Your cards, tomes and next surprise. Find your entire Collection universe here.",
+    "public.changeImage": "Change image",
+    "public.message": "Your message",
+    "public.optional": "optional",
+    "public.messagePlaceholder": "Add a short message (optional)…",
+    "public.characters": "characters",
+    "public.moderation":
+      "The bot automatically publishes safe shares and blocks insults or spam.",
+    "public.announcements": "Announcements",
+    "public.announcementsDescription":
+      "All Luxsword news, information and posts.",
+    "public.announcementsEmpty":
+      "The next Luxsword announcements will appear here.",
+    "public.image": "image",
+    "public.images": "images",
     "ai.siteHelp": "SITE HELP",
     "ai.title": "Luxsword Assistant",
     "ai.close": "Close assistant",
@@ -592,6 +620,20 @@ const translations: Record<PublicLanguage, Record<string, TranslationValue>> = {
     "public.gallery": "Galería validada",
     "collection.description":
       "Tus cartas, tus tomos y tu próxima sorpresa. Encuentra aquí todo tu universo Collection.",
+    "public.changeImage": "Cambiar imagen",
+    "public.message": "Tu mensaje",
+    "public.optional": "opcional",
+    "public.messagePlaceholder": "Añade un mensaje breve (opcional)…",
+    "public.characters": "caracteres",
+    "public.moderation":
+      "El bot publica automáticamente los contenidos seguros y bloquea insultos o spam.",
+    "public.announcements": "Anuncios",
+    "public.announcementsDescription":
+      "Todas las noticias, informaciones y publicaciones de Luxsword.",
+    "public.announcementsEmpty":
+      "Los próximos anuncios de Luxsword aparecerán aquí.",
+    "public.image": "imagen",
+    "public.images": "imágenes",
     "ai.siteHelp": "AYUDA DEL SITIO",
     "ai.title": "Asistente Luxsword",
     "ai.close": "Cerrar asistente",

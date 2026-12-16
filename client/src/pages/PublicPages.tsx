@@ -358,94 +358,117 @@ function PublicHighlightCard({ highlight }: { highlight: PublicHighlight }) {
   );
 }
 
+function AnnouncementCard({
+  announcement,
+}: {
+  announcement: {
+    id: number;
+    title: string;
+    content: string;
+    imageUrl: string | null;
+    imageUrls: string | null;
+    videoUrls: string | null;
+    isPinned: number;
+    isFeatured: number;
+  };
+}) {
+  const t = usePublicTranslation();
+  const images = getAnnouncementImages(
+    announcement.imageUrl,
+    announcement.imageUrls
+  );
+  const videos = getAnnouncementVideos(announcement.videoUrls);
+  const translated = useAutoTranslatedTexts([
+    announcement.title,
+    announcement.content,
+  ]);
+  const title = translated[0] ?? announcement.title;
+  const content = translated[1] ?? announcement.content;
+  return (
+    <article
+      className={`modern-content-card home-announcement-card home-announcement-card-compact max-h-[30rem] overflow-y-auto border ${announcement.isPinned ? "border-white/35 bg-white/[.06]" : "border-white/10 bg-black/20"}`}
+    >
+      {images.length ? (
+        <div
+          className={`grid gap-px bg-black ${images.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}
+        >
+          {images.map((image, index) => (
+            <img
+              key={`${image.url}-${index}`}
+              src={image.url}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-auto aspect-auto w-full object-contain filter-none transition duration-500"
+            />
+          ))}
+        </div>
+      ) : null}
+      {videos.length ? (
+        <div className="grid gap-2 bg-black p-2">
+          {videos.map((video, index) => (
+            <AnnouncementVideo
+              key={`${video.url}-${index}`}
+              video={video}
+              index={index}
+            />
+          ))}
+        </div>
+      ) : null}
+      <div className="relative p-5">
+        <span
+          className={`absolute bottom-0 left-0 top-0 w-0.5 ${announcement.isPinned ? "bg-white" : "bg-white/25"}`}
+        />
+        <p className="lbl text-muted-foreground">
+          {announcement.isPinned || announcement.isFeatured
+            ? t("public.featured")
+            : t("public.newReplay")}
+          {images.length
+            ? ` · ${images.length} ${images.length > 1 ? t("public.images") : t("public.image")}`
+            : ""}
+        </p>
+        <h2 className="mt-2 text-xl font-bold tracking-[-.04em]">{title}</h2>
+        <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-400">
+          {content}
+        </p>
+        {getLiveAnnouncementUrl(announcement) && (
+          <a
+            href={getLiveAnnouncementUrl(announcement)!}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-5 inline-flex items-center gap-2 bg-white px-4 py-2.5 lbl font-semibold text-black transition hover:bg-violet-200"
+          >
+            <CirclePlay className="h-4 w-4" />
+            {t("public.watchLive")}
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}
+
 export function AnnouncementsPage() {
+  const t = usePublicTranslation();
   const announcementsQuery = trpc.announcements.listPublished.useQuery();
   const announcements = announcementsQuery.data ?? [];
   return (
     <PublicPage
-      eyebrow="Fil d’information"
-      title="Annonces"
-      description="Toutes les nouvelles, informations et publications de Luxsword."
+      eyebrow={t("public.announcement")}
+      title={t("public.announcements")}
+      description={t("public.announcementsDescription")}
     >
       <section className="announcement-page-grid mt-7 grid gap-3 md:grid-cols-2">
         {announcements.length ? (
-          announcements.map(announcement => {
-            const images = getAnnouncementImages(
-              announcement.imageUrl,
-              announcement.imageUrls
-            );
-            const videos = getAnnouncementVideos(announcement.videoUrls);
-            return (
-              <article
-                key={announcement.id}
-                className={`modern-content-card home-announcement-card home-announcement-card-compact max-h-[30rem] overflow-y-auto border ${announcement.isPinned ? "border-white/35 bg-white/[.06]" : "border-white/10 bg-black/20"}`}
-              >
-                {images.length ? (
-                  <div
-                    className={`grid gap-px bg-black ${images.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}
-                  >
-                    {images.map((image, index) => (
-                      <img
-                        key={`${image.url}-${index}`}
-                        src={image.url}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className="h-auto aspect-auto w-full object-contain filter-none transition duration-500"
-                      />
-                    ))}
-                  </div>
-                ) : null}
-                {videos.length ? (
-                  <div className="grid gap-2 bg-black p-2">
-                    {videos.map((video, index) => (
-                      <AnnouncementVideo
-                        key={`${video.url}-${index}`}
-                        video={video}
-                        index={index}
-                      />
-                    ))}
-                  </div>
-                ) : null}
-                <div className="relative p-5">
-                  <span
-                    className={`absolute bottom-0 left-0 top-0 w-0.5 ${announcement.isPinned ? "bg-white" : "bg-white/25"}`}
-                  />
-                  <p className="lbl text-muted-foreground">
-                    {announcement.isPinned
-                      ? "À la une"
-                      : announcement.isFeatured
-                        ? "À la une"
-                        : "Nouveauté"}
-                    {images.length
-                      ? ` · ${images.length} image${images.length > 1 ? "s" : ""}`
-                      : ""}
-                  </p>
-                  <h2 className="mt-2 text-xl font-bold tracking-[-.04em]">
-                    {announcement.title}
-                  </h2>
-                  <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-400">
-                    {announcement.content}
-                  </p>
-                  {getLiveAnnouncementUrl(announcement) && (
-                    <a
-                      href={getLiveAnnouncementUrl(announcement)!}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-5 inline-flex items-center gap-2 bg-white px-4 py-2.5 lbl font-semibold text-black transition hover:bg-violet-200"
-                    >
-                      <CirclePlay className="h-4 w-4" />
-                      Voir le live sur Twitch
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  )}
-                </div>
-              </article>
-            );
-          })
+          announcements.map(announcement => (
+            <AnnouncementCard
+              key={announcement.id}
+              announcement={announcement}
+            />
+          ))
         ) : (
           <div className="border border-dashed border-white/20 p-8 text-sm text-zinc-400">
-            Les prochaines annonces de Luxsword seront affichées ici.
+            {t("public.announcementsEmpty")}
           </div>
         )}
       </section>

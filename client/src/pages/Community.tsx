@@ -312,7 +312,7 @@ export default function CommunityPage() {
                       className="community-upload-preview"
                     />
                     <span className="community-upload-title">
-                      Changer l’image
+                      {t("public.changeImage")}
                     </span>
                   </>
                 ) : (
@@ -338,14 +338,14 @@ export default function CommunityPage() {
               </label>
               <div className="community-field">
                 <label htmlFor="community-caption">
-                  Ton message <span>(facultatif)</span>
+                  {t("public.message")} <span>({t("public.optional")})</span>
                 </label>
                 <Textarea
                   id="community-caption"
                   value={caption}
                   onChange={event => setCaption(event.target.value)}
                   maxLength={500}
-                  placeholder="Ajoute un petit message (facultatif)…"
+                  placeholder={t("public.messagePlaceholder")}
                   className="community-textarea"
                   aria-label="Message accompagnant ton image"
                   aria-describedby="community-caption-count"
@@ -354,7 +354,7 @@ export default function CommunityPage() {
                   id="community-caption-count"
                   className="community-character-count"
                 >
-                  {caption.length} / 500 caractères
+                  {caption.length} / 500 {t("public.characters")}
                 </p>
               </div>
               <button
