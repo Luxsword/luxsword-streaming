@@ -3,6 +3,7 @@ import { Expand, ImagePlus, Loader2, MessageCircle, ShieldCheck, Upload, X } fro
 import { Link } from "wouter";
 import { toast } from "sonner";
 import PublicHeader from "@/components/PublicHeader";
+import { usePublicTranslation } from "@/hooks/usePublicTranslation";
 import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
 import "@/community-modern.css";
@@ -16,6 +17,7 @@ async function uploadCommunityImage(file: File) {
 }
 
 export default function CommunityPage() {
+  const t = usePublicTranslation();
   const utils = trpc.useUtils();
   const postsQuery = trpc.community.listPublished.useQuery();
   const create = trpc.community.create.useMutation();
@@ -80,7 +82,7 @@ export default function CommunityPage() {
         <header className="community-intro">
           <div className="community-intro-copy">
             <p className="community-eyebrow"><MessageCircle aria-hidden="true" /> Espace communautaire</p>
-            <h1>La communauté</h1>
+            <h1>{t("public.communityTitle")}</h1>
             <p className="community-description">Tes idées, tes images, notre petit salon. Partage tes dessins, tes photos et tes créations avec les autres membres de Luxsword.</p>
             <div className="community-topics" aria-label="Les créations à partager">
               <span>Dessins & fan art</span><span>Photos</span><span>Créations</span>
@@ -96,7 +98,7 @@ export default function CommunityPage() {
           <aside className="community-composer" aria-labelledby="community-composer-title">
             <div className="community-composer-heading">
               <span className="community-icon-tile"><MessageCircle aria-hidden="true" /></span>
-              <div><p className="community-kicker">À ton tour</p><h2 id="community-composer-title">Publier une image</h2></div>
+              <div><p className="community-kicker">À ton tour</p><h2 id="community-composer-title">{t("public.publishImage")}</h2></div>
             </div>
             <p className="community-composer-description">Un dessin, une photo, une idée à montrer ? C’est ici.</p>
             <form onSubmit={submit} className="community-form">
@@ -104,7 +106,7 @@ export default function CommunityPage() {
                 {preview ? (
                   <><img src={preview} alt="Aperçu" className="community-upload-preview" /><span className="community-upload-title">Changer l’image</span></>
                 ) : (
-                  <><span className="community-upload-icon"><ImagePlus aria-hidden="true" /></span><span className="community-upload-title">Choisir une photo ou un dessin</span></>
+                  <><span className="community-upload-icon"><ImagePlus aria-hidden="true" /></span><span className="community-upload-title">{t("public.chooseImage")}</span></>
                 )}
                 <span className="community-upload-hint">JPG, PNG ou WebP · 12 Mo max.</span>
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={onFile} aria-label="Choisir l’image à publier" />
@@ -116,7 +118,7 @@ export default function CommunityPage() {
               </div>
               <button type="submit" disabled={uploading || create.isPending} className="community-button community-button-primary community-submit">
                 {uploading ? <Loader2 className="community-spinner" aria-hidden="true" /> : <Upload aria-hidden="true" />}
-                {uploading ? "Envoi…" : "Envoyer à la communauté"}
+                {uploading ? "Envoi…" : t("public.send")}
               </button>
               <p className="community-moderation"><ShieldCheck aria-hidden="true" /><span>Le bot publie automatiquement les partages sûrs et bloque les insultes ou le spam.</span></p>
             </form>
@@ -142,8 +144,8 @@ export default function CommunityPage() {
                       {post.caption && <p className="community-post-caption">{post.caption}</p>}
                       {ownerTokens[post.id] && (
                         <div className="community-owner-actions">
-                          <button type="button" onClick={() => startEditing(post)} className="community-button community-button-secondary">Modifier</button>
-                          <button type="button" onClick={() => void removePost(post.id)} disabled={deleteByAuthor.isPending} className="community-button community-button-danger">Supprimer</button>
+                          <button type="button" onClick={() => startEditing(post)} className="community-button community-button-secondary">{t("public.edit")}</button>
+                          <button type="button" onClick={() => void removePost(post.id)} disabled={deleteByAuthor.isPending} className="community-button community-button-danger">{t("public.delete")}</button>
                         </div>
                       )}
                       {editingPost?.id === post.id && (
@@ -157,8 +159,8 @@ export default function CommunityPage() {
                           <Textarea value={editingPost.caption} onChange={event => setEditingPost(current => current ? { ...current, caption: event.target.value } : current)} maxLength={500} placeholder="Modifier le message…" className="community-textarea" aria-label="Modifier le message de cette publication" />
                           <p className="community-character-count">{editingPost.caption.length} / 500 caractères</p>
                           <div className="community-editor-actions">
-                            <button type="button" onClick={() => void saveEdit()} disabled={uploading || updateByAuthor.isPending} className="community-button community-button-primary">{uploading ? "Enregistrement…" : "Enregistrer"}</button>
-                            <button type="button" onClick={() => { setEditingPost(null); setEditFile(null); setEditPreview(""); }} className="community-button community-button-secondary">Annuler</button>
+                            <button type="button" onClick={() => void saveEdit()} disabled={uploading || updateByAuthor.isPending} className="community-button community-button-primary">{uploading ? "Enregistrement…" : t("public.save")}</button>
+                            <button type="button" onClick={() => { setEditingPost(null); setEditFile(null); setEditPreview(""); }} className="community-button community-button-secondary">{t("public.cancel")}</button>
                           </div>
                         </div>
                       )}

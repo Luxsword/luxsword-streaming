@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import PublicHeader from "@/components/PublicHeader";
+import { usePublicTranslation } from "@/hooks/usePublicTranslation";
 import { SocialChannels } from "@/components/SocialChannels";
 import AnnouncementVideo from "@/components/AnnouncementVideo";
 import { Input } from "@/components/ui/input";
@@ -154,6 +155,7 @@ function ReplayGrid({ replays }: { replays: ReplayCardData[] }) {
 }
 
 function PlaylistGrid({ playlists }: { playlists: PlaylistCardData[] }) {
+  const t = usePublicTranslation();
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {playlists.map((playlist, index) => (
@@ -203,6 +205,7 @@ function PlaylistGrid({ playlists }: { playlists: PlaylistCardData[] }) {
 }
 
 export function FeaturedPage() {
+  const t = usePublicTranslation();
   const highlightsQuery = trpc.featured.listPublic.useQuery(undefined, {
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,
@@ -210,9 +213,9 @@ export function FeaturedPage() {
   const highlights = highlightsQuery.data ?? [];
   return (
     <PublicPage
-      eyebrow="Sélection"
-      title="À la une"
-      description="Le contenu épinglé par Luxsword apparaît en premier, suivi de la sélection À la une."
+      eyebrow={t("public.featured")}
+      title={t("public.featured")}
+      description={t("public.featured")}
     >
       <section className="pt-9">
         {highlights.length ? (
@@ -241,13 +244,14 @@ export function FeaturedPage() {
 }
 
 function PublicHighlightCard({ highlight }: { highlight: PublicHighlight }) {
+  const t = usePublicTranslation();
   const duration = formatReplayDuration(highlight.durationSeconds);
   const typeLabel =
     highlight.contentType === "replay"
-      ? "Rediffusion"
+      ? t("public.replay")
       : highlight.contentType === "playlist"
-        ? "Playlist"
-        : "Annonce";
+        ? t("public.playlist")
+        : t("public.announcement");
   return (
     <Link
       href={highlight.href}
@@ -398,12 +402,13 @@ function getLiveAnnouncementUrl(announcement: { title: string; content: string }
 }
 
 export function PlaylistsPage() {
+  const t = usePublicTranslation();
   const playlistsQuery = trpc.playlists.listPublished.useQuery();
   const playlists = playlistsQuery.data ?? [];
   return (
     <PublicPage
-      eyebrow="Bibliothèque"
-      title="Playlists"
+      eyebrow={t("public.playlist")}
+      title={t("public.playlist")}
       description="Explore les rediffusions de Luxsword par collection et par aventure."
       legacyPresentation
     >
@@ -421,6 +426,7 @@ export function PlaylistsPage() {
 }
 
 export function ChannelsPage() {
+  const t = usePublicTranslation();
   // Keep shared branded cards untouched: only this page owns the orbit layout.
   const cardClasses =
     "min-w-0 [&>div]:!grid-cols-1 [&>div>a]:min-h-48 [&>div>a]:p-3 sm:[&>div>a]:p-5 [&>div>a]:motion-reduce:transform-none [&>div>a]:motion-reduce:transition-none [&>div>a]:focus-visible:outline-2 [&>div>a]:focus-visible:outline-offset-4 [&>div>a]:focus-visible:outline-white [&>div>a>div:first-child>span]:h-12 [&>div>a>div:first-child>span]:w-12 sm:[&>div>a>div:first-child>span]:h-16 sm:[&>div>a>div:first-child>span]:w-16 [&_svg]:shrink-0 [&>div>a>div:first-child>span>svg]:h-8 [&>div>a>div:first-child>span>svg]:w-8 sm:[&>div>a>div:first-child>span>svg]:h-11 sm:[&>div>a>div:first-child>span>svg]:w-11 [&>div>a>div:last-child>p:first-child]:text-xl sm:[&>div>a>div:last-child>p:first-child]:text-2xl [&>div>a>div:last-child>p:last-child]:leading-relaxed [&>div>a>div:last-child>p:last-child]:tracking-[.06em]";
@@ -483,6 +489,7 @@ export function ChannelsPage() {
 }
 
 export function SearchPage() {
+  const t = usePublicTranslation();
   const [, setLocation] = useLocation();
   const search = useSearch();
   const initialQuery = new URLSearchParams(search).get("q") ?? "";
@@ -528,7 +535,7 @@ export function SearchPage() {
     results.channels.length;
   return (
     <PublicPage
-      eyebrow="Recherche"
+      eyebrow={t("public.announcement")}
       title="Trouver sur le site"
       description="Recherche une rediffusion, une annonce, une playlist ou une chaîne officielle."
     >

@@ -28,6 +28,7 @@ import MissingCardRecommendations from "@/components/MissingCardRecommendations"
 import TomeMilestones from "@/components/TomeMilestones";
 import { collectionSummary } from "@shared/collectionInsights";
 import { useUserPreferences } from "@/contexts/UserPreferencesContext";
+import { usePublicTranslation } from "@/hooks/usePublicTranslation";
 import packTemplateHtml from "./Ouverture_du_pack_LX.html?raw";
 import { packCardRenderingStyles } from "@/lib/packCardRendering";
 import {
@@ -84,7 +85,6 @@ type NothingItem = {
   description: string;
 };
 
-
 const watchKey = "luxsword:collection:dragon-ball-xenoverse-seconds";
 const inventoryKeyPrefix = "luxsword:collection:inventory";
 const pendingRewardKeyPrefix = "luxsword:collection:pending-reward";
@@ -94,9 +94,16 @@ const packResetHour = 20;
 
 function playMobilePackOpeningAudio(enabled = true) {
   if (!enabled) return;
-  if (typeof window === "undefined" || !window.matchMedia("(max-width: 768px)").matches) return;
+  if (
+    typeof window === "undefined" ||
+    !window.matchMedia("(max-width: 768px)").matches
+  )
+    return;
   try {
-    const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as typeof window & { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
     if (!AudioContextClass) return;
     const audio = new AudioContextClass();
     void audio.resume();
@@ -230,7 +237,10 @@ function getInventoryCount(inventory: Record<string, number>, card: Card) {
       .map(key => Number(inventory[key] ?? 0))
   );
 }
-function accountStorageKey(prefix: string, twitchUserId: string | null | undefined) {
+function accountStorageKey(
+  prefix: string,
+  twitchUserId: string | null | undefined
+) {
   return twitchUserId ? `${prefix}:${encodeURIComponent(twitchUserId)}` : null;
 }
 function readInventory(storageKey: string | null): Record<string, number> {
@@ -321,12 +331,25 @@ function playRevealSound(result: Result, enabled = true) {
 }
 
 export default function CollectionPage() {
-  const { packSoundsEnabled, cardDisplayMode, confirmPackOpening, showCollectionProgress, showPackCounter, showDuplicates, showCollectionStats, setPreference } = useUserPreferences();
+  const t = usePublicTranslation();
+  const {
+    packSoundsEnabled,
+    cardDisplayMode,
+    confirmPackOpening,
+    showCollectionProgress,
+    showPackCounter,
+    showDuplicates,
+    showCollectionStats,
+    setPreference,
+  } = useUserPreferences();
   const configQuery = trpc.collection.getConfig.useQuery();
   const twitchStatus = trpc.twitch.userStatus.useQuery();
   const twitchUserId = twitchStatus.data?.twitchUserId ?? null;
   const inventoryKey = accountStorageKey(inventoryKeyPrefix, twitchUserId);
-  const pendingRewardKey = accountStorageKey(pendingRewardKeyPrefix, twitchUserId);
+  const pendingRewardKey = accountStorageKey(
+    pendingRewardKeyPrefix,
+    twitchUserId
+  );
   const [localDate, setLocalDate] = useState(getLocalDateKey);
   const packStatus = trpc.twitch.packStatus.useQuery(
     { localDate },
@@ -407,7 +430,9 @@ export default function CollectionPage() {
   const [selectedPack, setSelectedPack] = useState("default");
   const [inventory, setInventory] = useState<Record<string, number>>({});
   const [inventoryReady, setInventoryReady] = useState(false);
-  const [inventoryAccountId, setInventoryAccountId] = useState<string | null>(null);
+  const [inventoryAccountId, setInventoryAccountId] = useState<string | null>(
+    null
+  );
   const [watchSeconds, setWatchSeconds] = useState(0);
   const dailyPackCount = packStatus.data?.count ?? 0;
   const summary = collectionSummary(config.cards, inventory);
@@ -464,7 +489,9 @@ export default function CollectionPage() {
       // The server response is authoritative. The old global localStorage key is
       // deliberately never read because it may belong to another Twitch account.
       const current = normalizeInventory(
-        (savedCollection.data?.inventory as Record<string, number> | undefined) ?? {},
+        (savedCollection.data?.inventory as
+          | Record<string, number>
+          | undefined) ?? {},
         config.cards
       );
       let registry: Record<string, string> = {};
@@ -506,7 +533,14 @@ export default function CollectionPage() {
       window.removeEventListener("focus", sync);
       window.removeEventListener("storage", sync);
     };
-  }, [config.cards, inventoryKey, savedCollection.data, savedCollection.isFetching, savedCollection.isLoading, twitchUserId]);
+  }, [
+    config.cards,
+    inventoryKey,
+    savedCollection.data,
+    savedCollection.isFetching,
+    savedCollection.isLoading,
+    twitchUserId,
+  ]);
   useEffect(() => {
     if (
       !inventoryReady ||
@@ -516,7 +550,13 @@ export default function CollectionPage() {
     )
       return;
     syncCollection.mutate({ inventory });
-  }, [inventory, inventoryAccountId, inventoryReady, twitchStatus.data?.connected, twitchUserId]);
+  }, [
+    inventory,
+    inventoryAccountId,
+    inventoryReady,
+    twitchStatus.data?.connected,
+    twitchUserId,
+  ]);
   useEffect(() => {
     if (!objectiveKeys.size || !inventoryKey || !twitchUserId) return;
     const current = normalizeInventory(inventory, config.cards);
@@ -555,7 +595,7 @@ export default function CollectionPage() {
       const noticeId = pendingReward.reward.id;
       if (window.localStorage.getItem(pendingRewardKey) !== noticeId) {
         window.localStorage.setItem(pendingRewardKey, noticeId);
-        toast.success("Une récompense vous attend dans la Collection.");
+        toast.success(t("collection.rewardToast"));
       }
     } catch {
       /* Notification storage is optional; it never controls eligibility. */
@@ -576,13 +616,14 @@ export default function CollectionPage() {
   if (twitchStatus.isLoading)
     return (
       <div className="min-h-screen bg-black text-foreground">
-        <LoadingLogo label="Vérification de ta connexion Twitch…" fullScreen />
+        <LoadingLogo label={t("collection.checking")} fullScreen />
       </div>
     );
   if (twitchStatus.data?.connected !== true || twitchStatus.isError)
     return <TwitchCollectionGate />;
   const openPack = async () => {
-    if (confirmPackOpening && !window.confirm("Ouvrir un pack maintenant ?")) return;
+    if (confirmPackOpening && !window.confirm(t("collection.confirmOpen")))
+      return;
     playMobilePackOpeningAudio(packSoundsEnabled);
     if (
       opening ||
@@ -598,8 +639,7 @@ export default function CollectionPage() {
       // Only this Twitch account's server inventory may enter the sync request.
       const current = normalizeInventory(inventory, config.cards);
       const synced = await syncCollection.mutateAsync({ inventory: current });
-      if (!synced.success)
-        throw new Error("Reconnecte ton compte Twitch pour ouvrir le pack.");
+      if (!synced.success) throw new Error(t("collection.reconnectOpen"));
       // The server checks the latest inventory, ignoring deleted references, and grants the reward once.
       const rewardClaim = await claimTomeReward.mutateAsync();
       let next = rewardClaim.inventory;
@@ -615,7 +655,7 @@ export default function CollectionPage() {
         if (pendingRewardKey) window.localStorage.removeItem(pendingRewardKey);
       } else {
         if (dailyPackCount >= dailyPackLimit) {
-          toast.error("La limite de 35 packs pour aujourd’hui est atteinte.");
+          toast.error(t("collection.dailyLimit"));
           return;
         }
         const claim = await claimPack.mutateAsync({ localDate });
@@ -623,8 +663,8 @@ export default function CollectionPage() {
           await packStatus.refetch();
           toast.error(
             claim.reason === "not_connected"
-              ? "Reconnecte ton compte Twitch."
-              : "La limite de 35 packs pour aujourd’hui est atteinte."
+              ? t("collection.reconnect")
+              : t("collection.dailyLimit")
           );
           return;
         }
@@ -644,10 +684,10 @@ export default function CollectionPage() {
         }
       }
       const saved = await syncCollection.mutateAsync({ inventory: next });
-      if (!saved.success)
-        throw new Error("La sauvegarde des cartes a échoué. Reconnecte Twitch.");
+      if (!saved.success) throw new Error(t("collection.saveError"));
       next = saved.inventory;
-      if (inventoryKey) window.localStorage.setItem(inventoryKey, JSON.stringify(next));
+      if (inventoryKey)
+        window.localStorage.setItem(inventoryKey, JSON.stringify(next));
       setInventory(next);
       trpcUtils.twitch.myCollection.setData(undefined, { inventory: next });
       setResult(drawnCards[0].result);
@@ -663,9 +703,7 @@ export default function CollectionPage() {
       );
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Impossible d’ouvrir le pack. Réessaie."
+        error instanceof Error ? error.message : t("collection.openError")
       );
     } finally {
       openingRequest.current = false;
@@ -677,7 +715,11 @@ export default function CollectionPage() {
       {!opening && (
         <>
           <PublicHeader />
-          <main tabIndex={-1} id="contenu" className="relative isolate pb-28 pt-10 sm:pt-14">
+          <main
+            tabIndex={-1}
+            id="contenu"
+            className="relative isolate pb-28 pt-10 sm:pt-14"
+          >
             <div
               className="pointer-events-none absolute inset-0 -z-10 bg-cover bg-fixed bg-center opacity-30"
               style={{
@@ -696,7 +738,8 @@ export default function CollectionPage() {
                   Ta collection
                 </h1>
                 <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-300">
-                  Tes cartes, tes tomes et ta prochaine surprise. Retrouve ici tout ton univers Collection.
+                  Tes cartes, tes tomes et ta prochaine surprise. Retrouve ici
+                  tout ton univers Collection.
                 </p>
               </header>
               <div className="collection-account-actions mt-5 flex flex-wrap gap-2">
@@ -715,28 +758,57 @@ export default function CollectionPage() {
                   Changer de compte Twitch
                 </a>
               </div>
-              {showCollectionProgress && <section className="collection-overview" aria-label="Aperçu de ta collection">
-                <div className="collection-overview-main">
-                  <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                      <p className="collection-label">Cartes différentes obtenues</p>
-                      <p className="collection-overview-value">{summary.owned}<span> / {summary.total}</span></p>
+              {showCollectionProgress && (
+                <section
+                  className="collection-overview"
+                  aria-label={t("collection.overview")}
+                >
+                  <div className="collection-overview-main">
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                      <div>
+                        <p className="collection-label">
+                          {t("collection.uniqueCards")}
+                        </p>
+                        <p className="collection-overview-value">
+                          {summary.owned}
+                          <span> / {summary.total}</span>
+                        </p>
+                      </div>
+                      <span className="collection-progress-percent">
+                        {Math.round(summary.percent)} %
+                      </span>
                     </div>
-                    <span className="collection-progress-percent">{Math.round(summary.percent)} %</span>
+                    <div
+                      className="collection-progress-track"
+                      role="progressbar"
+                      aria-label={t("collection.globalProgress")}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round(summary.percent)}
+                      aria-valuetext={`${summary.owned} cartes différentes sur ${summary.total}`}
+                    >
+                      <div style={{ width: `${summary.percent}%` }} />
+                    </div>
                   </div>
-                  <div className="collection-progress-track" role="progressbar" aria-label="Progression globale des cartes" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(summary.percent)} aria-valuetext={`${summary.owned} cartes différentes sur ${summary.total}`}>
-                    <div style={{ width: `${summary.percent}%` }} />
+                  <div className="collection-overview-cycle">
+                    <span className="collection-overview-icon">
+                      <PackageOpen className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <p className="collection-label">
+                        {t("collection.packsRemaining")}
+                      </p>
+                      <p className="collection-overview-packs">
+                        {packsRemaining}
+                        <span> / 35</span>
+                      </p>
+                      <p className="collection-cycle-note">
+                        {t("collection.renewal")}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <div className="collection-overview-cycle">
-                  <span className="collection-overview-icon"><PackageOpen className="h-5 w-5" /></span>
-                  <div>
-                    <p className="collection-label">Packs restants aujourd’hui</p>
-                    <p className="collection-overview-packs">{packsRemaining}<span> / 35</span></p>
-                    <p className="collection-cycle-note">Renouvellement à 20 h</p>
-                  </div>
-                </div>
-              </section>}
+                </section>
+              )}
               {pendingReward && (
                 <div className="collection-reward-notice mt-7 flex items-start gap-4 border border-amber-200/50 bg-amber-950/35 p-4 shadow-[0_0_35px_rgba(251,191,36,.16)]">
                   <div className="grid h-10 w-10 shrink-0 place-items-center border border-amber-200/50 bg-amber-200 text-black">
@@ -806,7 +878,7 @@ export default function CollectionPage() {
                         <p className="font-mono text-[10px] uppercase tracking-[.12em] text-muted-foreground">
                           Contenu possible
                         </p>
-                      <p className="mt-1 text-sm font-bold">
+                        <p className="mt-1 text-sm font-bold">
                           5 cartes par pack · {config.cards.length} carte
                           {config.cards.length > 1 ? "s" : ""} configurée
                           {config.cards.length > 1 ? "s" : ""}
@@ -841,13 +913,18 @@ export default function CollectionPage() {
                         ? "Carte récompense garantie · sans utiliser un pack quotidien"
                         : `${emptyRate}% de chance que le pack soit vide · doublons autorisés`}
                     </p>
-                    {showPackCounter && <p
-                      aria-live="polite"
-                      className={`collection-pack-count mt-3 border border-white/15 bg-black/60 px-3 py-2 text-center font-mono text-[11px] font-bold uppercase tracking-[.12em] ${packsRemaining === 0 ? "text-red-300" : "text-fuchsia-100"}`}
-                    >
-                      {packsRemaining} pack{packsRemaining > 1 ? "s" : ""} restant{packsRemaining > 1 ? "s" : ""}
-                      <span className="ml-2 font-normal text-zinc-400">/ 35 · nouveau cycle à 20 h</span>
-                    </p>}
+                    {showPackCounter && (
+                      <p
+                        aria-live="polite"
+                        className={`collection-pack-count mt-3 border border-white/15 bg-black/60 px-3 py-2 text-center font-mono text-[11px] font-bold uppercase tracking-[.12em] ${packsRemaining === 0 ? "text-red-300" : "text-fuchsia-100"}`}
+                      >
+                        {packsRemaining} pack{packsRemaining > 1 ? "s" : ""}{" "}
+                        restant{packsRemaining > 1 ? "s" : ""}
+                        <span className="ml-2 font-normal text-zinc-400">
+                          / 35 · nouveau cycle à 20 h
+                        </span>
+                      </p>
+                    )}
                   </div>
                 </aside>
                 <section className="collection-cards-panel min-w-0">
@@ -938,38 +1015,71 @@ export default function CollectionPage() {
                   </p>
                 </div>
               </section>
-              {showCollectionStats && <section className="collection-stats mt-8 grid gap-4 sm:grid-cols-3">
-                <Stat
-                  icon={<Trophy />}
-                  label="Rang maximum"
-                  value={ranksConfigured.at(-1) ?? "—"}
+              {showCollectionStats && (
+                <section className="collection-stats mt-8 grid gap-4 sm:grid-cols-3">
+                  <Stat
+                    icon={<Trophy />}
+                    label="Rang maximum"
+                    value={ranksConfigured.at(-1) ?? "—"}
+                  />
+                  <Stat
+                    icon={<Star />}
+                    label="Cartes obtenues"
+                    value={String(totalCards)}
+                  />
+                  {showDuplicates && (
+                    <Stat
+                      icon={<Crown />}
+                      label="Doublons"
+                      value={String(summary.duplicates)}
+                    />
+                  )}
+                </section>
+              )}
+              {inventoryReady && (
+                <MissingCardRecommendations
+                  cards={config.cards}
+                  drops={config.drops}
+                  packs={config.packs}
+                  inventory={inventory}
                 />
-                <Stat
-                  icon={<Star />}
-                  label="Cartes obtenues"
-                  value={String(totalCards)}
-                />
-                {showDuplicates && <Stat
-                  icon={<Crown />}
-                  label="Doublons"
-                  value={String(summary.duplicates)}
-                />}
-              </section>}
-              {inventoryReady && <MissingCardRecommendations cards={config.cards} drops={config.drops} packs={config.packs} inventory={inventory} />}
+              )}
             </div>
           </main>
         </>
       )}
-      <TomeMilestones key={twitchUserId ?? "signed-out"} cards={config.cards} tomes={config.tomes} inventory={inventory} accountId={twitchUserId} ready={inventoryReady && inventoryAccountId === twitchUserId && !configQuery.isLoading} active={!opening && !selectedCard && !showAll && !completionCelebration} />
+      <TomeMilestones
+        key={twitchUserId ?? "signed-out"}
+        cards={config.cards}
+        tomes={config.tomes}
+        inventory={inventory}
+        accountId={twitchUserId}
+        ready={
+          inventoryReady &&
+          inventoryAccountId === twitchUserId &&
+          !configQuery.isLoading
+        }
+        active={!opening && !selectedCard && !showAll && !completionCelebration}
+      />
       {!opening && !showAll && !selectedCard && (
         <button
           type="button"
           onClick={openPack}
-          disabled={preparingPack || !inventoryReady || configQuery.isLoading || configQuery.isError || (!pendingReward && (!config.cards.length || packsRemaining === 0))}
+          disabled={
+            preparingPack ||
+            !inventoryReady ||
+            configQuery.isLoading ||
+            configQuery.isError ||
+            (!pendingReward && (!config.cards.length || packsRemaining === 0))
+          }
           className="collection-mobile-pack fixed inset-x-4 bottom-4 z-40 flex min-h-14 items-center justify-center gap-3 border border-fuchsia-200/60 bg-fuchsia-300 px-5 font-mono text-[11px] font-bold uppercase tracking-[.14em] text-black shadow-[0_0_28px_rgba(232,121,249,.32)] transition active:scale-[.98] disabled:opacity-50 md:hidden"
         >
           <PackageOpen className="h-4 w-4" />
-          {pendingReward ? "Ouvrir la récompense" : showPackCounter ? `Ouvrir un pack · ${packsRemaining} restant${packsRemaining > 1 ? "s" : ""}` : "Ouvrir un pack"}
+          {pendingReward
+            ? "Ouvrir la récompense"
+            : showPackCounter
+              ? `Ouvrir un pack · ${packsRemaining} restant${packsRemaining > 1 ? "s" : ""}`
+              : "Ouvrir un pack"}
         </button>
       )}
       {selectedCard && (
@@ -1014,58 +1124,88 @@ export default function CollectionPage() {
 }
 function TwitchCollectionGate() {
   return (
-    <main tabIndex={-1} id="contenu" className="collection-gate grid min-h-screen place-items-center bg-black px-5 text-white">
+    <main
+      tabIndex={-1}
+      id="contenu"
+      className="collection-gate grid min-h-screen place-items-center bg-black px-5 text-white"
+    >
       <section className="collection-gate-card w-full border border-violet-400/30 bg-white/[.035] text-white shadow-[0_25px_80px_rgba(0,0,0,.5)]">
         <div className="collection-gate-story">
-          <a href="/" className="collection-gate-brand" aria-label="Luxsword Streaming — Accueil">
-            <img src="/manus-storage/lx-official-transparent_61ce594e.webp" alt="" width="44" height="44" />
-            <span>Luxsword <span>Collection</span></span>
+          <a
+            href="/"
+            className="collection-gate-brand"
+            aria-label="Luxsword Streaming — Accueil"
+          >
+            <img
+              src="/manus-storage/lx-official-transparent_61ce594e.webp"
+              alt=""
+              width="44"
+              height="44"
+            />
+            <span>
+              Luxsword <span>Collection</span>
+            </span>
           </a>
           <div>
             <p className="collection-label">Ton prochain chapitre</p>
-            <h2>Une collection.<br /> Tes découvertes.</h2>
-            <p>Ouvre tes packs, retrouve tes cartes authentiques et complète tes tomes à ton rythme.</p>
+            <h2>
+              Une collection.
+              <br /> Tes découvertes.
+            </h2>
+            <p>
+              Ouvre tes packs, retrouve tes cartes authentiques et complète tes
+              tomes à ton rythme.
+            </p>
           </div>
           <div className="collection-gate-features">
-            <span><PackageOpen className="h-4 w-4" /> 35 packs par jour</span>
-            <span><Star className="h-4 w-4" /> Cartes authentiques</span>
-            <span><Crown className="h-4 w-4" /> Récompenses de tome</span>
+            <span>
+              <PackageOpen className="h-4 w-4" /> 35 packs par jour
+            </span>
+            <span>
+              <Star className="h-4 w-4" /> Cartes authentiques
+            </span>
+            <span>
+              <Crown className="h-4 w-4" /> Récompenses de tome
+            </span>
           </div>
         </div>
         <div className="collection-gate-login p-7 text-center sm:p-10">
-        <div className="collection-twitch-icon mx-auto grid h-14 w-14 place-items-center border border-violet-400/40 bg-[#9146FF] text-white">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="h-7 w-7 fill-current"
+          <div className="collection-twitch-icon mx-auto grid h-14 w-14 place-items-center border border-violet-400/40 bg-[#9146FF] text-white">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-7 w-7 fill-current"
+            >
+              <path d={siTwitch.path} />
+            </svg>
+          </div>
+          <p className="mt-7 font-mono text-[10px] uppercase tracking-[.2em] text-violet-300">
+            Accès Twitch uniquement
+          </p>
+          <h1 className="mt-3 text-3xl font-extrabold tracking-[-.06em] sm:text-5xl">
+            Connecte Twitch pour entrer
+          </h1>
+          <p className="mt-4 text-sm leading-6 text-zinc-300">
+            La collection, les packs et ton inventaire sont accessibles
+            uniquement avec ton compte Twitch.
+          </p>
+          <a
+            href="/api/twitch/login"
+            className="mt-8 inline-flex min-h-12 w-full items-center justify-center gap-2 bg-[#9146FF] px-5 py-3 font-mono text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#772CE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           >
-            <path d={siTwitch.path} />
-          </svg>
-        </div>
-        <p className="mt-7 font-mono text-[10px] uppercase tracking-[.2em] text-violet-300">
-          Accès Twitch uniquement
-        </p>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-[-.06em] sm:text-5xl">
-          Connecte Twitch pour entrer
-        </h1>
-        <p className="mt-4 text-sm leading-6 text-zinc-300">
-          La collection, les packs et ton inventaire sont accessibles uniquement
-          avec ton compte Twitch.
-        </p>
-        <a
-          href="/api/twitch/login"
-          className="mt-8 inline-flex min-h-12 w-full items-center justify-center gap-2 bg-[#9146FF] px-5 py-3 font-mono text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#772CE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-        >
-          Se connecter avec Twitch
-          <ChevronRight className="h-4 w-4" />
-        </a>
-        <a
-          href="/"
-          className="mt-5 inline-block text-xs text-zinc-400 underline underline-offset-4 hover:text-white"
-        >
-          Retourner à l’accueil
-        </a>
-        <p className="collection-gate-privacy">Ton inventaire reste lié à ton compte Twitch, sur tous tes appareils.</p>
+            Se connecter avec Twitch
+            <ChevronRight className="h-4 w-4" />
+          </a>
+          <a
+            href="/"
+            className="mt-5 inline-block text-xs text-zinc-400 underline underline-offset-4 hover:text-white"
+          >
+            Retourner à l’accueil
+          </a>
+          <p className="collection-gate-privacy">
+            Ton inventaire reste lié à ton compte Twitch, sur tous tes
+            appareils.
+          </p>
         </div>
       </section>
     </main>
@@ -1131,9 +1271,15 @@ export function CollectionAlbum({
   onClose: () => void;
   onOpenCard: (card: DisplayCard) => void;
 }) {
+  const t = usePublicTranslation();
   const { cardDisplayMode, setPreference } = useUserPreferences();
-  const [displayMode, setDisplayMode] = useState<CardDisplayMode>(cardDisplayMode);
-  const [filters, setFilters] = useState<CollectionFilters>({ status: "all", rank: "all", search: "" });
+  const [displayMode, setDisplayMode] =
+    useState<CardDisplayMode>(cardDisplayMode);
+  const [filters, setFilters] = useState<CollectionFilters>({
+    status: "all",
+    rank: "all",
+    search: "",
+  });
   const [tomeId, setTomeId] = useState(config.tomes[0]?.id ?? "");
   const tome = config.tomes.find(item => item.id === tomeId) ?? config.tomes[0];
   const cards = useMemo(() => {
@@ -1261,8 +1407,13 @@ export function CollectionAlbum({
                   style={{ width: `${progress.percent}%` }}
                 />
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-2" aria-label="Style d’affichage des cartes">
-                <span className="font-mono text-[9px] uppercase tracking-[.12em] text-zinc-400">Affichage</span>
+              <div
+                className="mt-4 flex flex-wrap items-center gap-2"
+                aria-label="Style d’affichage des cartes"
+              >
+                <span className="font-mono text-[9px] uppercase tracking-[.12em] text-zinc-400">
+                  Affichage
+                </span>
                 <button
                   type="button"
                   onClick={() => selectDisplayMode("authentic")}
@@ -1280,45 +1431,78 @@ export function CollectionAlbum({
                   Afficher par rang
                 </button>
               </div>
-              <div className="mt-4 border-t border-white/10 pt-4" aria-label="Filtres de toute la collection">
-                <p className="font-mono text-[9px] uppercase tracking-[.12em] text-zinc-400">Filtrer dans toute la collection</p>
+              <div
+                className="mt-4 border-t border-white/10 pt-4"
+                aria-label="Filtres de toute la collection"
+              >
+                <p className="font-mono text-[9px] uppercase tracking-[.12em] text-zinc-400">
+                  Filtrer dans toute la collection
+                </p>
                 <div className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
                   <input
                     value={filters.search ?? ""}
-                    onChange={event => setFilters(current => ({ ...current, search: event.target.value }))}
+                    onChange={event =>
+                      setFilters(current => ({
+                        ...current,
+                        search: event.target.value,
+                      }))
+                    }
                     placeholder="Rechercher une carte…"
                     aria-label="Rechercher une carte dans toute la collection"
                     className="h-10 min-w-0 border border-white/20 bg-black/40 px-3 text-sm text-white placeholder:text-zinc-500"
                   />
                   <select
                     value={filters.status ?? "all"}
-                    onChange={event => setFilters(current => ({ ...current, status: event.target.value as CollectionFilters["status"] }))}
+                    onChange={event =>
+                      setFilters(current => ({
+                        ...current,
+                        status: event.target
+                          .value as CollectionFilters["status"],
+                      }))
+                    }
                     aria-label="Filtrer par statut"
                     className="h-10 border border-white/20 bg-black px-3 text-xs text-white"
                   >
                     <option value="all">Toutes</option>
                     <option value="obtained">Obtenues</option>
                     <option value="locked">Verrouillées</option>
-                    <option value="duplicates">Doublons</option>
+                    <option value="duplicates">
+                      {t("collection.duplicates")}
+                    </option>
                   </select>
                   <select
                     value={filters.rank ?? "all"}
-                    onChange={event => setFilters(current => ({ ...current, rank: event.target.value }))}
+                    onChange={event =>
+                      setFilters(current => ({
+                        ...current,
+                        rank: event.target.value,
+                      }))
+                    }
                     aria-label="Filtrer par rang"
                     className="h-10 border border-white/20 bg-black px-3 text-xs text-white"
                   >
                     <option value="all">Tous les rangs</option>
-                    {collectionRanks.map(rank => <option key={rank} value={rank}>{rank === "unique" ? "Unique" : `Rang ${rank}`}</option>)}
+                    {collectionRanks.map(rank => (
+                      <option key={rank} value={rank}>
+                        {rank === "unique" ? "Unique" : `Rang ${rank}`}
+                      </option>
+                    ))}
                   </select>
                   <button
                     type="button"
-                    onClick={() => setFilters({ status: "all", rank: "all", search: "" })}
+                    onClick={() =>
+                      setFilters({ status: "all", rank: "all", search: "" })
+                    }
                     className="h-10 border border-white/20 px-3 font-mono text-[9px] uppercase tracking-[.1em] text-white transition hover:border-white hover:bg-white hover:text-black"
                   >
                     Réinitialiser
                   </button>
                 </div>
-                <p className="mt-2 font-mono text-[9px] uppercase tracking-[.1em] text-zinc-500">{filteredCards.length} carte{filteredCards.length > 1 ? "s" : ""} affichée{filteredCards.length > 1 ? "s" : ""}</p>
+                <p className="mt-2 font-mono text-[9px] uppercase tracking-[.1em] text-zinc-500">
+                  {filteredCards.length} carte
+                  {filteredCards.length > 1 ? "s" : ""} affichée
+                  {filteredCards.length > 1 ? "s" : ""}
+                </p>
               </div>
               {reward && !rewardCard && (
                 <p className="mt-3 text-xs leading-5 text-amber-100/80">
@@ -1361,7 +1545,15 @@ export function CollectionAlbum({
               <p className="mt-4 text-sm font-semibold text-white">
                 Aucune carte ne correspond à ces filtres.
               </p>
-              <button type="button" onClick={() => setFilters({ status: "all", rank: "all", search: "" })} className="mt-4 border border-white/25 px-4 py-2 font-mono text-[9px] uppercase tracking-[.1em] text-white hover:border-white hover:bg-white hover:text-black">Réinitialiser les filtres</button>
+              <button
+                type="button"
+                onClick={() =>
+                  setFilters({ status: "all", rank: "all", search: "" })
+                }
+                className="mt-4 border border-white/25 px-4 py-2 font-mono text-[9px] uppercase tracking-[.1em] text-white hover:border-white hover:bg-white hover:text-black"
+              >
+                Réinitialiser les filtres
+              </button>
             </div>
           )}
         </section>
@@ -1381,6 +1573,7 @@ export function ImageSlot({
   displayMode?: CardDisplayMode;
   onOpen: () => void;
 }) {
+  const t = usePublicTranslation();
   const activeDisplayMode = displayMode ?? "authentic";
   if (!count)
     return (
@@ -1392,10 +1585,15 @@ export function ImageSlot({
           <p className="mt-3 font-mono text-[9px] font-bold uppercase leading-4 tracking-[.08em] text-white sm:mt-4 sm:text-[10px] sm:tracking-[.1em]">
             Carte à débloquer
           </p>
-          <p className="mt-2 line-clamp-2 break-words text-xs font-semibold leading-4 text-zinc-200 sm:text-sm" title={card.name}>
+          <p
+            className="mt-2 line-clamp-2 break-words text-xs font-semibold leading-4 text-zinc-200 sm:text-sm"
+            title={card.name}
+          >
             {card.name}
           </p>
-          <p className={`mx-auto mt-3 inline-flex rounded-full border border-white/30 bg-black/65 px-2.5 py-1 font-sans text-[11px] font-black uppercase tracking-[.1em] shadow-[0_0_14px_rgba(255,255,255,.08)] sm:text-xs ${rankTone[card.rank]}`}>
+          <p
+            className={`mx-auto mt-3 inline-flex rounded-full border border-white/30 bg-black/65 px-2.5 py-1 font-sans text-[11px] font-black uppercase tracking-[.1em] shadow-[0_0_14px_rgba(255,255,255,.08)] sm:text-xs ${rankTone[card.rank]}`}
+          >
             Rang {rankLabel(card.rank)}
           </p>
           <p className="mt-3 text-[10px] leading-4 text-zinc-400 sm:text-xs">
@@ -1406,20 +1604,22 @@ export function ImageSlot({
     );
   if (activeDisplayMode === "authentic")
     return (
-      <div className="w-full max-w-[220px]"><button
-        type="button"
-        onClick={onOpen}
-        aria-label={`Ouvrir ${card.name}, ${count} exemplaires, ${Math.max(0, count - 1)} doublons`}
-        className="group relative aspect-[2/3] w-full max-w-[220px] overflow-hidden bg-transparent p-0 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-      >
-        <img
-          src={card.imageUrl}
-          alt={card.name}
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-contain"
-        />
-      </button></div>
+      <div className="w-full max-w-[220px]">
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={`Ouvrir ${card.name}, ${count} exemplaires, ${Math.max(0, count - 1)} doublons`}
+          className="group relative aspect-[2/3] w-full max-w-[220px] overflow-hidden bg-transparent p-0 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
+          <img
+            src={card.imageUrl}
+            alt={card.name}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-contain"
+          />
+        </button>
+      </div>
     );
   return (
     <button
@@ -1438,7 +1638,17 @@ export function ImageSlot({
         />
       </div>
       <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/10 bg-black/75 px-2 py-2 sm:px-3">
-        {activeDisplayMode === "rank" ? <span className={`font-mono text-[9px] uppercase tracking-[.1em] ${rankTone[card.rank]}`}>Rang {rankLabel(card.rank)}</span> : <span className="font-mono text-[9px] uppercase tracking-[.1em] text-zinc-400">Authentique</span>}
+        {activeDisplayMode === "rank" ? (
+          <span
+            className={`font-mono text-[9px] uppercase tracking-[.1em] ${rankTone[card.rank]}`}
+          >
+            Rang {rankLabel(card.rank)}
+          </span>
+        ) : (
+          <span className="font-mono text-[9px] uppercase tracking-[.1em] text-zinc-400">
+            Authentique
+          </span>
+        )}
       </div>
       <span className="absolute right-2 top-2 inline-flex items-center gap-1 border border-white/50 bg-black/70 px-2 py-1 font-mono text-[8px] uppercase tracking-[.1em] text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
         <Maximize2 className="h-3 w-3" />
@@ -1598,7 +1808,10 @@ export function PackOpening({
   const packFrame = useRef<HTMLIFrameElement>(null);
   const [packTemplateReady, setPackTemplateReady] = useState(false);
   const [packRevealed, setPackRevealed] = useState(false);
-  const [collectionButtonPosition, setCollectionButtonPosition] = useState<{ left: number; top: number } | null>(null);
+  const [collectionButtonPosition, setCollectionButtonPosition] = useState<{
+    left: number;
+    top: number;
+  } | null>(null);
   const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set());
   const [zoomIndex, setZoomIndex] = useState<number | null>(null);
   const revealCards = cards?.length
@@ -1679,12 +1892,28 @@ export function PackOpening({
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== packFrame.current?.contentWindow) return;
-      if (event.data?.type === "pack-template-ready") { setPackTemplateReady(true); if (typeof event.data.left === "number" && typeof event.data.top === "number") setCollectionButtonPosition({ left: event.data.left, top: event.data.top }); }
+      if (event.data?.type === "pack-template-ready") {
+        setPackTemplateReady(true);
+        if (
+          typeof event.data.left === "number" &&
+          typeof event.data.top === "number"
+        )
+          setCollectionButtonPosition({
+            left: event.data.left,
+            top: event.data.top,
+          });
+      }
       if (event.data?.type === "pack-template-revealed") {
         setPackRevealed(true);
         setPackTemplateReady(true);
-        if (typeof event.data.left === "number" && typeof event.data.top === "number") {
-          setCollectionButtonPosition({ left: event.data.left, top: event.data.top });
+        if (
+          typeof event.data.left === "number" &&
+          typeof event.data.top === "number"
+        ) {
+          setCollectionButtonPosition({
+            left: event.data.left,
+            top: event.data.top,
+          });
         }
       }
     };
@@ -1698,15 +1927,17 @@ export function PackOpening({
       aria-modal="true"
       aria-label="Ouverture manuelle du pack"
     >
-      {stage !== "pack" && <button
-        type="button"
-        onClick={onSkip}
-        className="absolute right-5 top-5 z-30 inline-flex h-10 items-center gap-2 border border-white/35 bg-black/40 px-3 font-mono text-[9px] uppercase tracking-[.14em] text-white transition hover:border-white hover:bg-white hover:text-black"
-        aria-label="Passer l’animation"
-      >
-        <SkipForward className="h-3.5 w-3.5" />
-        Passer l’animation · Skip ⏭
-      </button>}
+      {stage !== "pack" && (
+        <button
+          type="button"
+          onClick={onSkip}
+          className="absolute right-5 top-5 z-30 inline-flex h-10 items-center gap-2 border border-white/35 bg-black/40 px-3 font-mono text-[9px] uppercase tracking-[.14em] text-white transition hover:border-white hover:bg-white hover:text-black"
+          aria-label="Passer l’animation"
+        >
+          <SkipForward className="h-3.5 w-3.5" />
+          Passer l’animation · Skip ⏭
+        </button>
+      )}
       <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)] [background-size:42px_42px]" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,.1),transparent_30%,#050505_78%)]" />
       <div className="relative w-full max-w-md text-center">
@@ -1738,7 +1969,12 @@ export function PackOpening({
                 type="button"
                 onClick={onCollection}
                 className="collection-view-button fixed z-[200] inline-flex -translate-x-1/2 items-center gap-2 rounded-full border px-5 py-3 font-mono text-[10px] uppercase tracking-[.14em]"
-                style={{ left: collectionButtonPosition?.left ?? "50%", top: collectionButtonPosition?.top ?? "calc(50% + min(30vw, 240px))" }}
+                style={{
+                  left: collectionButtonPosition?.left ?? "50%",
+                  top:
+                    collectionButtonPosition?.top ??
+                    "calc(50% + min(30vw, 240px))",
+                }}
               >
                 Voir ma collection
                 <ChevronRight className="h-4 w-4" />
@@ -1783,7 +2019,8 @@ export function PackOpening({
                       ["--x" as string]: `calc(var(--card-width) * ${((index - 2) * 0.62).toFixed(2)})`,
                       ["--y" as string]: `${Math.abs(index - 2) * 9}px`,
                       ["--r" as string]: `${(index - 2) * 8}deg`,
-                      ["--c" as string]: entryNothing?.accent ?? rankTone[tone] ?? "#5ad1ff",
+                      ["--c" as string]:
+                        entryNothing?.accent ?? rankTone[tone] ?? "#5ad1ff",
                     }}
                     onClick={() => toggleCard(index)}
                     aria-label={`${revealed ? "Agrandir" : "Retourner"} la carte ${index + 1}`}
@@ -1797,11 +2034,16 @@ export function PackOpening({
                         {entryCard ? (
                           <img src={entryCard.imageUrl} alt={entryCard.name} />
                         ) : (
-                          <span className="nothing-item-icon" style={{ color: entryNothing?.accent }}>
+                          <span
+                            className="nothing-item-icon"
+                            style={{ color: entryNothing?.accent }}
+                          >
                             {entryNothing?.icon ?? "—"}
                           </span>
                         )}
-                        <strong>{entryCard?.name ?? entryNothing?.name ?? "Rien"}</strong>
+                        <strong>
+                          {entryCard?.name ?? entryNothing?.name ?? "Rien"}
+                        </strong>
                         <small>
                           {entry.result === "empty"
                             ? "Rien · non collectionnable"
@@ -1820,8 +2062,12 @@ export function PackOpening({
             </p>
             <p className="mt-3 text-sm text-zinc-400">
               {revealCards.filter(entry => entry.card).length} carte
-              {revealCards.filter(entry => entry.card).length > 1 ? "s" : ""} ajoutée
-              {revealCards.filter(entry => entry.card).length > 1 ? "s" : ""} · les objets Rien restent visuels uniquement.
+              {revealCards.filter(entry => entry.card).length > 1
+                ? "s"
+                : ""}{" "}
+              ajoutée
+              {revealCards.filter(entry => entry.card).length > 1 ? "s" : ""} ·
+              les objets Rien restent visuels uniquement.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               {flippedCards.size < revealCards.length && (
@@ -1835,7 +2081,13 @@ export function PackOpening({
               )}
               <button
                 type="button"
-                onClick={() => setZoomIndex(revealCards.findIndex(entry => entry.card) >= 0 ? revealCards.findIndex(entry => entry.card) : 0)}
+                onClick={() =>
+                  setZoomIndex(
+                    revealCards.findIndex(entry => entry.card) >= 0
+                      ? revealCards.findIndex(entry => entry.card)
+                      : 0
+                  )
+                }
                 className="inline-flex h-10 items-center gap-2 border border-white/30 px-3 font-mono text-[9px] uppercase tracking-[.12em] text-white hover:border-white"
               >
                 <Maximize2 className="h-3.5 w-3.5" />
@@ -1876,16 +2128,30 @@ export function PackOpening({
                   className="max-h-[78vh] max-w-[92vw] object-contain"
                 />
               ) : (
-                <div className="nothing-item-card" style={{ borderColor: revealCards[zoomIndex].nothingItem?.accent }}>
-                  <span className="nothing-item-icon" style={{ color: revealCards[zoomIndex].nothingItem?.accent }}>
+                <div
+                  className="nothing-item-card"
+                  style={{
+                    borderColor: revealCards[zoomIndex].nothingItem?.accent,
+                  }}
+                >
+                  <span
+                    className="nothing-item-icon"
+                    style={{
+                      color: revealCards[zoomIndex].nothingItem?.accent,
+                    }}
+                  >
                     {revealCards[zoomIndex].nothingItem?.icon ?? "—"}
                   </span>
-                  <strong>{revealCards[zoomIndex].nothingItem?.name ?? "Rien"}</strong>
+                  <strong>
+                    {revealCards[zoomIndex].nothingItem?.name ?? "Rien"}
+                  </strong>
                   <small>Non collectionnable</small>
                 </div>
               )}
               <p className="mt-4 text-center text-sm font-bold text-white">
-                {revealCards[zoomIndex].card?.name ?? revealCards[zoomIndex].nothingItem?.name ?? "Rien"}
+                {revealCards[zoomIndex].card?.name ??
+                  revealCards[zoomIndex].nothingItem?.name ??
+                  "Rien"}
               </p>
             </div>
             {revealCards[zoomIndex].card && (

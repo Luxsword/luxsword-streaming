@@ -4,6 +4,7 @@ import { trpc } from "@/lib/trpc";
 import { useTwitchLive } from "@/components/TwitchLiveNow";
 import { addSeenLive } from "@shared/twitchLive";
 import { useUserPreferences } from "@/contexts/UserPreferencesContext";
+import { usePublicTranslation } from "@/hooks/usePublicTranslation";
 
 const replaySnapshotKey = "luxsword:notifications:replays";
 const cycleSnapshotKey = "luxsword:notifications:pack-cycle";
@@ -51,6 +52,7 @@ function notify(title: string, body: string, sound: boolean) {
 }
 
 export default function SiteNotifications() {
+  const t = usePublicTranslation();
   const { siteNotificationsEnabled, notifications, notificationSounds, doNotDisturb, doNotDisturbStart, doNotDisturbEnd } = useUserPreferences();
   const replaysQuery = trpc.replays.listPublished.useQuery(undefined, { refetchInterval: 60_000 });
   const firstRun = useRef(true);
@@ -70,14 +72,14 @@ export default function SiteNotifications() {
     } catch { /* In-memory deduplication remains available without storage. */ }
     if (!isNew) return;
     if (!siteNotificationsEnabled || !notifications.live || (doNotDisturb && isInDoNotDisturb(doNotDisturbStart, doNotDisturbEnd))) return;
-    toast("Luxsword est en live sur Twitch", {
+    toast(t("public.liveNow"), {
       description: stream.title,
-      action: { label: "Voir le live", onClick: () => { window.open(stream.url, "_blank", "noopener,noreferrer"); } },
+      action: { label: t("public.watchLive"), onClick: () => { window.open(stream.url, "_blank", "noopener,noreferrer"); } },
       duration: 8_000,
     });
     if (typeof Notification !== "undefined" && Notification.permission === "granted") {
       try {
-        const notification = new Notification("Luxsword est en live sur Twitch", {
+        const notification = new Notification(t("public.liveNow"), {
           body: stream.title, tag: `twitch-live-${stream.streamId}`,
           icon: "/manus-storage/lx-official-transparent_61ce594e.webp",
         });
@@ -94,7 +96,7 @@ export default function SiteNotifications() {
     window.localStorage.setItem(replaySnapshotKey, latest);
     if (siteNotificationsEnabled && notifications.replays && !firstRun.current && previous && latest !== previous && !(doNotDisturb && isInDoNotDisturb(doNotDisturbStart, doNotDisturbEnd))) {
       const newest = replays[0];
-      if (newest) notify("Nouvelle rediffusion publiée", newest.title, notificationSounds);
+      if (newest) notify(t("public.newReplay"), newest.title, notificationSounds);
     }
     firstRun.current = false;
   }, [doNotDisturb, doNotDisturbEnd, doNotDisturbStart, notificationSounds, notifications.replays, replaysQuery.data, siteNotificationsEnabled]);
@@ -104,14 +106,14 @@ export default function SiteNotifications() {
     const previous = window.localStorage.getItem(cycleSnapshotKey);
     window.localStorage.setItem(cycleSnapshotKey, current);
     if (siteNotificationsEnabled && notifications.packs && previous && previous !== current && !(doNotDisturb && isInDoNotDisturb(doNotDisturbStart, doNotDisturbEnd))) {
-      notify("Packs renouvelés", "Tes 50 ouvertures quotidiennes sont disponibles pour le nouveau cycle.", notificationSounds);
+      notify(t("public.packsRenewed"), "Tes 50 ouvertures quotidiennes sont disponibles pour le nouveau cycle.", notificationSounds);
     }
     const timer = window.setInterval(() => {
       const next = packCycleKey();
       const saved = window.localStorage.getItem(cycleSnapshotKey);
       if (saved !== next) {
         window.localStorage.setItem(cycleSnapshotKey, next);
-        if (siteNotificationsEnabled && notifications.packs && !(doNotDisturb && isInDoNotDisturb(doNotDisturbStart, doNotDisturbEnd))) notify("Packs renouvelés", "Tes 50 ouvertures quotidiennes sont disponibles.", notificationSounds);
+        if (siteNotificationsEnabled && notifications.packs && !(doNotDisturb && isInDoNotDisturb(doNotDisturbStart, doNotDisturbEnd))) notify(t("public.packsRenewed"), t("public.packsAvailable"), notificationSounds);
       }
     }, 60_000);
     return () => window.clearInterval(timer);
