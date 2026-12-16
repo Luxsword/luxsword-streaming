@@ -28,6 +28,7 @@ import TwitchLiveNow from "@/components/TwitchLiveNow";
 import ReplayMetadata from "@/components/ReplayMetadata";
 import ReplayLibraryActions from "@/components/ReplayLibraryActions";
 import { useReplayLibrary } from "@/hooks/useReplayLibrary";
+import { usePublicTranslation } from "@/hooks/usePublicTranslation";
 
 type Highlight = {
   id: number;
@@ -44,10 +45,14 @@ export default function Home() {
   const replaysQuery = trpc.replays.listPublished.useQuery();
   const playlistsQuery = trpc.playlists.listPublished.useQuery();
   const library = useReplayLibrary();
-  const announcementsQuery = trpc.announcements.listPublished.useQuery(undefined, {
-    refetchInterval: 60_000,
-    refetchOnWindowFocus: true,
-  });
+  const t = usePublicTranslation();
+  const announcementsQuery = trpc.announcements.listPublished.useQuery(
+    undefined,
+    {
+      refetchInterval: 60_000,
+      refetchOnWindowFocus: true,
+    }
+  );
   const highlightsQuery = trpc.featured.listPublic.useQuery(undefined, {
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,
@@ -71,7 +76,10 @@ export default function Home() {
     <div className="modern-home mobile-home min-h-screen overflow-x-clip bg-background text-foreground">
       <PublicHeader />
       <main tabIndex={-1} id="contenu">
-        <section className="home-hero relative isolate overflow-hidden" aria-label="L’univers Luxsword">
+        <section
+          className="home-hero relative isolate overflow-hidden"
+          aria-label="L’univers Luxsword"
+        >
           <img
             src="/manus-storage/trois-guerriers-accueil_8bcd2785.webp"
             alt=""
@@ -95,20 +103,36 @@ export default function Home() {
                 />
               </h1>
               <p className="home-hero-description text-base leading-7 text-zinc-200">
-                Les lives, les rediffusions et la collection de Luxsword.
-                Tout ton univers, au même endroit.
+                {t("home.heroDescription")}
               </p>
               <div className="home-hero-social">
-                <p className="mb-3 lbl text-zinc-300">On se retrouve aussi sur</p>
+                <p className="mb-3 lbl text-zinc-300">
+                  {t("home.socialIntro")}
+                </p>
                 <SocialChannels
                   variant="compact"
                   className="home-channel-grid"
                 />
               </div>
             </div>
-            <Link href="/rediffusions" className="home-hero-count" aria-label="Explorer le catalogue des rediffusions">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5"><CirclePlay className="h-5 w-5" /></span>
-              <div><p className="font-display text-4xl font-bold leading-none tabular-nums text-white">{replaysQuery.isLoading ? "—" : replaysQuery.data?.length ?? 0}</p><p className="mt-1 text-xs text-zinc-300">rediffusions à découvrir</p></div>
+            <Link
+              href="/rediffusions"
+              className="home-hero-count"
+              aria-label={t("home.exploreCatalog")}
+            >
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5">
+                <CirclePlay className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="font-display text-4xl font-bold leading-none tabular-nums text-white">
+                  {replaysQuery.isLoading
+                    ? "—"
+                    : (replaysQuery.data?.length ?? 0)}
+                </p>
+                <p className="mt-1 text-xs text-zinc-300">
+                  {t("home.replaysToDiscover")}
+                </p>
+              </div>
               <ArrowUpRight className="h-4 w-4 text-zinc-400" />
             </Link>
           </div>
@@ -124,10 +148,10 @@ export default function Home() {
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">
-                  Reprends où tu t’es arrêté
+                  {t("home.resumeSection")}
                 </p>
                 <h2 id="continue-title" className="mt-2 text-3xl sm:text-4xl">
-                  Tes vidéos en cours
+                  {t("home.inProgress")}
                 </h2>
               </div>
               <Link
@@ -155,7 +179,9 @@ export default function Home() {
                     )}
                     <span className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-md bg-black/80 px-3 py-2 text-xs text-white">
                       <Play className="h-3.5 w-3.5 fill-current" />
-                      Reprendre à {formatReplayTimestamp(progress.seconds)}
+                      {t("home.resumeAt", {
+                        time: formatReplayTimestamp(progress.seconds),
+                      })}
                     </span>
                     {replay.durationSeconds && (
                       <div className="absolute inset-x-0 bottom-0 h-1 bg-black/70">
@@ -173,7 +199,7 @@ export default function Home() {
                       {replay.title}
                     </h3>
                     <p className="mt-2 text-xs text-zinc-400">
-                      Ta position est sauvegardée sur cet appareil
+                      {t("home.positionSaved")}
                     </p>
                   </div>
                 </Link>
@@ -182,15 +208,16 @@ export default function Home() {
           </section>
         )}
 
-        <section id="une" className="modern-section scroll-mt-5 container py-10 sm:py-14">
+        <section
+          id="une"
+          className="modern-section scroll-mt-5 container py-10 sm:py-14"
+        >
           <div className="mb-7">
             <p className="public-eyebrow flex items-center gap-2 lbl text-muted-foreground">
               <Sparkles className="h-3.5 w-3.5 text-white" />
               Sélections
             </p>
-            <h2 className="mt-1 section-title">
-              À la une
-            </h2>
+            <h2 className="mt-1 section-title">À la une</h2>
           </div>
           {highlights.length ? (
             <div className="grid gap-5 lg:grid-cols-2">
@@ -207,12 +234,9 @@ export default function Home() {
               <p className="public-eyebrow flex items-center gap-2 lbl text-muted-foreground">
                 <Sparkles className="h-3.5 w-3.5 text-white" />À la une
               </p>
-              <h2 className="mt-3 text-2xl">
-                Rien à la une pour le moment.
-              </h2>
+              <h2 className="mt-3 text-2xl">{t("home.emptyFeaturedTitle")}</h2>
               <p className="mt-3 max-w-xl text-sm leading-6 text-zinc-400">
-                Les nouvelles rediffusions et annonces mises en avant
-                apparaîtront ici.
+                {t("home.emptyFeaturedDescription")}
               </p>
             </div>
           )}
@@ -225,12 +249,17 @@ export default function Home() {
           <div className="container py-8 sm:py-10">
             <div className="mb-5 flex items-end justify-between gap-4">
               <div>
-                <p className="public-eyebrow flex items-center gap-2 lbl text-muted-foreground"><Bell className="h-3.5 w-3.5 text-white" />Le fil de Luxsword</p>
-                <h2 className="mt-3 section-title">Les annonces</h2>
+                <p className="public-eyebrow flex items-center gap-2 lbl text-muted-foreground">
+                  <Bell className="h-3.5 w-3.5 text-white" />
+                  {t("home.luxswordFeed")}
+                </p>
+                <h2 className="mt-3 section-title">
+                  {t("home.announcements")}
+                </h2>
               </div>
               {announcements.length > 2 && (
                 <span className="lbl text-muted-foreground">
-                  2 dernières annonces
+                  {t("home.latestAnnouncements")}
                 </span>
               )}
             </div>
@@ -250,14 +279,16 @@ export default function Home() {
                     href="/annonces"
                     className="modern-button inline-flex items-center gap-2 border border-white/25 px-4 py-2.5 lbl text-white transition hover:border-white hover:bg-white hover:text-black"
                   >
-                    Voir toutes les annonces ({announcements.length})
+                    {t("home.seeAllAnnouncements", {
+                      count: announcements.length,
+                    })}
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </>
             ) : (
               <div className="border border-dashed border-white/20 p-5 text-sm text-zinc-400">
-                Aucune annonce pour le moment. Les prochaines apparaîtront ici.
+                {t("home.noAnnouncements")}
               </div>
             )}
           </div>
@@ -272,12 +303,10 @@ export default function Home() {
               <p className="public-eyebrow lbl text-muted-foreground">
                 Nouveautés
               </p>
-              <h2 className="mt-1 section-title">
-                Dernières rediffusions
-              </h2>
+              <h2 className="mt-1 section-title">{t("home.latestReplays")}</h2>
             </div>
             <span className="hidden lbl text-muted-foreground sm:block">
-              6 dernières
+              {t("home.latestSix")}
             </span>
           </div>
           {replaysQuery.isLoading ? (
@@ -286,18 +315,34 @@ export default function Home() {
             <>
               <div className="grid gap-x-5 gap-y-9 sm:hidden">
                 {latestReplays.slice(0, 2).map((replay, index) => (
-                  <ReplayCard key={replay.id} replay={replay} index={index} library={library} playlists={(playlistsQuery.data ?? []).filter(playlist => playlist.replayIds.includes(replay.id))} />
+                  <ReplayCard
+                    key={replay.id}
+                    replay={replay}
+                    index={index}
+                    library={library}
+                    playlists={(playlistsQuery.data ?? []).filter(playlist =>
+                      playlist.replayIds.includes(replay.id)
+                    )}
+                  />
                 ))}
               </div>
               <div className="hidden gap-x-5 gap-y-9 sm:grid sm:grid-cols-2 lg:grid-cols-3">
                 {latestReplays.slice(0, 6).map((replay, index) => (
-                  <ReplayCard key={replay.id} replay={replay} index={index} library={library} playlists={(playlistsQuery.data ?? []).filter(playlist => playlist.replayIds.includes(replay.id))} />
+                  <ReplayCard
+                    key={replay.id}
+                    replay={replay}
+                    index={index}
+                    library={library}
+                    playlists={(playlistsQuery.data ?? []).filter(playlist =>
+                      playlist.replayIds.includes(replay.id)
+                    )}
+                  />
                 ))}
               </div>
             </>
           ) : highlights.length ? (
             <p className="lbl text-muted-foreground">
-              Toutes les rediffusions sont déjà à la une.
+              {t("home.allReplaysFeatured")}
             </p>
           ) : (
             <EmptyReplays />
@@ -307,7 +352,7 @@ export default function Home() {
               href="/rediffusions"
               className="modern-button inline-flex items-center gap-3 border border-white/25 px-5 py-3 lbl text-white transition hover:border-white hover:bg-white hover:text-black"
             >
-              Voir toutes les rediffusions
+              {t("home.seeAllReplays")}
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
@@ -324,7 +369,7 @@ export default function Home() {
                 Playlists
               </p>
               <h2 className="mt-1 section-title">
-                Parcourir les playlists
+                {t("home.browsePlaylists")}
               </h2>
             </div>
             {playlistsQuery.data?.length ? (
@@ -346,7 +391,9 @@ export default function Home() {
                     ) : (
                       <div
                         className="absolute inset-0"
-                        style={{ backgroundImage: `radial-gradient(circle at ${25 + index * 15}% 35%, #7c3aed 0%, #1d4ed8 34%, #09090b 78%)` }}
+                        style={{
+                          backgroundImage: `radial-gradient(circle at ${25 + index * 15}% 35%, #7c3aed 0%, #1d4ed8 34%, #09090b 78%)`,
+                        }}
                       />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/10" />
@@ -384,7 +431,7 @@ export default function Home() {
               <div className="border border-dashed border-white/20 py-14 text-center">
                 <ListVideo className="mx-auto h-7 w-7 text-zinc-500" />
                 <p className="mt-4 lbl text-muted-foreground">
-                  Les playlists arrivent bientôt.
+                  {t("home.playlistsSoon")}
                 </p>
               </div>
             )}
@@ -407,7 +454,7 @@ export default function Home() {
             Luxsword Streaming
           </span>
           <span className="inline-flex items-center gap-2">
-            Rediffusions en accès libre <Command className="h-3 w-3" />
+            {t("home.freeAccessReplays")} <Command className="h-3 w-3" />
           </span>
         </div>
       </footer>
@@ -459,7 +506,13 @@ function AnnouncementCard({
       )}
       {videos.length > 0 && (
         <div className="grid gap-2 bg-black p-2">
-          {videos.map((video, index) => <AnnouncementVideo key={`${video.url}-${index}`} video={video} index={index} />)}
+          {videos.map((video, index) => (
+            <AnnouncementVideo
+              key={`${video.url}-${index}`}
+              video={video}
+              index={index}
+            />
+          ))}
         </div>
       )}
       <div className="relative p-5">
@@ -499,9 +552,14 @@ function AnnouncementCard({
   );
 }
 
-function getLiveAnnouncementUrl(announcement: { title: string; content: string }) {
+function getLiveAnnouncementUrl(announcement: {
+  title: string;
+  content: string;
+}) {
   if (!announcement.title.startsWith("🔴 En direct sur Twitch")) return null;
-  return announcement.content.match(/https:\/\/twitch\.tv\/[\w-]+/i)?.[0] ?? null;
+  return (
+    announcement.content.match(/https:\/\/twitch\.tv\/[\w-]+/i)?.[0] ?? null
+  );
 }
 
 function HighlightCard({
@@ -522,7 +580,11 @@ function HighlightCard({
   return (
     <Link
       href={highlight.href}
-      className={highlight.contentType === "playlist" ? "group relative min-h-72 overflow-hidden border border-white/20 bg-black p-6 transition hover:-translate-y-1 hover:border-white/70" : "modern-feature-card group relative min-h-72 overflow-hidden border border-white/20 bg-black p-6 transition hover:border-white/70"}
+      className={
+        highlight.contentType === "playlist"
+          ? "group relative min-h-72 overflow-hidden border border-white/20 bg-black p-6 transition hover:-translate-y-1 hover:border-white/70"
+          : "modern-feature-card group relative min-h-72 overflow-hidden border border-white/20 bg-black p-6 transition hover:border-white/70"
+      }
     >
       {highlight.thumbnailUrl ? (
         <img
@@ -542,7 +604,13 @@ function HighlightCard({
             <Sparkles className="h-3.5 w-3.5" />
             {status}
           </p>
-          <span className={highlight.contentType === "playlist" ? "border border-white/30 bg-black/35 px-2 py-1 lbl text-white" : "modern-pill border border-white/30 bg-black/35 px-2 py-1 lbl text-white"}>
+          <span
+            className={
+              highlight.contentType === "playlist"
+                ? "border border-white/30 bg-black/35 px-2 py-1 lbl text-white"
+                : "modern-pill border border-white/30 bg-black/35 px-2 py-1 lbl text-white"
+            }
+          >
             {label}
           </span>
         </div>
@@ -597,53 +665,61 @@ function ReplayCard({
     Date.now() - new Date(replay.publishedAt ?? replay.createdAt).getTime() <
     7 * 24 * 60 * 60 * 1000;
   return (
-    <div className="modern-media-card"><Link href={`/watch/${replay.slug}`} className="group block">
-      <article>
-        <div className="modern-card-image relative aspect-video overflow-hidden border border-white/10 bg-zinc-900">
-          {replay.thumbnailUrl ? (
-            <img
-              src={replay.thumbnailUrl}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-            />
-          ) : (
-            <div className="h-full w-full bg-[radial-gradient(circle_at_30%_45%,#717171_0%,#202020_28%,#080808_68%)]" />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-          <div className="absolute bottom-3 left-3 grid h-9 w-9 place-items-center rounded-full border border-white/45 bg-black/30 backdrop-blur-sm transition group-hover:scale-110 group-hover:bg-white group-hover:text-black">
-            <Play className="h-3.5 w-3.5 fill-current" />
-          </div>
-          {recent && (
-            <span className="absolute left-3 top-3 border border-emerald-200/60 bg-black/70 px-2 py-1 lbl text-emerald-100">
-              Nouveau
-            </span>
-          )}
-          {duration && (
-            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded bg-black/85 px-2.5 py-1.5 text-sm font-bold tabular-nums text-white shadow-lg"><Clock3 className="h-4 w-4" />{duration}
-            </span>
-          )}
-        </div>
-        <div className="mt-4 flex gap-3">
-          <div className="min-w-0">
-            <h3 className="text-lg font-bold leading-5 tracking-[-.045em] transition group-hover:text-zinc-300">
-              {replay.title}
-            </h3>
-            <p className="mt-2 flex flex-wrap items-center gap-2 lbl text-muted-foreground">
-              <span>
-                {formatReplayDate(replay.publishedAt ?? replay.createdAt)}
+    <div className="modern-media-card">
+      <Link href={`/watch/${replay.slug}`} className="group block">
+        <article>
+          <div className="modern-card-image relative aspect-video overflow-hidden border border-white/10 bg-zinc-900">
+            {replay.thumbnailUrl ? (
+              <img
+                src={replay.thumbnailUrl}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+              />
+            ) : (
+              <div className="h-full w-full bg-[radial-gradient(circle_at_30%_45%,#717171_0%,#202020_28%,#080808_68%)]" />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+            <div className="absolute bottom-3 left-3 grid h-9 w-9 place-items-center rounded-full border border-white/45 bg-black/30 backdrop-blur-sm transition group-hover:scale-110 group-hover:bg-white group-hover:text-black">
+              <Play className="h-3.5 w-3.5 fill-current" />
+            </div>
+            {recent && (
+              <span className="absolute left-3 top-3 border border-emerald-200/60 bg-black/70 px-2 py-1 lbl text-emerald-100">
+                Nouveau
               </span>
-              <span>
-                · {replay.views ?? 0} vue{(replay.views ?? 0) > 1 ? "s" : ""}
+            )}
+            {duration && (
+              <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded bg-black/85 px-2.5 py-1.5 text-sm font-bold tabular-nums text-white shadow-lg">
+                <Clock3 className="h-4 w-4" />
+                {duration}
               </span>
-            </p>
+            )}
           </div>
-        </div>
-      </article>
-    </Link>
+          <div className="mt-4 flex gap-3">
+            <div className="min-w-0">
+              <h3 className="text-lg font-bold leading-5 tracking-[-.045em] transition group-hover:text-zinc-300">
+                {replay.title}
+              </h3>
+              <p className="mt-2 flex flex-wrap items-center gap-2 lbl text-muted-foreground">
+                <span>
+                  {formatReplayDate(replay.publishedAt ?? replay.createdAt)}
+                </span>
+                <span>
+                  · {replay.views ?? 0} vue{(replay.views ?? 0) > 1 ? "s" : ""}
+                </span>
+              </p>
+            </div>
+          </div>
+        </article>
+      </Link>
       <ReplayMetadata game={replay.game} playlists={playlists} />
-      <ReplayLibraryActions replayId={replay.id} flags={library.entries[replay.id]} disabled={library.disabled} onSetFlag={library.setFlag} />
+      <ReplayLibraryActions
+        replayId={replay.id}
+        flags={library.entries[replay.id]}
+        disabled={library.disabled}
+        onSetFlag={library.setFlag}
+      />
     </div>
   );
 }
