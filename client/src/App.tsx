@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
@@ -39,11 +39,14 @@ function LoadingRoute() {
 function Router() {
   const [location, setLocation] = useLocation();
   const preferences = useUserPreferences();
+  const startupRedirectDone = useRef(false);
   useEffect(() => {
-    if (location === "/" && preferences.startPage !== "home") {
+    if (!startupRedirectDone.current && location === "/" && preferences.startPage !== "home") {
+      startupRedirectDone.current = true;
       setLocation({ replays: "/rediffusions", collection: "/collection", community: "/communaute" }[preferences.startPage]);
       return;
     }
+    startupRedirectDone.current = true;
     if (preferences.scrollToTopOnNavigation) window.scrollTo({ top: 0, behavior: preferences.reducedMotion ? "auto" : "smooth" });
   }, [location, preferences.reducedMotion, preferences.scrollToTopOnNavigation, preferences.startPage, setLocation]);
   return (

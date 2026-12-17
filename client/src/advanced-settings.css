@@ -2,6 +2,9 @@
 .advanced-settings-main { width: min(1180px, calc(100% - 2rem)); margin: 0 auto; padding: 3.5rem 0 5rem; }
 .advanced-settings-heading h1 { margin: 0; font-family: "Unbounded", sans-serif; font-size: clamp(1.8rem, 4vw, 3.2rem); letter-spacing: -.06em; text-transform: uppercase; text-shadow: 0 3px 0 rgba(31, 8, 46, .25); }
 .advanced-settings-heading p { margin: .65rem 0 0; color: rgba(255,255,255,.72); font-size: .85rem; }
+.advanced-settings-pending-note { color: #fde68a !important; font-weight: 700; }
+.advanced-settings-apply { display: inline-flex; min-height: 2.8rem; align-items: center; gap: .55rem; margin-top: 1rem; border: 1px solid #fff; background: #fff; padding: .7rem 1rem; color: #09090b; font-size: .76rem; font-weight: 900; transition: transform .2s ease, background .2s ease; }
+.advanced-settings-apply:hover, .advanced-settings-apply:focus-visible { background: #ddd6fe; transform: scale(1.02); }
 .advanced-settings-kicker { margin: 0 0 .5rem !important; color: #d4d4d8 !important; font: 700 .7rem/1 "Unbounded", sans-serif; letter-spacing: .18em; }
 .advanced-settings-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; margin: 2rem 0 2.2rem; border-bottom: 1px solid rgba(255,255,255,.24); }
 .advanced-settings-tabs button { display: grid; min-height: 2.75rem; place-items: center; border: 1px solid rgba(255,255,255,.2); border-bottom: 0; background: rgba(255,255,255,.06); padding: .8rem .45rem; color: rgba(255,255,255,.65); font: 700 .68rem/1 "Unbounded", sans-serif; letter-spacing: .04em; text-align: center; }
