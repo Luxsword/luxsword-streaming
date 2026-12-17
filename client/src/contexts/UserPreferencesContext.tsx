@@ -120,7 +120,10 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle("user-large-text", preferences.largeText);
     document.documentElement.classList.toggle("user-strong-focus", preferences.strongFocus);
     document.documentElement.classList.toggle("user-disable-hover", preferences.disableHoverEffects);
-    document.documentElement.style.setProperty("--user-font-scale", String(preferences.fontScale));
+    const effectiveFontScale = preferences.largeText
+      ? Math.max(preferences.fontScale, 1.12)
+      : preferences.fontScale;
+    document.documentElement.style.setProperty("--user-font-scale", String(effectiveFontScale));
     document.documentElement.lang = preferences.language;
     try { window.localStorage.setItem(storageKey, JSON.stringify(preferences)); } catch { /* stockage facultatif */ }
   }, [preferences]);
