@@ -28,6 +28,33 @@ export default function AdvancedSettingsPage() {
       storedPreferences.setPreference(key, draftPreferences[key]);
     });
   };
+  const hasPendingChanges = JSON.stringify(draftPreferences) !== JSON.stringify(storedPreferences);
+  const leaveMessage = p.language === "en"
+    ? "You have unapplied settings. Apply them before leaving? Click OK to apply, or Cancel to leave without saving."
+    : p.language === "es"
+      ? "Tienes ajustes sin aplicar. ¿Quieres aplicarlos antes de salir? Pulsa Aceptar para aplicarlos o Cancelar para salir sin guardar."
+      : "Des paramètres ne sont pas appliqués. Voulez-vous les appliquer avant de quitter ? Cliquez sur OK pour les appliquer ou sur Annuler pour quitter sans enregistrer.";
+  useEffect(() => {
+    if (!hasPendingChanges) return;
+    const handleLinkClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const link = target?.closest("a[href]") as HTMLAnchorElement | null;
+      if (!link || link.target === "_blank" || link.href === window.location.href) return;
+      if (!window.confirm(leaveMessage)) return;
+      applyPreferences();
+    };
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!hasPendingChanges) return;
+      event.preventDefault();
+      event.returnValue = leaveMessage;
+    };
+    document.addEventListener("click", handleLinkClick, true);
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      document.removeEventListener("click", handleLinkClick, true);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [applyPreferences, hasPendingChanges, leaveMessage]);
   const [activeTab, setActiveTab] = useState<Tab>(() => {
     if (typeof window === "undefined" || !p.rememberAdvancedTab) return "general";
     const saved = window.localStorage.getItem("luxsword:advanced-settings-tab");
