@@ -133,7 +133,7 @@
           "arch": ["x64"]
         }
       ],
-      "artifactName": "Luxsword-Streaming-Setup-${version}-Windows-x64.${ext}"
+      "artifactName": "luxsword-streamingSetup.${ext}"
     },
     "nsis": {
       "oneClick": false,
