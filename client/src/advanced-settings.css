@@ -27,6 +27,7 @@
 .advanced-setting-options button.is-selected, .advanced-setting-options button:hover, .advanced-setting-options button:focus-visible { background: #fff; color: #09090b; border-color: #fff; }
 .advanced-setting-select { width: 100%; margin-top: .75rem; border: 1px solid rgba(255,255,255,.3); background: #09090b; padding: .7rem .75rem; color: #fff; font: 600 .78rem/1.2 "Manrope", sans-serif; }
 .advanced-settings-download { border-top: 1px solid rgba(255,255,255,.16); padding: .9rem .6rem 1rem; }
+.advanced-settings-download-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
 .advanced-settings-download-button { display: inline-flex; min-height: 2.65rem; align-items: center; gap: .55rem; margin-top: .8rem; border: 1px solid #fff; background: #fff; padding: .65rem .85rem; color: #09090b; font-size: .74rem; font-weight: 900; text-decoration: none; transition: transform .2s ease, background .2s ease; }
 .advanced-settings-download-button:hover, .advanced-settings-download-button:focus-visible { background: #ddd6fe; transform: scale(1.02); }
 .advanced-settings-time-range { display: flex; flex-wrap: wrap; gap: .75rem; border-top: 1px solid rgba(255,255,255,.16); padding: .8rem .6rem; color: rgba(255,255,255,.72); font-size: .75rem; font-weight: 700; }
