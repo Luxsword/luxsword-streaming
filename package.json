@@ -126,7 +126,7 @@
       "package.json"
     ],
     "win": {
-      "icon": "client/public/luxsword-streaming-metal-cropped.png",
+      "icon": "build/luxsword-streaming.ico",
       "target": [
         {
           "target": "nsis",
