@@ -59,14 +59,11 @@ export function ThemeProvider({
     : undefined;
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, switchable }}>
+      <ThemeContext.Provider value={{ theme, toggleTheme, switchable }}>
       {isChristmasTheme && <div className="christmas-snowfall" aria-hidden="true">{Array.from({ length: 28 }, (_, index) => <span key={index} style={{ ["--snow-left" as string]: `${(index * 37) % 101}%`, ["--snow-delay" as string]: `${(index % 9) * -1.7}s`, ["--snow-duration" as string]: `${8 + (index % 6)}s`, ["--snow-size" as string]: `${10 + (index % 5) * 2}px` }} />)}</div>}
-      {isChristmasTheme && <div className="christmas-characters" aria-hidden="true">
+      {isChristmasTheme && <div className="christmas-snowmen" aria-hidden="true">
         <span className="christmas-snowman christmas-snowman-left">☃️</span>
         <span className="christmas-snowman christmas-snowman-right">☃️</span>
-        <span className="christmas-hat christmas-hat-left">🎅</span>
-        <span className="christmas-hat christmas-hat-center">🎅</span>
-        <span className="christmas-hat christmas-hat-right">🎅</span>
       </div>}
       {children}
     </ThemeContext.Provider>
