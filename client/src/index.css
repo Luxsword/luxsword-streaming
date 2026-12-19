@@ -74,11 +74,24 @@ html.seasonal-holidays body {
 
 html.seasonal-holidays .public-header,
 html.seasonal-holidays header {
+  position: relative;
   border-bottom-color: color-mix(in srgb, var(--holiday-gold) 52%, transparent);
 }
 
 html.seasonal-holidays .public-header::after,
-html.seasonal-holidays header::after { content: ""; position: absolute; top: 0; left: 8%; right: 8%; height: 2px; background: repeating-linear-gradient(90deg, var(--holiday-red) 0 8px, transparent 8px 18px, var(--holiday-green) 18px 26px, transparent 26px 36px, var(--holiday-gold) 36px 44px, transparent 44px 54px); opacity: .85; pointer-events: none; }
+html.seasonal-holidays header::after { content: ""; position: absolute; z-index: 3; top: 0; left: 1.5%; right: 1.5%; height: 18px; background: radial-gradient(circle at 12px 9px, #fff 0 1px, var(--holiday-red) 2px 5px, transparent 6px) 0 0/38px 18px repeat-x, radial-gradient(circle at 29px 12px, #fff 0 1px, var(--holiday-green) 2px 5px, transparent 6px) 0 0/46px 18px repeat-x, linear-gradient(174deg, transparent 0 44%, rgb(255 255 255 / .42) 45% 48%, transparent 49% 100%); filter: drop-shadow(0 0 5px rgb(255 255 255 / .55)); opacity: .95; pointer-events: none; }
+
+html.seasonal-holidays .home-hero::before,
+html.seasonal-holidays .home-hero::after { content: ""; position: absolute; z-index: 5; left: 0; right: 0; height: 26px; pointer-events: none; }
+html.seasonal-holidays .home-hero::before { top: 0; background: radial-gradient(circle at 12px 13px, #fff 0 1px, #d9364f 2px 6px, transparent 7px) 0 0/42px 26px repeat-x, radial-gradient(circle at 31px 16px, #fff 0 1px, #4d9a68 2px 6px, transparent 7px) 0 0/52px 26px repeat-x, linear-gradient(176deg, transparent 0 48%, rgb(231 197 107 / .8) 49% 52%, transparent 53% 100%); filter: drop-shadow(0 0 7px rgb(255 255 255 / .65)); }
+html.seasonal-holidays .home-hero::after { bottom: 0; background: radial-gradient(circle at 15px 12px, #fff 0 1px, #e7c56b 2px 6px, transparent 7px) 0 0/47px 26px repeat-x, radial-gradient(circle at 36px 16px, #fff 0 1px, #d9364f 2px 6px, transparent 7px) 0 0/59px 26px repeat-x, linear-gradient(4deg, transparent 0 48%, rgb(255 255 255 / .48) 49% 52%, transparent 53% 100%); filter: drop-shadow(0 0 7px rgb(255 255 255 / .65)); }
+
+@media (prefers-reduced-motion: reduce) {
+  html.seasonal-holidays .public-header::after,
+  html.seasonal-holidays header::after,
+  html.seasonal-holidays .home-hero::before,
+  html.seasonal-holidays .home-hero::after { filter: none; }
+}
 
 html.seasonal-holidays .advanced-settings-apply,
 html.seasonal-holidays .advanced-settings-download-button,
