@@ -67,7 +67,8 @@ html.seasonal-holidays body {
 }
 
 .christmas-snowfall { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
-.christmas-snowfall span { position: absolute; top: -1rem; left: var(--snow-left); width: var(--snow-size); height: var(--snow-size); border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 0 8px rgba(255,255,255,.8); animation: christmas-snowfall var(--snow-duration) linear var(--snow-delay) infinite; }
+.christmas-snowfall span { position: absolute; top: -2rem; left: var(--snow-left); display: block; width: var(--snow-size); height: var(--snow-size); color: rgba(255,255,255,.95); font-family: Arial, sans-serif; font-size: var(--snow-size); line-height: 1; text-shadow: 0 0 8px rgba(255,255,255,.85); animation: christmas-snowfall var(--snow-duration) linear var(--snow-delay) infinite; }
+.christmas-snowfall span::before { content: "❄"; }
 @keyframes christmas-snowfall { 0% { transform: translate3d(0, -2rem, 0) rotate(0deg); opacity: 0; } 10% { opacity: .95; } 50% { transform: translate3d(2.5rem, 50vh, 0) rotate(180deg); } 100% { transform: translate3d(-2rem, 110vh, 0) rotate(360deg); opacity: .15; } }
 @media (prefers-reduced-motion: reduce) { .christmas-snowfall { display: none; } }
 
@@ -75,6 +76,9 @@ html.seasonal-holidays .public-header,
 html.seasonal-holidays header {
   border-bottom-color: color-mix(in srgb, var(--holiday-gold) 52%, transparent);
 }
+
+html.seasonal-holidays .public-header::after,
+html.seasonal-holidays header::after { content: ""; position: absolute; top: 0; left: 8%; right: 8%; height: 2px; background: repeating-linear-gradient(90deg, var(--holiday-red) 0 8px, transparent 8px 18px, var(--holiday-green) 18px 26px, transparent 26px 36px, var(--holiday-gold) 36px 44px, transparent 44px 54px); opacity: .85; pointer-events: none; }
 
 html.seasonal-holidays .advanced-settings-apply,
 html.seasonal-holidays .advanced-settings-download-button,
