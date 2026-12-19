@@ -75,9 +75,9 @@ html.seasonal-holidays body {
 .christmas-snowmen { position: fixed; inset: 0; z-index: 31; overflow: hidden; pointer-events: none; }
 .christmas-snowman { position: absolute; bottom: .75rem; display: block; font-size: clamp(2.6rem, 5vw, 5rem); line-height: 1; user-select: none; filter: drop-shadow(0 0 8px rgb(255 255 255 / .55)); animation: christmas-character-float 3.8s ease-in-out infinite; }
 .christmas-snowman-left { left: clamp(.5rem, 3vw, 3rem); }
-.christmas-snowman-right { right: clamp(.5rem, 3vw, 3rem); animation-delay: -1.8s; }
+.christmas-snowman-right { right: clamp(.5rem, 3vw, 3rem); bottom: clamp(6rem, 13vh, 9rem); animation-delay: -1.8s; }
 @keyframes christmas-character-float { 50% { transform: translateY(-7px) rotate(2deg); } }
-@media (max-width: 639px) { .christmas-snowman { bottom: 4.5rem; font-size: 2.5rem; } }
+@media (max-width: 639px) { .christmas-snowman { bottom: 4.5rem; font-size: 2.5rem; } .christmas-snowman-right { bottom: 8rem; } }
 @media (prefers-reduced-motion: reduce) { .christmas-snowmen { display: none; } }
 
 html.seasonal-holidays .public-header,
@@ -94,16 +94,11 @@ html.seasonal-holidays .home-hero::after { content: ""; position: absolute; z-in
 html.seasonal-holidays .home-hero::before { top: 0; background: radial-gradient(circle at 12px 13px, #fff 0 1px, #d9364f 2px 6px, transparent 7px) 0 0/42px 26px repeat-x, radial-gradient(circle at 31px 16px, #fff 0 1px, #4d9a68 2px 6px, transparent 7px) 0 0/52px 26px repeat-x, linear-gradient(176deg, transparent 0 48%, rgb(231 197 107 / .8) 49% 52%, transparent 53% 100%); filter: drop-shadow(0 0 7px rgb(255 255 255 / .65)); }
 html.seasonal-holidays .home-hero::after { bottom: 0; background: radial-gradient(circle at 15px 12px, #fff 0 1px, #e7c56b 2px 6px, transparent 7px) 0 0/47px 26px repeat-x, radial-gradient(circle at 36px 16px, #fff 0 1px, #d9364f 2px 6px, transparent 7px) 0 0/59px 26px repeat-x, linear-gradient(4deg, transparent 0 48%, rgb(255 255 255 / .48) 49% 52%, transparent 53% 100%); filter: drop-shadow(0 0 7px rgb(255 255 255 / .65)); }
 
-html.seasonal-holidays .public-site-header .public-header-nav > a { position: relative; padding-top: 1.25rem; }
-html.seasonal-holidays .public-site-header .nav-christmas-hat { position: absolute; top: .05rem; left: 50%; z-index: 4; color: white; font-size: 1.05rem; line-height: 1; text-transform: none; transform: translateX(-50%) rotate(-8deg); filter: drop-shadow(0 0 4px rgb(255 255 255 / .7)); pointer-events: none; }
-html.seasonal-holidays .public-site-header .public-header-nav > a:nth-child(2n) .nav-christmas-hat { transform: translateX(-50%) rotate(8deg); }
-
 @media (prefers-reduced-motion: reduce) {
   html.seasonal-holidays .public-header::after,
   html.seasonal-holidays header::after,
   html.seasonal-holidays .home-hero::before,
-  html.seasonal-holidays .home-hero::after,
-  html.seasonal-holidays .nav-christmas-hat { filter: none; }
+  html.seasonal-holidays .home-hero::after { filter: none; }
 }
 
 html.seasonal-holidays .advanced-settings-apply,

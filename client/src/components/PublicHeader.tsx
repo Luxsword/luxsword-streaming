@@ -111,7 +111,6 @@ export default function PublicHeader() {
                 aria-current={currentPath === item.href ? "page" : undefined}
                 className="whitespace-nowrap text-sm font-bold uppercase tracking-[.01em] text-white transition"
               >
-                <span className="nav-christmas-hat" aria-hidden="true">🎅</span>
                 {item.label}
               </Link>
             ))}
