@@ -66,13 +66,13 @@ html.seasonal-holidays body {
   background-image: radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--holiday-red) 14%, transparent), transparent 20rem), radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--holiday-green) 12%, transparent), transparent 22rem);
 }
 
-.christmas-snowfall { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
+.christmas-snowfall { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; contain: layout paint; }
 .christmas-snowfall span { position: absolute; top: -2rem; left: var(--snow-left); display: block; width: var(--snow-size); height: var(--snow-size); color: rgba(255,255,255,.95); font-family: Arial, sans-serif; font-size: var(--snow-size); line-height: 1; text-shadow: 0 0 8px rgba(255,255,255,.85); animation: christmas-snowfall var(--snow-duration) linear var(--snow-delay) infinite; }
 .christmas-snowfall span::before { content: "❄"; }
 @keyframes christmas-snowfall { 0% { transform: translate3d(0, -2rem, 0) rotate(0deg); opacity: 0; } 10% { opacity: .95; } 50% { transform: translate3d(2.5rem, 50vh, 0) rotate(180deg); } 100% { transform: translate3d(-2rem, 110vh, 0) rotate(360deg); opacity: .15; } }
 @media (prefers-reduced-motion: reduce) { .christmas-snowfall { display: none; } }
 
-.christmas-snowmen { position: fixed; inset: 0; z-index: 31; overflow: hidden; pointer-events: none; }
+.christmas-snowmen { position: fixed; inset: 0; z-index: 21; overflow: hidden; pointer-events: none; contain: layout paint; }
 .christmas-snowman { position: absolute; bottom: .75rem; display: block; font-size: clamp(2.6rem, 5vw, 5rem); line-height: 1; user-select: none; filter: drop-shadow(0 0 8px rgb(255 255 255 / .55)); animation: christmas-character-float 3.8s ease-in-out infinite; }
 .christmas-snowman-left { left: clamp(.5rem, 3vw, 3rem); }
 .christmas-snowman-right { right: clamp(.5rem, 3vw, 3rem); bottom: clamp(6rem, 13vh, 9rem); animation-delay: -1.8s; }
