@@ -21,6 +21,11 @@ export function ThemeProvider({
   defaultTheme = "light",
   switchable = false,
 }: ThemeProviderProps) {
+  const [isChristmasTheme] = useState(() => {
+    const month = new Date().getMonth();
+    const day = new Date().getDate();
+    return month === 11 || (month === 0 && day <= 7);
+  });
   const [theme, setTheme] = useState<Theme>(() => {
     if (switchable) {
       const stored = localStorage.getItem("theme");
@@ -55,6 +60,7 @@ export function ThemeProvider({
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, switchable }}>
+      {isChristmasTheme && <div className="christmas-snowfall" aria-hidden="true">{Array.from({ length: 28 }, (_, index) => <span key={index} style={{ ["--snow-left" as string]: `${(index * 37) % 101}%`, ["--snow-delay" as string]: `${(index % 9) * -1.7}s`, ["--snow-duration" as string]: `${8 + (index % 6)}s`, ["--snow-size" as string]: `${3 + (index % 4)}px` }} />)}</div>}
       {children}
     </ThemeContext.Provider>
   );

@@ -66,6 +66,11 @@ html.seasonal-holidays body {
   background-image: radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--holiday-red) 14%, transparent), transparent 20rem), radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--holiday-green) 12%, transparent), transparent 22rem);
 }
 
+.christmas-snowfall { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
+.christmas-snowfall span { position: absolute; top: -1rem; left: var(--snow-left); width: var(--snow-size); height: var(--snow-size); border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 0 8px rgba(255,255,255,.8); animation: christmas-snowfall var(--snow-duration) linear var(--snow-delay) infinite; }
+@keyframes christmas-snowfall { 0% { transform: translate3d(0, -2rem, 0) rotate(0deg); opacity: 0; } 10% { opacity: .95; } 50% { transform: translate3d(2.5rem, 50vh, 0) rotate(180deg); } 100% { transform: translate3d(-2rem, 110vh, 0) rotate(360deg); opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { .christmas-snowfall { display: none; } }
+
 html.seasonal-holidays .public-header,
 html.seasonal-holidays header {
   border-bottom-color: color-mix(in srgb, var(--holiday-gold) 52%, transparent);
