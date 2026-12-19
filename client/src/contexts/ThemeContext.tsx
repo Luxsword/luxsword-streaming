@@ -40,6 +40,11 @@ export function ThemeProvider({
     if (switchable) {
       localStorage.setItem("theme", theme);
     }
+
+    const month = new Date().getMonth();
+    const day = new Date().getDate();
+    const isHolidaySeason = month === 11 || (month === 0 && day <= 7);
+    root.classList.toggle("seasonal-holidays", isHolidaySeason);
   }, [theme, switchable]);
 
   const toggleTheme = switchable

@@ -53,7 +53,28 @@
 }
 
 .dark {
-  --background: oklch(.095 0 0); --foreground: oklch(.96 0 0); --card: oklch(.14 0 0); --card-foreground: oklch(.96 0 0); --popover: oklch(.14 0 0); --popover-foreground: oklch(.96 0 0); --primary: oklch(.98 0 0); --primary-foreground: oklch(.1 0 0); --secondary: oklch(.2 0 0); --secondary-foreground: oklch(.86 0 0); --muted: oklch(.18 0 0); --muted-foreground: oklch(.72 0 0); --accent: oklch(.23 0 0); --accent-foreground: oklch(.98 0 0); --destructive: oklch(.66 .22 25); --destructive-foreground: oklch(.98 0 0); --border: oklch(1 0 0 / 12%); --input: oklch(1 0 0 / 17%); --ring: oklch(.72 0 0); --chart-1: oklch(.88 0 0); --chart-2: oklch(.7 0 0); --chart-3: oklch(.52 0 0); --chart-4: oklch(.35 0 0); --chart-5: oklch(.2 0 0); --sidebar: oklch(.12 0 0); --sidebar-foreground: oklch(.96 0 0); --sidebar-primary: oklch(.98 0 0); --sidebar-primary-foreground: oklch(.1 0 0); --sidebar-accent: oklch(.2 0 0); --sidebar-accent-foreground: oklch(.98 0 0); --sidebar-border: oklch(1 0 0 / 12%); --sidebar-ring: oklch(.72 0 0);
+  --background: oklch(.095 0 0); --foreground: oklch(.96 0 0); --card: oklch(.14 0 0); --card-foreground: oklch(.96 0 0); --popover: oklch(.14 0 0); --popover-foreground: oklch(.96 0 0); --primary: oklch(.98 0 0); --primary-foreground: oklch(.1 0 0); --secondary: oklch(.2 0 0); --secondary-foreground: oklch(.86 0 0); --muted: oklch(.18 0 0); --muted-foreground: oklch(.72 0 0); --accent: oklch(.23 0 0); --accent-foreground: oklch(.98 0 0); --destructive: oklch(.66 .22 25); --destructive-foreground: oklch(.98 0 0); --border: oklch(1 0 0 / 12%); --input: oklch(1 0 0 / 17%); --ring: oklch(.72 0 0); --chart-1: oklch(.88 0 0); --chart-2: oklch(.7 0 0); --chart-3: oklch(.52 0 0); --chart-4: oklch(.35 0 0); --chart-5: oklch(.2 0 0); --sidebar: oklch(.12 0 0); --sidebar-foreground: oklch(.96 0 0); --sidebar-primary: oklch(.98 0 0); --sidebar-primary-foreground: oklch(.1 0 0); --sidebar-accent: oklch(.2 0 0); --sidebar-border: oklch(1 0 0 / 12%); --sidebar-ring: oklch(.72 0 0);
+}
+
+html.seasonal-holidays {
+  --holiday-red: #d9364f;
+  --holiday-green: #4d9a68;
+  --holiday-gold: #e7c56b;
+}
+
+html.seasonal-holidays body {
+  background-image: radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--holiday-red) 14%, transparent), transparent 20rem), radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--holiday-green) 12%, transparent), transparent 22rem);
+}
+
+html.seasonal-holidays .public-header,
+html.seasonal-holidays header {
+  border-bottom-color: color-mix(in srgb, var(--holiday-gold) 52%, transparent);
+}
+
+html.seasonal-holidays .advanced-settings-apply,
+html.seasonal-holidays .advanced-settings-download-button,
+html.seasonal-holidays button[class*="primary"] {
+  border-color: var(--holiday-gold);
 }
 
 @layer base {
