@@ -72,6 +72,27 @@ html.seasonal-holidays body {
 @keyframes christmas-snowfall { 0% { transform: translate3d(0, -2rem, 0) rotate(0deg); opacity: 0; } 10% { opacity: .95; } 50% { transform: translate3d(2.5rem, 50vh, 0) rotate(180deg); } 100% { transform: translate3d(-2rem, 110vh, 0) rotate(360deg); opacity: .15; } }
 @media (prefers-reduced-motion: reduce) { .christmas-snowfall { display: none; } }
 
+.christmas-characters { position: fixed; inset: 0; z-index: 31; overflow: hidden; pointer-events: none; }
+.christmas-snowman, .christmas-hat { position: absolute; display: block; user-select: none; filter: drop-shadow(0 0 8px rgb(255 255 255 / .55)); }
+.christmas-snowman { bottom: .75rem; font-size: clamp(2.6rem, 5vw, 5rem); line-height: 1; animation: christmas-character-float 3.8s ease-in-out infinite; }
+.christmas-snowman-left { left: clamp(.5rem, 3vw, 3rem); }
+.christmas-snowman-right { right: clamp(.5rem, 3vw, 3rem); animation-delay: -1.8s; }
+.christmas-hat { top: clamp(2.6rem, 7vw, 5.8rem); font-size: clamp(1.8rem, 3vw, 3.1rem); line-height: 1; animation: christmas-hat-sway 4.5s ease-in-out infinite; }
+.christmas-hat-left { left: 17%; transform: rotate(-16deg); }
+.christmas-hat-center { left: 50%; transform: translateX(-50%) rotate(8deg); animation-delay: -2.2s; }
+.christmas-hat-right { right: 17%; transform: rotate(16deg); animation-delay: -3.4s; }
+@keyframes christmas-character-float { 50% { transform: translateY(-7px) rotate(2deg); } }
+@keyframes christmas-hat-sway { 50% { margin-top: 5px; } }
+@media (max-width: 639px) {
+  .christmas-snowman { bottom: 4.5rem; font-size: 2.5rem; }
+  .christmas-hat { top: 4.8rem; font-size: 1.9rem; }
+  .christmas-hat-left { left: 22%; }
+  .christmas-hat-right { right: 22%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-characters { display: none; }
+}
+
 html.seasonal-holidays .public-header,
 html.seasonal-holidays header {
   position: relative;
