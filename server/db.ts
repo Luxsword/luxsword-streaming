@@ -306,7 +306,9 @@ export async function listPublicHighlights(): Promise<PublicHighlight[]> {
     }
     return { id: announcement.id, kind, contentType: "announcement", title: announcement.title, description: announcement.content, href: "/annonces", thumbnailUrl: announcement.imageUrl || videoThumbnail, durationSeconds: null, selectionTime: announcement.updatedAt.getTime(), priority: 0 };
   };
-  const pinned = latestHighlight([...pinnedReplays.map(item => mapReplay(item, "pinned")), ...pinnedPlaylists.map(item => mapPlaylist(item, "pinned")), ...pinnedAnnouncements.map(item => mapAnnouncement(item, "pinned"))]);
+  // Une annonce épinglée reste prioritaire dans la page Annonces uniquement ; seule
+  // la case « À la une » doit l’exposer dans cette sélection publique.
+  const pinned = latestHighlight([...pinnedReplays.map(item => mapReplay(item, "pinned")), ...pinnedPlaylists.map(item => mapPlaylist(item, "pinned"))]);
   const featured = latestHighlight([...featuredReplays.map(item => mapReplay(item, "featured")), ...featuredPlaylists.map(item => mapPlaylist(item, "featured")), ...featuredAnnouncements.map(item => mapAnnouncement(item, "featured"))]);
   const result = [pinned, featured]
     .filter((item): item is PublicHighlight => Boolean(item))
@@ -398,7 +400,7 @@ export async function setReplayPlaylists(replayId: number, playlistIds: number[]
 export async function listPublishedAnnouncements() {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(announcements).where(and(eq(announcements.status, "published"), eq(announcements.isActive, 1), or(isNull(announcements.scheduledAt), sql`${announcements.scheduledAt} <= NOW()`), editorialAnnouncementsOnly())).orderBy(desc(announcements.createdAt));
+  return db.select().from(announcements).where(and(eq(announcements.status, "published"), eq(announcements.isActive, 1), or(isNull(announcements.scheduledAt), sql`${announcements.scheduledAt} <= NOW()`), editorialAnnouncementsOnly())).orderBy(desc(announcements.isPinned), desc(announcements.createdAt));
 }
 
 export async function listAllAnnouncements() {
