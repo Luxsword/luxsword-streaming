@@ -245,7 +245,9 @@ export function FeaturedPage() {
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,
   });
-  const highlights = highlightsQuery.data ?? [];
+  const highlights = [...(highlightsQuery.data ?? [])].sort(
+    (a, b) => Number(b.kind === "pinned") - Number(a.kind === "pinned")
+  );
   return (
     <PublicPage
       eyebrow={t("public.featured")}

@@ -308,7 +308,9 @@ export async function listPublicHighlights(): Promise<PublicHighlight[]> {
   };
   const pinned = latestHighlight([...pinnedReplays.map(item => mapReplay(item, "pinned")), ...pinnedPlaylists.map(item => mapPlaylist(item, "pinned")), ...pinnedAnnouncements.map(item => mapAnnouncement(item, "pinned"))]);
   const featured = latestHighlight([...featuredReplays.map(item => mapReplay(item, "featured")), ...featuredPlaylists.map(item => mapPlaylist(item, "featured")), ...featuredAnnouncements.map(item => mapAnnouncement(item, "featured"))]);
-  const result = [pinned, featured].filter((item): item is PublicHighlight => Boolean(item));
+  const result = [pinned, featured]
+    .filter((item): item is PublicHighlight => Boolean(item))
+    .sort((a, b) => Number(b.kind === "pinned") - Number(a.kind === "pinned"));
   return result.filter((item, index) => result.findIndex(other => other.id === item.id && other.contentType === item.contentType) === index);
 }
 

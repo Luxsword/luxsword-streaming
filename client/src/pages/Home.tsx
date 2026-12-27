@@ -57,7 +57,9 @@ export default function Home() {
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,
   });
-  const highlights = highlightsQuery.data ?? [];
+  const highlights = [...(highlightsQuery.data ?? [])].sort(
+    (a, b) => Number(b.kind === "pinned") - Number(a.kind === "pinned")
+  );
   const highlightedReplayIds = new Set(
     highlights
       .filter(item => item.contentType === "replay")
