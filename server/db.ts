@@ -245,6 +245,13 @@ function latestHighlight(items: HighlightCandidate[]): PublicHighlight | undefin
   return highlight;
 }
 
+function latestHighlights(items: HighlightCandidate[], limit: number): PublicHighlight[] {
+  return items
+    .sort((a, b) => b.priority - a.priority || b.selectionTime - a.selectionTime || b.id - a.id)
+    .slice(0, limit)
+    .map(({ selectionTime, priority, ...highlight }) => highlight);
+}
+
 export async function setContentHighlight(contentType: HighlightContentType, id: number, kind: HighlightKind) {
   const db = await getDb();
   if (!db) throw new Error("La base de données est indisponible.");
@@ -260,11 +267,6 @@ export async function setContentHighlight(contentType: HighlightContentType, id:
       if (contentType === "announcement") await transaction.update(announcements).set({ isPinned: 1, isFeatured: 0 }).where(eq(announcements.id, id));
       return;
     }
-    await Promise.all([
-      transaction.update(replays).set({ isFeatured: 0 }),
-      transaction.update(playlists).set({ isFeatured: 0 }),
-      transaction.update(announcements).set({ isFeatured: 0 }),
-    ]);
     if (contentType === "replay") await transaction.update(replays).set({ isFeatured: 1, isPinned: 0 }).where(eq(replays.id, id));
     if (contentType === "playlist") await transaction.update(playlists).set({ isFeatured: 1, isPinned: 0 }).where(eq(playlists.id, id));
     if (contentType === "announcement") await transaction.update(announcements).set({ isFeatured: 1, isPinned: 0 }).where(eq(announcements.id, id));
@@ -284,9 +286,9 @@ export async function listPublicHighlights(): Promise<PublicHighlight[]> {
     db.select().from(replays).where(and(eq(replays.status, "published"), eq(replays.isPinned, 1), or(isNull(replays.scheduledAt), lte(replays.scheduledAt, new Date())))).orderBy(desc(replays.updatedAt)).limit(1),
     db.select().from(playlists).where(and(eq(playlists.status, "published"), eq(playlists.isPinned, 1))).orderBy(desc(playlists.updatedAt)).limit(1),
     db.select().from(announcements).where(and(eq(announcements.status, "published"), eq(announcements.isPinned, 1), or(isNull(announcements.scheduledAt), lte(announcements.scheduledAt, new Date())), eq(announcements.isActive, 1), editorialAnnouncementsOnly())).orderBy(desc(announcements.updatedAt)).limit(1),
-    db.select().from(replays).where(and(eq(replays.status, "published"), eq(replays.isFeatured, 1), or(isNull(replays.scheduledAt), lte(replays.scheduledAt, new Date())))).orderBy(desc(replays.updatedAt)).limit(1),
-    db.select().from(playlists).where(and(eq(playlists.status, "published"), eq(playlists.isFeatured, 1))).orderBy(desc(playlists.updatedAt)).limit(1),
-    db.select().from(announcements).where(and(eq(announcements.status, "published"), eq(announcements.isFeatured, 1), or(isNull(announcements.scheduledAt), lte(announcements.scheduledAt, new Date())), eq(announcements.isActive, 1), editorialAnnouncementsOnly())).orderBy(desc(announcements.updatedAt)).limit(1),
+    db.select().from(replays).where(and(eq(replays.status, "published"), eq(replays.isFeatured, 1), or(isNull(replays.scheduledAt), lte(replays.scheduledAt, new Date())))).orderBy(desc(replays.updatedAt)).limit(2),
+    db.select().from(playlists).where(and(eq(playlists.status, "published"), eq(playlists.isFeatured, 1))).orderBy(desc(playlists.updatedAt)).limit(2),
+    db.select().from(announcements).where(and(eq(announcements.status, "published"), eq(announcements.isFeatured, 1), or(isNull(announcements.scheduledAt), lte(announcements.scheduledAt, new Date())), eq(announcements.isActive, 1), editorialAnnouncementsOnly())).orderBy(desc(announcements.updatedAt)).limit(2),
   ]);
   const mapReplay = (replay: typeof replays.$inferSelect, kind: HighlightKind): HighlightCandidate => ({ id: replay.id, kind, contentType: "replay", title: replay.title, description: replay.description, href: `/watch/${replay.slug}`, thumbnailUrl: replay.thumbnailUrl, durationSeconds: replay.durationSeconds, selectionTime: replay.updatedAt.getTime(), priority: 0 });
   const mapPlaylist = (playlist: typeof playlists.$inferSelect, kind: HighlightKind): HighlightCandidate => ({ id: playlist.id, kind, contentType: "playlist", title: playlist.title, description: playlist.description, href: `/playlist/${playlist.slug}`, thumbnailUrl: playlist.thumbnailUrl, durationSeconds: null, selectionTime: playlist.updatedAt.getTime(), priority: 0 });
@@ -309,8 +311,8 @@ export async function listPublicHighlights(): Promise<PublicHighlight[]> {
   // Une annonce épinglée reste prioritaire dans la page Annonces uniquement ; seule
   // la case « À la une » doit l’exposer dans cette sélection publique.
   const pinned = latestHighlight([...pinnedReplays.map(item => mapReplay(item, "pinned")), ...pinnedPlaylists.map(item => mapPlaylist(item, "pinned"))]);
-  const featured = latestHighlight([...featuredReplays.map(item => mapReplay(item, "featured")), ...featuredPlaylists.map(item => mapPlaylist(item, "featured")), ...featuredAnnouncements.map(item => mapAnnouncement(item, "featured"))]);
-  const result = [pinned, featured]
+  const featured = latestHighlights([...featuredReplays.map(item => mapReplay(item, "featured")), ...featuredPlaylists.map(item => mapPlaylist(item, "featured")), ...featuredAnnouncements.map(item => mapAnnouncement(item, "featured"))], 2);
+  const result = [pinned, ...featured]
     .filter((item): item is PublicHighlight => Boolean(item))
     .sort((a, b) => Number(b.kind === "pinned") - Number(a.kind === "pinned"));
   return result.filter((item, index) => result.findIndex(other => other.id === item.id && other.contentType === item.contentType) === index);

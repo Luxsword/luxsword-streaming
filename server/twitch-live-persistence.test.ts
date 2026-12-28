@@ -73,7 +73,7 @@ describe("sélection À la une pendant les lives", () => {
   });
   it("compare les dates de tables différentes plutôt que leurs identifiants", async () => {
     mocks.rows = [[], [], [], [replay], [], [{ ...live, title: "Ancienne annonce", imageKey: null, updatedAt: new Date("2026-01-01") }]];
-    expect(await listPublicHighlights()).toMatchObject([{ contentType: "replay", id: 2 }]);
+    expect(await listPublicHighlights()).toMatchObject([{ contentType: "replay", id: 2 }, { contentType: "announcement", title: "Ancienne annonce" }]);
   });
   it("ne montre pas deux fois une même épingle et mise en avant", async () => {
     mocks.rows = [[replay], [], [], [replay], [], []];
@@ -95,7 +95,7 @@ describe("sélection À la une pendant les lives", () => {
   });
   it("conserve une annonce éditoriale récente dans À la une", async () => {
     mocks.rows = [[], [], [], [replay], [], [{ ...live, title: "Nouvelle annonce", imageKey: null }]];
-    expect(await listPublicHighlights()).toMatchObject([{ contentType: "announcement", title: "Nouvelle annonce" }]);
+    expect(await listPublicHighlights()).toMatchObject([{ contentType: "announcement", title: "Nouvelle annonce" }, { contentType: "replay", id: 2 }]);
   });
   it("applique le même filtre à Annonces sans écrire ni supprimer les archives", async () => {
     const editorial = { ...live, title: "Annonce éditoriale", imageKey: null };
