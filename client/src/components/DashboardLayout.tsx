@@ -159,10 +159,10 @@ function DashboardLayoutContent({
       <div className="relative" ref={sidebarRef}>
         <Sidebar
           collapsible="icon"
-          className="border-r-0"
+          className="admin-sidebar border-r-0"
           disableTransition={isResizing}
         >
-          <SidebarHeader className="h-16 justify-center">
+          <SidebarHeader className="admin-sidebar-header h-16 justify-center">
             <div className="flex items-center gap-3 px-2 transition-all w-full">
               <button
                 onClick={toggleSidebar}
@@ -174,13 +174,13 @@ function DashboardLayoutContent({
               {!isCollapsed ? (
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="grid h-6 w-6 shrink-0 place-items-center bg-black p-0.5"><img src="/manus-storage/lx-official-transparent_61ce594e.webp" alt="" className="h-full w-full object-contain" /></span>
-                  <span className="font-semibold tracking-tight truncate">Luxsword Streaming</span>
+                  <span className="min-w-0"><span className="block truncate font-display text-[11px] font-bold uppercase tracking-[-.04em]">Luxsword Streaming</span><span className="mt-0.5 block font-mono text-[8px] uppercase tracking-[.18em] text-muted-foreground">Control center</span></span>
                 </div>
               ) : null}
             </div>
           </SidebarHeader>
 
-          <SidebarContent className="gap-0">
+          <SidebarContent className="admin-sidebar-content gap-0">
             <SidebarMenu className="px-2 py-1">
               {menuItems.map(item => {
                 const isActive = location === item.path;
@@ -190,7 +190,7 @@ function DashboardLayoutContent({
                       isActive={isActive}
                       onClick={() => setLocation(item.path)}
                       tooltip={item.label}
-                      className={`h-10 transition-all font-normal`}
+                      className={`admin-nav-item h-10 transition-all font-normal`}
                     >
                       <item.icon
                         className={`h-4 w-4 ${isActive ? "text-primary" : ""}`}
@@ -203,7 +203,7 @@ function DashboardLayoutContent({
             </SidebarMenu>
           </SidebarContent>
 
-          <SidebarFooter className="p-3">
+          <SidebarFooter className="admin-sidebar-footer p-3">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className="flex items-center gap-3 rounded-lg px-1 py-1 hover:bg-accent/50 transition-colors w-full text-left group-data-[collapsible=icon]:justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -244,9 +244,9 @@ function DashboardLayoutContent({
         />
       </div>
 
-      <SidebarInset>
+      <SidebarInset className="admin-inset">
         {isMobile && (
-          <div className="flex h-15 items-center justify-between border-b bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:backdrop-blur sticky top-0 z-40">
+          <div className="admin-mobile-bar flex h-15 items-center justify-between border-b bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:backdrop-blur sticky top-0 z-40">
             <div className="flex items-center gap-2">
               <SidebarTrigger className="h-10 w-10 rounded-lg bg-background" />
               <div className="flex items-center gap-3">
@@ -259,7 +259,7 @@ function DashboardLayoutContent({
             </div>
           </div>
         )}
-        <main className="flex-1 p-3 sm:p-4">{children}</main>
+        <main className="admin-main flex-1 p-3 sm:p-4">{children}</main>
       </SidebarInset>
     </>
   );
