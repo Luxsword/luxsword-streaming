@@ -10,6 +10,10 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+function isChristmasSeason(date: Date) {
+  return date.getMonth() === 11;
+}
+
 interface ThemeProviderProps {
   children: React.ReactNode;
   defaultTheme?: Theme;
@@ -21,11 +25,7 @@ export function ThemeProvider({
   defaultTheme = "light",
   switchable = false,
 }: ThemeProviderProps) {
-  const [isChristmasTheme] = useState(() => {
-    const month = new Date().getMonth();
-    const day = new Date().getDate();
-    return month === 11 || (month === 0 && day <= 7);
-  });
+  const [isChristmasTheme, setIsChristmasTheme] = useState(() => isChristmasSeason(new Date()));
   const [theme, setTheme] = useState<Theme>(() => {
     if (switchable) {
       const stored = localStorage.getItem("theme");
@@ -33,6 +33,13 @@ export function ThemeProvider({
     }
     return defaultTheme;
   });
+
+  useEffect(() => {
+    const updateChristmasTheme = () => setIsChristmasTheme(isChristmasSeason(new Date()));
+    updateChristmasTheme();
+    const timer = window.setInterval(updateChristmasTheme, 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -46,11 +53,8 @@ export function ThemeProvider({
       localStorage.setItem("theme", theme);
     }
 
-    const month = new Date().getMonth();
-    const day = new Date().getDate();
-    const isHolidaySeason = month === 11 || (month === 0 && day <= 7);
-    root.classList.toggle("seasonal-holidays", isHolidaySeason);
-  }, [theme, switchable]);
+    root.classList.toggle("seasonal-holidays", isChristmasTheme);
+  }, [theme, switchable, isChristmasTheme]);
 
   const toggleTheme = switchable
     ? () => {
