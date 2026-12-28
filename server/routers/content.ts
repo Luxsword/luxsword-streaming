@@ -58,6 +58,10 @@ export const playlistRouter = router({
     else if (isPublicSelection && input.playlist.isFeatured) await db.setContentHighlight("playlist", input.id, "featured");
     return { success: true } as const;
   }),
+  reorder: adminProcedure.input(z.object({ playlistIds: z.array(z.number().int().positive()).min(1).max(500).refine(ids => new Set(ids).size === ids.length, "Chaque playlist ne peut apparaître qu’une seule fois.") })).mutation(async ({ input }) => {
+    await db.setPlaylistOrder(input.playlistIds);
+    return { success: true } as const;
+  }),
   delete: adminProcedure.input(z.object({ id: z.number().int().positive() })).mutation(async ({ input }) => {
     await db.deletePlaylist(input.id);
     return { success: true } as const;

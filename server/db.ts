@@ -329,7 +329,7 @@ export async function setReplayOrder(replayIds: number[]) {
 export async function listPublishedPlaylists() {
   const db = await getDb();
   if (!db) return [];
-  const all = await db.select().from(playlists).where(eq(playlists.status, "published")).orderBy(desc(playlists.isFeatured), desc(playlists.updatedAt));
+  const all = await db.select().from(playlists).where(eq(playlists.status, "published")).orderBy(desc(playlists.sortOrder), desc(playlists.isFeatured), desc(playlists.updatedAt));
   return Promise.all(all.map(async playlist => {
     const items = await db.select({ replayId: playlistReplays.replayId }).from(playlistReplays).innerJoin(replays, eq(playlistReplays.replayId, replays.id)).where(and(eq(playlistReplays.playlistId, playlist.id), eq(replays.status, "published"))).orderBy(asc(playlistReplays.position));
     return { ...playlist, replayIds: items.map(item => item.replayId) };
@@ -339,7 +339,7 @@ export async function listPublishedPlaylists() {
 export async function listAllPlaylists() {
   const db = await getDb();
   if (!db) return [];
-  const all = await db.select().from(playlists).orderBy(desc(playlists.updatedAt));
+  const all = await db.select().from(playlists).orderBy(desc(playlists.sortOrder), desc(playlists.updatedAt));
   return Promise.all(all.map(async playlist => {
     const items = await db.select({ replayId: playlistReplays.replayId }).from(playlistReplays).where(eq(playlistReplays.playlistId, playlist.id)).orderBy(asc(playlistReplays.position));
     return { ...playlist, replayIds: items.map(item => item.replayId) };
@@ -366,14 +366,30 @@ export async function listPlaylistsForReplay(replayId: number) {
 export async function createPlaylist(playlist: InsertPlaylist) {
   const db = await getDb();
   if (!db) throw new Error("La base de données est indisponible.");
-  const result = await db.insert(playlists).values(playlist);
+  const nextSortOrder = await getNextPlaylistSortOrder();
+  const result = await db.insert(playlists).values({ ...playlist, sortOrder: nextSortOrder });
   return Number(result[0].insertId);
+}
+
+export async function getNextPlaylistSortOrder() {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  const result = await db.select({ sortOrder: playlists.sortOrder }).from(playlists).orderBy(desc(playlists.sortOrder)).limit(1);
+  return (result[0]?.sortOrder ?? 0) + 1;
 }
 
 export async function updatePlaylist(id: number, playlist: Partial<InsertPlaylist>) {
   const db = await getDb();
   if (!db) throw new Error("La base de données est indisponible.");
   await db.update(playlists).set(playlist).where(eq(playlists.id, id));
+}
+
+export async function setPlaylistOrder(playlistIds: number[]) {
+  const db = await getDb();
+  if (!db) throw new Error("La base de données est indisponible.");
+  await db.transaction(async transaction => {
+    await Promise.all(playlistIds.map((playlistId, index) => transaction.update(playlists).set({ sortOrder: playlistIds.length - index }).where(eq(playlists.id, playlistId))));
+  });
 }
 
 export async function deletePlaylist(id: number) {

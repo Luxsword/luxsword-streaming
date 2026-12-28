@@ -76,6 +76,7 @@ export const playlists = mysqlTable("playlists", {
   description: text("description"),
   thumbnailUrl: varchar("thumbnailUrl", { length: 2048 }),
   collectionGoalsJson: text("collectionGoalsJson"),
+  sortOrder: int("sortOrder").default(0).notNull(),
   status: mysqlEnum("status", ["draft", "published"]).default("draft").notNull(),
   isPinned: int("isPinned").default(0).notNull(),
   isFeatured: int("isFeatured").default(0).notNull(),

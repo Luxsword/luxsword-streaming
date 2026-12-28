@@ -1,5 +1,5 @@
 import { ChangeEvent, FormEvent, useState } from "react";
-import { ImagePlus, ListVideo, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ImagePlus, ListVideo, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -43,6 +43,7 @@ export default function AdminPlaylists() {
   const collectionCards = (collectionQuery.data?.cards as CollectionCard[] | undefined) ?? [];
   const create = trpc.playlists.create.useMutation();
   const update = trpc.playlists.update.useMutation();
+  const reorder = trpc.playlists.reorder.useMutation();
   const remove = trpc.playlists.delete.useMutation();
   const [form, setForm] = useState<PlaylistForm>(emptyForm);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -105,6 +106,20 @@ export default function AdminPlaylists() {
     }
   };
 
+  const movePlaylist = async (index: number, direction: -1 | 1) => {
+    const playlists = playlistsQuery.data ?? [];
+    const target = index + direction;
+    if (target < 0 || target >= playlists.length || reorder.isPending) return;
+    const playlistIds = playlists.map(playlist => playlist.id);
+    [playlistIds[index], playlistIds[target]] = [playlistIds[target], playlistIds[index]];
+    try {
+      await reorder.mutateAsync({ playlistIds });
+      await refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Impossible de modifier l’ordre des playlists.");
+    }
+  };
+
   const saving = create.isPending || update.isPending;
 
   return <DashboardLayout><div className="mx-auto max-w-6xl pb-16 text-foreground">
@@ -120,6 +135,6 @@ export default function AdminPlaylists() {
       </form>
       <aside className="border border-white/10 bg-white/[.035] p-5"><ListVideo className="h-6 w-6" /><p className="mt-5 font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">Organisation</p><p className="mt-2 text-sm leading-6 text-zinc-400">Choisissez une image de votre ordinateur : elle est utilisée automatiquement comme miniature. Le champ URL est seulement une alternative facultative.</p></aside>
     </div>
-    <section className="mt-10"><div className="mb-4 flex items-end justify-between"><div><p className="font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">Collections</p><h2 className="mt-1 text-2xl font-bold tracking-[-.05em]">Vos playlists</h2></div><Plus className="h-5 w-5 text-muted-foreground" /></div>{playlistsQuery.data?.length ? <div className="grid gap-3 sm:grid-cols-2">{playlistsQuery.data.map(playlist => <article key={playlist.id} className="border border-white/10 bg-white/[.025] p-5"><div className="flex items-start justify-between gap-4"><div><p className="font-mono text-[10px] uppercase tracking-[.12em] text-muted-foreground">{playlist.status === "published" ? "Publiée" : "Brouillon"}{playlist.isPinned ? " · Épinglée" : ""}{playlist.isFeatured ? " · À la une" : ""}</p><h3 className="mt-2 text-xl font-bold tracking-[-.04em]">{playlist.title}</h3><p className="mt-2 text-sm text-zinc-400">{playlist.replayIds.length} rediffusion{playlist.replayIds.length > 1 ? "s" : ""} · {playlist.collectionGoalsJson ? (JSON.parse(playlist.collectionGoalsJson) as CollectionGoal[]).length : 0} objectif{playlist.collectionGoalsJson && (JSON.parse(playlist.collectionGoalsJson) as CollectionGoal[]).length > 1 ? "s" : ""}</p></div><div className="flex gap-2"><button type="button" onClick={() => edit(playlist)} className="grid h-8 w-8 place-items-center border border-white/15 text-muted-foreground hover:text-white"><Pencil className="h-3.5 w-3.5" /></button><button type="button" onClick={() => deletePlaylist(playlist.id)} className="grid h-8 w-8 place-items-center border border-white/15 text-muted-foreground hover:text-red-300"><Trash2 className="h-3.5 w-3.5" /></button></div></div></article>)}</div> : <div className="border border-dashed border-white/20 p-10 text-center font-mono text-xs uppercase tracking-[.14em] text-muted-foreground">Aucune playlist pour le moment</div>}</section>
+    <section className="mt-10"><div className="mb-4 flex items-end justify-between"><div><p className="font-mono text-[10px] uppercase tracking-[.17em] text-muted-foreground">Collections</p><h2 className="mt-1 text-2xl font-bold tracking-[-.05em]">Vos playlists</h2></div><Plus className="h-5 w-5 text-muted-foreground" /></div>{playlistsQuery.data?.length ? <div className="grid gap-3 sm:grid-cols-2">{playlistsQuery.data.map((playlist, index) => <article key={playlist.id} className="border border-white/10 bg-white/[.025] p-5"><div className="flex items-start justify-between gap-4"><div><p className="font-mono text-[10px] uppercase tracking-[.12em] text-muted-foreground">{playlist.status === "published" ? "Publiée" : "Brouillon"}{playlist.isPinned ? " · Épinglée" : ""}{playlist.isFeatured ? " · À la une" : ""}</p><h3 className="mt-2 text-xl font-bold tracking-[-.04em]">{playlist.title}</h3><p className="mt-2 text-sm text-zinc-400">{playlist.replayIds.length} rediffusion{playlist.replayIds.length > 1 ? "s" : ""} · {playlist.collectionGoalsJson ? (JSON.parse(playlist.collectionGoalsJson) as CollectionGoal[]).length : 0} objectif{playlist.collectionGoalsJson && (JSON.parse(playlist.collectionGoalsJson) as CollectionGoal[]).length > 1 ? "s" : ""}</p></div><div className="flex gap-2"><button type="button" onClick={() => void movePlaylist(index, -1)} disabled={index === 0 || reorder.isPending} className="grid h-8 w-8 place-items-center border border-white/15 text-muted-foreground hover:text-white disabled:opacity-30" aria-label="Monter la playlist"><ArrowUp className="h-3.5 w-3.5" /></button><button type="button" onClick={() => void movePlaylist(index, 1)} disabled={index === (playlistsQuery.data?.length ?? 0) - 1 || reorder.isPending} className="grid h-8 w-8 place-items-center border border-white/15 text-muted-foreground hover:text-white disabled:opacity-30" aria-label="Descendre la playlist"><ArrowDown className="h-3.5 w-3.5" /></button><button type="button" onClick={() => edit(playlist)} className="grid h-8 w-8 place-items-center border border-white/15 text-muted-foreground hover:text-white"><Pencil className="h-3.5 w-3.5" /></button><button type="button" onClick={() => deletePlaylist(playlist.id)} className="grid h-8 w-8 place-items-center border border-white/15 text-muted-foreground hover:text-red-300"><Trash2 className="h-3.5 w-3.5" /></button></div></div></article>)}</div> : <div className="border border-dashed border-white/20 p-10 text-center font-mono text-xs uppercase tracking-[.14em] text-muted-foreground">Aucune playlist pour le moment</div>}</section>
   </div></DashboardLayout>;
 }
