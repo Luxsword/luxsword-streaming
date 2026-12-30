@@ -1296,6 +1296,10 @@ export function CollectionAlbum({
     () => filterCollectionCards(cards, inventory, filters),
     [cards, inventory, filters]
   );
+  const duplicateTotal = useMemo(
+    () => cards.reduce((total, card) => total + Math.max(0, (getInventoryCount(inventory, card) ?? 0) - 1), 0),
+    [cards, inventory]
+  );
 
   const progress = getTomeProgress(config.cards, tome, inventory);
   const tomeComplete = progress.complete;
@@ -1466,7 +1470,7 @@ export function CollectionAlbum({
                     <option value="obtained">Obtenues</option>
                     <option value="locked">Verrouillées</option>
                     <option value="duplicates">
-                      {t("collection.duplicates")}
+                      {t("collection.duplicates")} ({duplicateTotal})
                     </option>
                   </select>
                   <select
@@ -1501,6 +1505,9 @@ export function CollectionAlbum({
                   {filteredCards.length} carte
                   {filteredCards.length > 1 ? "s" : ""} affichée
                   {filteredCards.length > 1 ? "s" : ""}
+                </p>
+                <p className="mt-1 font-mono text-[9px] uppercase tracking-[.1em] text-fuchsia-200/80">
+                  {duplicateTotal} doublon{duplicateTotal > 1 ? "s" : ""} dans ce tome
                 </p>
               </div>
               {reward && !rewardCard && (
