@@ -1624,11 +1624,6 @@ export function ImageSlot({
             decoding="async"
             className="h-full w-full object-contain"
           />
-          {count > 1 && (
-            <span className="absolute bottom-2 left-2 border border-fuchsia-200/60 bg-black/80 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[.08em] text-fuchsia-100 shadow-[0_0_14px_rgba(232,121,249,.2)]">
-              {count - 1} doublon{count - 1 > 1 ? "s" : ""}
-            </span>
-          )}
         </button>
       </div>
     );
@@ -1648,7 +1643,7 @@ export function ImageSlot({
           className="h-full w-full object-contain"
         />
       </div>
-      <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/10 bg-black/75 px-2 py-2 sm:px-3">
+      <div className="flex shrink-0 items-center gap-2 border-t border-white/10 bg-black/75 px-2 py-2 sm:px-3">
         {activeDisplayMode === "rank" ? (
           <span
             className={`font-mono text-[9px] uppercase tracking-[.1em] ${rankTone[card.rank]}`}
@@ -1658,11 +1653,6 @@ export function ImageSlot({
         ) : (
           <span className="font-mono text-[9px] uppercase tracking-[.1em] text-zinc-400">
             Authentique
-          </span>
-        )}
-        {count > 1 && (
-          <span className="font-mono text-[9px] font-bold uppercase tracking-[.08em] text-fuchsia-100">
-            {count - 1} doublon{count - 1 > 1 ? "s" : ""}
           </span>
         )}
       </div>
